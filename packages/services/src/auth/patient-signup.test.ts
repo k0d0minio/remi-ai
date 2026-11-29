@@ -174,6 +174,14 @@ describe("the sign-up fields", () => {
     }
   });
 
+  it("refuses the birth date of a minor (REM-159)", () => {
+    const tenYearsAgo = `${new Date().getUTCFullYear() - 10}-01-15`;
+    expect(validateSignup({ ...valid, birthDate: tenYearsAgo })).toEqual({
+      ok: false,
+      fields: { birthDate: "minor" },
+    });
+  });
+
   it("accepts an international number and stores it with no space", () => {
     expect(data({ phone: " +32 470 12 34 56 " }).phone).toBe("+32470123456");
     expect(data({ phone: "+33 6 12 34 56 78" }).phone).toBe("+33612345678");
