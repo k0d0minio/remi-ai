@@ -39,7 +39,8 @@ gh_get() {
   out="$(timeout 15 gh api "${1//\{repo\}/$repo}" 2>&1)" && { printf '%s' "$out"; return 0; }
   case "$out" in *"HTTP 404"*) return 4 ;; *) return 3 ;; esac
 }
-# probe <id> <type> [args]: prints done, missing or unchecked.
+# probe <id> <type> [args]: prints done, missing or unchecked. The paths of file and grep are
+# glob patterns (apps/*/app/layout.tsx): the shell expands them, and one match is enough (1.0.0-rc39).
 probe() {
   local id="$1" t="${2:-}" f n rc=0 got
   shift 2 2>/dev/null || shift

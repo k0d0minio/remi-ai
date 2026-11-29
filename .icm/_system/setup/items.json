@@ -108,6 +108,20 @@
   "text": "Code security: Dependabot alerts on, and Dependabot security updates on."
  },
  {
+  "act": "github-checks.md",
+  "block": false,
+  "fix": "gh secret set TURBO_TOKEN; gh variable set TURBO_TEAM (the operator)",
+  "id": "gh.turbo-cache",
+  "owner": "J",
+  "probe": [
+   "secret",
+   "TURBO_TOKEN",
+   "var:TURBO_TEAM"
+  ],
+  "sec": "GitHub",
+  "text": "Optional, for a repo with `turbo.json` (1.0.0-rc40): the Actions secret `TURBO_TOKEN` and the Actions variable `TURBO_TEAM` give the job `code` the remote cache of turbo."
+ },
+ {
   "act": "actions-promote.md",
   "block": true,
   "fix": "baxter_env.py actions-setup remi-ai (the operator)",
@@ -236,7 +250,7 @@
   "owner": "S",
   "probe": [
    "grep",
-   "src/app/layout.tsx app/layout.tsx",
+   "app/layout.tsx src/app/layout.tsx apps/*/app/layout.tsx apps/*/src/app/layout.tsx app/*/layout.tsx src/app/*/layout.tsx apps/*/app/*/layout.tsx apps/*/src/app/*/layout.tsx",
    "\u003cRequestButton"
   ],
   "sec": "Request button",
@@ -250,10 +264,10 @@
   "owner": "S",
   "probe": [
    "file",
-   "src/app/api/baxter-request/route.ts app/api/baxter-request/route.ts"
+   "app/api/baxter-request/route.ts src/app/api/baxter-request/route.ts apps/*/app/api/baxter-request/route.ts apps/*/src/app/api/baxter-request/route.ts"
   ],
   "sec": "Request button",
-  "text": "The route `app/api/baxter-request/route.ts` (or below `src/`) exports `POST` again."
+  "text": "The route `app/api/baxter-request/route.ts` (or below `src/`, or in the app of a monorepo) exports `POST` again."
  },
  {
   "act": "request-button.md",
