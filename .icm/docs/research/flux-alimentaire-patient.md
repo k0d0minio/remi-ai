@@ -434,7 +434,8 @@ Chaque règle est **[J]**, construite sur les preuves ci-dessus. Le design les a
 
 - La qualification MDR d'un logiciel de plans alimentaires personnalisés validés par un
   praticien : aucune source ne la tranche. Un avis réglementaire écrit est nécessaire avant toute
-  allégation de santé.
+  allégation de santé. Décision de Jamie (2026-11-30) : le texte reste non médical, sans avis
+  pour l'instant.
 - L'effet de la taille d'une énumération sur la précision dans un schéma JSON : non mesuré.
 - Les allergènes oubliés par les modèles dans les recettes : aucune étude revue par des pairs
   entre 2024 et 2026.

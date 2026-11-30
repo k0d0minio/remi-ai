@@ -134,7 +134,8 @@ Règles :
   structurée suffit pour reproduire et diagnostiquer.
 - Une étape qui trouve une ligne `pass` avec la même clé et la même empreinte réutilise la
   sortie. Elle ne rappelle pas le modèle.
-- La durée de conservation suit `.icm/docs/RETENTION.md`. Une nouvelle ligne y est nécessaire.
+- Le journal est conservé aussi longtemps que le dossier du patient, et supprimé avec lui
+  (Jamie, 2026-11-30, Q3). Une nouvelle ligne est nécessaire dans `.icm/docs/RETENTION.md`.
 
 **La vue de diagnostic** (REM-212) lit ces deux tables dans la console, pour l'opérateur
 seulement : pour une exécution, le protocole résolu reçu, chaque étape, chaque contrôle et sa
@@ -305,8 +306,18 @@ patient sur les vraies données (REM-92), revérification au changement de profi
   et un cron suffisent pour un plan par jour et par patient. À revoir si les volumes changent.
 - Aucun solveur au départ. L'assembleur ajuste les grammes par règles. Un petit programme
   linéaire sur la journée vient seulement si les tests montrent des jours irréalisables.
-- Aucun appel par lots des fournisseurs tant que la rétention n'est pas vérifiée avec le RGPD.
+- Le contrat de sous-traitance et l'hébergement dans l'UE avec les fournisseurs du modèle sont
+  confirmés (Jamie, 2026-11-30). Un appel par lots garde les résultats 29 jours chez le
+  fournisseur : l'analyse d'impact le mentionne avant le premier usage.
 - Aucun calcul de vitamines montré au patient.
+
+## 10 bis. Décisions de Jamie (2026-11-30)
+
+- Les questions Q1 à Q7 du run REM-212 ont leurs réponses dans `.icm/runs/rem-212/questions.md`.
+- MDR : le texte de REMI reste non médical. Aucun avis réglementaire pour l'instant.
+- RGPD : le contrat de sous-traitance et l'hébergement dans l'UE sont confirmés.
+- Taille des jeux d'évaluation et revue à 100 % des profils à risque : décision reportée au
+  début de la génération des recettes (REM-193 et suivants).
 
 ## 11. Proposition de restructuration des tickets REM
 
