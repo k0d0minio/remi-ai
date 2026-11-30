@@ -85,7 +85,10 @@ export const clearSession = async () => {
 };
 
 /** No admin open on this app. The call is refused, never silently kept. */
-export const setOpenGrantCookie = async (): Promise<void> => {
+export const setOpenGrantCookie = async (
+  _operatorId: string,
+  _patientId: string,
+): Promise<void> => {
   throw new Error("the product app has no admin open (REM-217)");
 };
 

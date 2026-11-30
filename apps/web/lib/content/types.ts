@@ -20,9 +20,7 @@ import type {
   MandatoryQuestionnaireField,
   MealAlert,
   MealImprovementKind,
-  PersonalisationDimension,
   RecommendationCategory,
-  SignalKind,
   SignupField,
   StepStatus,
 } from "@remi/services/shared";
