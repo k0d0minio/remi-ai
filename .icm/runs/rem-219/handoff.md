@@ -2,16 +2,16 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+L'opérateur répond à Q1 sur le HUD, puis dit `new REM-219`. La session copie la réponse dans `spec.md`. Puis l'opérateur coche « Spec approved » et dit `build REM-219`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+Ouvrir « Nouveau patient » sur la preview, dans la console et sous `/fr/praticien`. Remplir chaque étape, essayer « Continuer » avec un champ vide, puis créer le dossier. Refaire sur un téléphone.
 
 ## Blockers
 
-- none
+- Q1 attend une réponse.
 
 ## Do not touch
 
-- none
+- Les fichiers du questionnaire praticien (`questionnaire-file.tsx` et ses composants) : REM-218 les change en parallèle.
