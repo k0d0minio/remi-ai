@@ -17,7 +17,7 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Field, Input, Link, Typography } from "@remi/ui/server";
-import { DateInput } from "@/components/date-entry/date-input";
+import { DateInput } from "@remi/practice/questionnaire/date-input";
 import type { Content } from "@/lib/content/types";
 import { fill } from "@/lib/content/fill";
 import { SIGN_IN_PATH } from "@/lib/patient-auth/paths";

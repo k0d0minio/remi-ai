@@ -193,8 +193,8 @@ export const fr: Content = {
       readyTitle: "Tout est prêt pour ta consultation !",
       readyBody:
         "Merci d'avoir complété ton questionnaire. Tes réponses ont bien été enregistrées et permettront à ton praticien de préparer ton accompagnement personnalisé.",
-      nextTitle: "Et maintenant, quelles sont les prochaines étapes ?",
-      steps: {
+      nextSteps: {
+        title: "Et maintenant, quelles sont les prochaines étapes ?",
         consultation: {
           title: "Ta consultation",
           body: "Un moment d'échange pour mieux comprendre tes besoins, tes habitudes et définir tes objectifs.",
@@ -207,9 +207,9 @@ export const fr: Content = {
           title: "Ton aventure avec REMI commence !",
           body: "Une fois ton compte activé par ton praticien, tu pourras découvrir tes recettes 100 % personnalisées, adaptées à ton profil, à tes besoins, à tes objectifs et aux recommandations de ton praticien.",
         },
+        withPractitioner: "Avec ton praticien",
+        closing: "À très bientôt pour une alimentation qui te ressemble !",
       },
-      withPractitioner: "Avec ton praticien",
-      closing: "À très bientôt pour une alimentation qui te ressemble !",
       finish: "Terminer",
       edit: "Modifier mes réponses",
       incompleteTitle: "Il reste quelques informations à compléter.",
@@ -291,19 +291,21 @@ export const fr: Content = {
     genetic: {
       intro:
         "Certains résultats génétiques peuvent être pris en compte pour personnaliser ton alimentation, avec ton praticien. Cette étape est facultative.",
-      consentTitle: "Traitement de tes données génétiques",
-      consentIntro:
-        "Pour enregistrer tes génotypes, REMI a besoin de ton accord. Lis le texte, puis donne ou refuse ton consentement.",
-      version: "Version {version} du {date}",
-      accept: "J'accepte",
-      refuse: "Je refuse",
-      deciding: "Enregistrement…",
-      refused:
-        "Tu as refusé : REMI n'enregistre aucun génotype. Tu peux changer d'avis à tout moment avec « J'accepte ».",
       noResult: "Non renseigné",
       listsNote: "Tu peux laisser un résultat vide si tu ne le connais pas.",
-      decisionFailed:
-        "Ta réponse n'a pas pu être enregistrée. Vérifie ta connexion et réessaie.",
+      consent: {
+        title: "Traitement de tes données génétiques",
+        intro:
+          "Pour enregistrer tes génotypes, REMI a besoin de ton accord. Lis le texte, puis donne ou refuse ton consentement.",
+        version: "Version {version} du {date}",
+        accept: "J'accepte",
+        refuse: "Je refuse",
+        deciding: "Enregistrement…",
+        refused:
+          "Tu as refusé : REMI n'enregistre aucun génotype. Tu peux changer d'avis à tout moment avec « J'accepte ».",
+        decisionFailed:
+          "Ta réponse n'a pas pu être enregistrée. Vérifie ta connexion et réessaie.",
+      },
     },
     food: {
       allergiesQuestion: "As-tu des allergies alimentaires ?",

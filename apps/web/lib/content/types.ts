@@ -17,17 +17,19 @@ import type {
   ConsentKey,
   FoodLimitLevel,
   LifestyleAdviceCategory,
-  MandatoryQuestionnaireField,
   MealAlert,
   MealImprovementKind,
   RecommendationCategory,
   SignupField,
   StepStatus,
 } from "@remi/services/shared";
+import type {
+  DateEntryText,
+  PhoneEntryText,
+  QuestionnaireText,
+} from "@remi/practice/questionnaire/text";
 import type { ConsentActionError } from "@/lib/consents/state";
 import type { PlanMealError } from "@/lib/meals/state";
-import type { QuestionnaireSection } from "@/lib/questionnaire/sections";
-import type { SaveError } from "@/lib/questionnaire/state";
 import type { SignInNotice } from "@/lib/patient-auth/paths";
 import type {
   LinkRequestState,
@@ -195,173 +197,15 @@ export type Content = {
   };
   /**
    * The preparatory questionnaire (story 4), where a new patient lands after
-   * sign-up. The labels of the shared lists (diets, activity levels,
-   * allergens…) come from `@remi/services/shared`, not from here. The
-   * questions are the patient's own, with « tu », so they live here.
+   * sign-up. The type lives with the questionnaire, in `@remi/practice`
+   * (REM-218): the practitioner's questionnaire has the same shape. The
+   * questions are the patient's own, with « tu », so the texts live here.
    */
-  questionnaire: {
+  questionnaire: QuestionnaireText & {
     metaTitle: string;
-    title: string;
-    /** Shown on the first step only (REM-157). */
-    intro: string;
-    /** The accessible name of the progress bar. */
-    progressLabel: string;
-    /** Holds `{current}` and `{total}`: « Étape 2 sur 6 ». */
-    step: string;
-    /** Under a step that has a mandatory field: what the mark means. */
-    mandatoryLegend: string;
-    /** Read by a screen reader in place of the mark. */
-    mandatory: string;
-    optional: string;
-    sections: Record<QuestionnaireSection, string>;
-    previous: string;
-    next: string;
-    saving: string;
-    /** Shown only after the server confirmed the save (REM-167). */
-    saved: string;
-    /** The action beside `errors.unavailable`: it sends the value again. */
-    retry: string;
-    /** The end screen (REM-168): ready, or the mandatory questions left. */
-    end: {
-      readyTitle: string;
-      readyBody: string;
-      /** The heading of the three next steps of the care. */
-      nextTitle: string;
-      steps: {
-        consultation: { title: string; body: string };
-        recommendations: { title: string; body: string };
-        activation: { title: string; body: string };
-      };
-      /**
-       * Beside the consultation day. The file holds no first name of the
-       * practitioner yet, so the text names no one (Jamie, 2026-11-27).
-       */
-      withPractitioner: string;
-      closing: string;
-      finish: string;
-      /** On the ready screen: returns to the questions. */
-      edit: string;
-      incompleteTitle: string;
-      incompleteBody: string;
-      back: string;
-    };
-    errors: Record<SaveError, string>;
-    labels: {
-      firstName: string;
-      lastName: string;
-      birthDate: string;
-      email: string;
-      phone: string;
-      /**
-       * The patient's label of each mandatory question, also the link text
-       * on the end screen. The console has its own labels.
-       */
-      mandatory: Record<MandatoryQuestionnaireField, string>;
-      desiredWeight: string;
-      /** The diet question (REM-162). */
-      diet: string;
-      /** Shown after « Autre », where it is mandatory. */
-      dietNote: string;
-      medications: string;
-      supplements: string;
-      geneticTest: string;
-      otherText: string;
-    };
-    hints: {
-      email: string;
-      height: string;
-      weight: string;
-      desiredWeight: string;
-      allergies: string;
-      intolerances: string;
-      otherText: string;
-      medications: string;
-      supplements: string;
-      /** Under the practitioner's own question (REM-161). */
-      practitionerQuestion: string;
-    };
-    /**
-     * The first step (REM-158): the personal data of the sign-up, shown as
-     * known. The patient reads it, and opens the fields to correct it.
-     */
-    identity: {
-      known: string;
-      edit: string;
-      /** In place of a value the file does not hold. */
-      empty: string;
-    };
-    /** The diet question (REM-162). */
-    diet: {
-      /** Under « Aucun régime particulier » while no diet is saved. */
-      proposed: string;
-      /** Saves the proposed choice. Shown while no diet is saved. */
-      confirm: string;
-      /** After « Autre », while its note is empty: nothing is saved. */
-      noteRequired: string;
-    };
-    /** The genetic consent and the three genotype lists (`genotype-section`). */
-    genetic: {
-      /** Over the question (REM-166): the step is optional. */
-      intro: string;
-      consentTitle: string;
-      consentIntro: string;
-      /** `{version}` and `{date}` of the text shown. */
-      version: string;
-      accept: string;
-      refuse: string;
-      deciding: string;
-      /** After « Je refuse »: the text and « J'accepte » stay. */
-      refused: string;
-      /** The first line of a result's list: it empties the result. */
-      noResult: string;
-      /** Under the three lists. */
-      listsNote: string;
-      /** A decision that did not save. */
-      decisionFailed: string;
-    };
-    /** The allergy question of the questionnaire (REM-163). */
-    food: {
-      allergiesQuestion: string;
-      allergiesHint: string;
-      /** In an open sub-list: no sub-choice excludes the whole family. */
-      familyRule: string;
-      /** Over the stored rows that no box of the list holds. */
-      alsoDeclared: string;
-    };
-    /** The three questions of « Santé » and their examples (REM-165). */
-    health: {
-      pathologies: string;
-      pathologiesPlaceholder: string;
-      medications: string;
-      medicationsPlaceholder: string;
-      supplements: string;
-      supplementsPlaceholder: string;
-    };
   };
-  /**
-   * A date field of the sign-up and of the questionnaire (REM-159): the
-   * patient types « JJ/MM/AAAA ».
-   */
-  dateEntry: {
-    placeholder: string;
-    hint: string;
-    /** A day that no calendar has, or a date left half typed. */
-    invalid: string;
-    /** A birth date of today or later. */
-    notPast: string;
-    /** A birth date of a person under 18. */
-    minor: string;
-    /** A consultation date before today. */
-    beforeToday: string;
-  };
-  /**
-   * The phone field of the sign-up, the questionnaire and the profile
-   * (REM-158): an international number with its country code.
-   */
-  phoneEntry: {
-    placeholder: string;
-    hint: string;
-  };
+  dateEntry: DateEntryText;
+  phoneEntry: PhoneEntryText;
   /**
    * The patient's sign-in at `/connexion` (story 2): the password form, the
    * magic link and the notices the page can open with.

@@ -9,10 +9,9 @@ import {
   todayAtPractice,
 } from "@remi/services/shared";
 import { Field } from "@remi/ui/server";
-import { DateInput } from "@/components/date-entry/date-input";
-import type { Content } from "@/lib/content/types";
-import { saveAnswerAction } from "@/lib/questionnaire/actions";
-import type { AnswerField } from "@/lib/questionnaire/state";
+import { DateInput } from "./date-input";
+import type { DateEntryText } from "./text";
+import type { AnswerField } from "./state";
 import {
   refusalOf,
   SaveStatus,
@@ -44,7 +43,7 @@ type Props = {
   field: Extract<AnswerField, "birthDate" | "consultationDate">;
   label: ReactNode;
   /** The texts of a date field, from the page. */
-  dateText: Content["dateEntry"];
+  dateText: DateEntryText;
   /** The saved day as `YYYY-MM-DD`, `""` when the file holds none. */
   initial: string;
   rule: Rule;
@@ -67,14 +66,14 @@ export const DateAnswer = ({
   rule,
   autoComplete,
 }: Props) => {
-  const { text } = useQuestionnaire();
+  const { text, saves } = useQuestionnaire();
   const [value, setValue] = useState(dateEntryFromIso(initial));
   // A saved consultation date that is now past shows its error at once.
   const [problem, setProblem] = useState<Problem | null>(() =>
     initial === "" ? null : problemOf(rule, initial, todayAtPractice()),
   );
   const { state, commit, schedule, retry } = useAutosave(
-    (next) => saveAnswerAction(field, next),
+    (next) => saves.saveAnswer(field, next),
     initial,
   );
 

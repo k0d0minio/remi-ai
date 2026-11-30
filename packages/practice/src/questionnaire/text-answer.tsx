@@ -3,8 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { maskNumberEntry, maskPhoneEntry } from "@remi/services/shared";
 import { Field, Input, Textarea } from "@remi/ui/server";
-import { saveAnswerAction } from "@/lib/questionnaire/actions";
-import type { AnswerField } from "@/lib/questionnaire/state";
+import type { AnswerField } from "./state";
 import {
   refusalOf,
   SaveStatus,
@@ -49,10 +48,10 @@ export const TextAnswer = ({
   numeric,
   autoComplete,
 }: Props) => {
-  const { text } = useQuestionnaire();
+  const { text, saves } = useQuestionnaire();
   const [value, setValue] = useState(initial);
   const { state, commit, schedule, retry } = useAutosave(
-    (next) => saveAnswerAction(field, next),
+    (next) => saves.saveAnswer(field, next),
     initial,
   );
   const id = `questionnaire-${field}`;

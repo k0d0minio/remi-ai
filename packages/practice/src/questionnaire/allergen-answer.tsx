@@ -15,7 +15,6 @@ import {
 } from "@remi/services/shared";
 import { Checkbox } from "@remi/ui";
 import { Field, Input, Typography } from "@remi/ui/server";
-import { saveAllergensAction } from "@/lib/questionnaire/actions";
 import {
   MandatoryLabel,
   refusalOf,
@@ -211,7 +210,7 @@ export const AllergenAnswer = ({
   initialNoneKnown,
   initialRows,
 }: Props) => {
-  const { text, locale } = useQuestionnaire();
+  const { text, locale, saves } = useQuestionnaire();
   const options = allergenOptions(kind);
   // Fixed for the mount: an unticked kept row stays on screen, so the patient
   // can tick it again.
@@ -228,7 +227,7 @@ export const AllergenAnswer = ({
   const serialise = (next: Draft) =>
     JSON.stringify(answerOf(next, options, kept));
   const { state, commit, schedule, retry } = useAutosave(
-    (next) => saveAllergensAction(kind, JSON.parse(next)),
+    (next) => saves.saveAllergens(kind, JSON.parse(next)),
     serialise(draftOf(kind, initialNoneKnown, initialRows)),
   );
   const refusal = refusalOf(state, text);

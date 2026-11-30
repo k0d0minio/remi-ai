@@ -5,9 +5,9 @@ import { Pencil } from "lucide-react";
 import { dateEntryFromIso } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Field, Input, Typography } from "@remi/ui/server";
-import type { Content } from "@/lib/content/types";
 import { DateAnswer } from "./date-answer";
 import { useQuestionnaire } from "./questionnaire-context";
+import type { DateEntryText, PhoneEntryText } from "./text";
 import { TextAnswer } from "./text-answer";
 
 export type IdentityValues = {
@@ -21,8 +21,8 @@ export type IdentityValues = {
 
 type Props = {
   values: IdentityValues;
-  dateText: Content["dateEntry"];
-  phoneText: Content["phoneEntry"];
+  dateText: DateEntryText;
+  phoneText: PhoneEntryText;
 };
 
 /**

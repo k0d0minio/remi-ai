@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from "react";
 import { Button } from "@remi/ui";
 import { Field, Input, RadioCard, Typography } from "@remi/ui/server";
-import { saveDietAction } from "@/lib/questionnaire/actions";
 import type { ChoiceOption } from "./choice-answer";
 import {
   MandatoryLabel,
@@ -49,7 +48,7 @@ export const DietAnswer = ({
   initialDiet,
   initialNote,
 }: Props) => {
-  const { text } = useQuestionnaire();
+  const { text, saves } = useQuestionnaire();
   const [selected, setSelected] = useState(initialDiet || PROPOSED);
   const [note, setNote] = useState(initialDiet === OTHER ? initialNote : "");
   // False while the proposed choice is on screen and the patient chose nothing.
@@ -58,7 +57,7 @@ export const DietAnswer = ({
   const { state, commit, schedule, retry } = useAutosave(
     (value) => {
       const [diet = "", ...rest] = value.split("\n");
-      return saveDietAction(diet, rest.join("\n"));
+      return saves.saveDiet(diet, rest.join("\n"));
     },
     initialDiet === "" ? "" : encode(initialDiet, initialNote),
   );

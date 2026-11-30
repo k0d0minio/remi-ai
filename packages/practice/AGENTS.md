@@ -70,7 +70,26 @@ src/
   api/           the route handlers of the patient files (upload grant, opener)
   components/    patients/, recipes/, account/, shell/
   lib/           the server actions: patients/, recipes/, account/, auth/
+  questionnaire/ the patient's questionnaire as a journey of steps (REM-156), for both sides
 ```
+
+## The questionnaire
+
+`src/questionnaire/` is the patient's questionnaire (story 4). The patient's page in `apps/web`
+(`/fr/questionnaire`) and the practitioner's page here (`pages/patients/questionnaire.tsx`, REM-218)
+render the same `QuestionnaireFlow`: the same steps, questions and progress bar. Each side gives
+two things:
+
+- its texts (`QuestionnaireText`): the patient's dictionary of `apps/web` speaks with « tu », and
+  `practitioner-text.ts` speaks of the patient;
+- its writes (`QuestionnaireSaves`): server actions. The patient's read the patient from the
+  session. The practitioner's (`lib/patients/questionnaire-actions.ts`) take the file and check
+  that the practitioner holds it.
+
+The rules of each answer live once, in `writes.ts`. Both sides call it, so an answer reads the same
+wherever it is typed. Only the patient gives the genetic consent and answers the practitioner's own
+question: the practitioner's page leaves both out. The step header and the actions under a step are
+`StepHeader` and `StepActions` of `@remi/ui`.
 
 There is no build step: each app compiles the source (`transpilePackages`), like the other
 packages of the repo, and each app's `globals.css` scans `src/` for Tailwind classes.

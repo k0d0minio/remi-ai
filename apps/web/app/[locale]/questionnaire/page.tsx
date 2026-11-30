@@ -12,18 +12,28 @@ import {
 import {
   defaultLocale,
   isLocale,
+  localePath,
   todayAtPractice,
 } from "@remi/services/shared";
-import { Wordmark } from "@remi/ui/server";
-import { SignOutButton } from "@/components/patient-auth/sign-out-button";
-import { getContent } from "@/lib/content";
-import { requirePatient } from "@/lib/patient-auth/session";
-import { geneticConsentText } from "@/lib/questionnaire/genetic-consent";
-import { startStep, STEP_COOKIE } from "@/lib/questionnaire/sections";
 import {
   QuestionnaireFlow,
   type QuestionnaireValues,
-} from "./_components/questionnaire-flow";
+} from "@remi/practice/questionnaire/flow";
+import { startStep, STEP_COOKIE } from "@remi/practice/questionnaire/steps";
+import { Wordmark } from "@remi/ui/server";
+import { SignOutButton } from "@/components/patient-auth/sign-out-button";
+import { getContent } from "@/lib/content";
+import { HOME_PATH } from "@/lib/patient-auth/paths";
+import { requirePatient } from "@/lib/patient-auth/session";
+import {
+  checkCompletionAction,
+  consultationDayAction,
+  decideGeneticConsentAction,
+  saveAllergensAction,
+  saveAnswerAction,
+  saveDietAction,
+} from "@/lib/questionnaire/actions";
+import { geneticConsentText } from "@/lib/questionnaire/genetic-consent";
 
 /** Reads the session on every hit — never prerendered. */
 export const dynamic = "force-dynamic";
@@ -123,6 +133,14 @@ const QuestionnairePage = async ({
         text={content.questionnaire}
         dateText={content.dateEntry}
         phoneText={content.phoneEntry}
+        saves={{
+          saveAnswer: saveAnswerAction,
+          saveDiet: saveDietAction,
+          saveAllergens: saveAllergensAction,
+          checkCompletion: checkCompletionAction,
+          consultationDay: consultationDayAction,
+          decideGeneticConsent: decideGeneticConsentAction,
+        }}
         values={values}
         practitionerQuestion={
           practitionerQuestion.ok ? practitionerQuestion.data : null
@@ -130,6 +148,8 @@ const QuestionnairePage = async ({
         geneticConsent={geneticConsentText(locale)}
         initialMissing={missing.data}
         initialStep={startStep(section, lastStep, missing.data)}
+        finishHref={localePath(locale, HOME_PATH)}
+        rememberStep
       />
       {/* A discreet link at the page's foot (REM-156), on every step and on
           the end screen. */}
