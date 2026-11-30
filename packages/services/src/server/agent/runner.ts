@@ -139,8 +139,8 @@ const canonical = (value: unknown): unknown => {
 };
 
 /** The hash of the inputs of a step. Only the hash goes in the journal. */
-export const hashInputs = (inputs: unknown) =>
-  sha256Hex(JSON.stringify(canonical(inputs)) ?? "null");
+export const hashInputs = (inputs: object) =>
+  sha256Hex(JSON.stringify(canonical(inputs)));
 
 /** A short hash that names a version of a contract or of a prompt. */
 const shortHash = (text: string) => sha256Hex(text).slice(0, 12);
