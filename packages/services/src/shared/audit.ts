@@ -172,6 +172,13 @@ export const auditActions = [
   "ai_model.set",
   "ai_model.reset",
   /**
+   * An admin opened a run of REMI in the diagnostic view (REM-212, D-32). The
+   * run holds the resolved protocol that REMI received for a patient, with no
+   * text of the patient. The detail is JSON: the run and its flow. The target
+   * is the file, with its working name.
+   */
+  "remi_run.opened",
+  /**
    * The record of a CIQUAL food (REM-189, REM-190, D-32). `proposed`: REMI's
    * model proposed a record, at the request of the account. `confirmed`: a
    * person confirmed or corrected the record. `units_confirmed`: a person

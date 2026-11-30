@@ -696,6 +696,30 @@ export {
 } from "./ai-models";
 
 /*
+ * The diagnostic view of the engine (REM-212): the runs of REMI, the resolved
+ * protocol that each one received, and the result of each check. For the REMI
+ * team only: each function checks that the caller is an admin.
+ */
+export {
+  DIAGNOSTIC_RUN_LIMIT,
+  getDiagnosticRun,
+  listDiagnosticRuns,
+} from "./remi/diagnostic";
+export type {
+  DiagnosticOperator,
+  DiagnosticRun,
+  DiagnosticRunRow,
+  DiagnosticStage,
+} from "./remi/diagnostic";
+export type {
+  RemiRunStatus,
+  RemiRunTrigger,
+  RemiStageCheck,
+  RemiStageKind,
+  RemiStageOutcome,
+} from "../db/models/remi-run";
+
+/*
  * The table of the meal shares, as a setting of the console (REM-197).
  * `mealShareTable` is the read of a product call.
  */

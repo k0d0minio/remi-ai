@@ -126,7 +126,13 @@ src/
                the database reads, the model call, then the gate in code) ·
                agent/runner.ts (the runner of the steps of `@remi/agent`: it holds the
                folder order of a flow, calls the seam with the texts, the role and the
-               schema of the step, and has no business rule) ·
+               schema of the step, runs a step of kind `code`, writes the journal, and has
+               no business rule) ·
+               remi/protocol/ (the resolved protocol, REM-212: the one reader of the
+               protocol of a patient, in five levels, and its contradictions. `resolve.ts`
+               and `contradictions.ts` are pure, `load.ts` has the reads, `stages.ts` runs
+               the two steps of the flow `protocole` in a run) ·
+               remi/diagnostic.ts (the view of the journal for the console, admin only) ·
                ai-models/ (the model of each AI role as a console setting: the service
                that calls the seam reads it with `roleModel()` and gives it in
                `options.model`, because `ai/` reads no database) ·
@@ -138,6 +144,9 @@ src/
   auth/        the auth seam (provider.ts, session.ts) · adapters/ · the operator console's
                password hashing + session tokens, vendor-free, `node:crypto` only
   db/          client.ts (the seam) · schema.ts (Drizzle) · adapters/ · models/ · services/ · migrations/
+               (`services/remi-journal/` stores the journal of REMI: `remi_runs` and
+               `remi_stage_records`, kept as long as the file of the patient and deleted
+               with it)
   email/       the mailer seam + templates
   files/       the files seam · adapters/ (the server adapter and its browser half) · client.ts
   ai/          model roles · the provider seam · context.ts (the prompt's context block)
