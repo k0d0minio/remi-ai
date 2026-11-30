@@ -1,4 +1,5 @@
 # Copier writes this file. Do not edit it. blueprint/bin/update-repo.sh reads it.
+code_build: all
 code_ci: node
 database: postgres
 default_branch: main

@@ -110,7 +110,13 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       BASE_REF: ${{ github.base_ref }}
-
+      # The remote cache of turbo (rc40): the Actions secret TURBO_TOKEN and the Actions
+      # variable TURBO_TEAM of the repo. With no value, turbo runs with no remote cache.
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+      # The step build of code.sh: the copier answer code_build (rc40). all: each package.
+      # none: no build. Else only the packages of the list.
+      CODE_BUILD: "all"
       DATABASE_URL: postgres://postgres:ci@localhost:5432/postgres
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
