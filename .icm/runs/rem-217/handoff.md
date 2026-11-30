@@ -2,15 +2,15 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+Jamie répond à Q1 et Q2 (HUD ou pull request), coche Spec approved, puis dit `build REM-217`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+<Écrit par Build.>
 
 ## Blockers
 
-- none
+- Q1 et Q2 attendent une réponse.
 
 ## Do not touch
 
