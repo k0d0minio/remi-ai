@@ -40,8 +40,12 @@ type Inputs = { food: string };
 const step: Step<Inputs, { title: string }> = {
   id: "test/01-title",
   contract: {
+    kind: "model",
     inputs: ["food"],
     output: ["title"],
+    checks: [],
+    validatedBy: "automatic",
+    onFailure: "stop",
     role: "fast",
     maxTokens: 256,
   },

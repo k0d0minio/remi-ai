@@ -62,6 +62,23 @@ export type GenerateOptions = {
    * `meal/01-suggest`. It goes in the log line, and not to the provider.
    */
   step?: string;
+  /**
+   * Called once, when the call ends, for a success and for a failure. It gets
+   * what the log line has, and no more: no prompt and no reply. The runner of
+   * the steps writes the journal row from it (REM-212). A throw in it is
+   * caught: the journal never changes what the caller gets.
+   */
+  onComplete?: (info: GenerationInfo) => void;
+};
+
+/** What the seam tells `onComplete` about a call. The log line has the same. */
+export type GenerationInfo = {
+  model: string;
+  provider: string | null;
+  durationMs: number;
+  inputTokens: number | null;
+  outputTokens: number | null;
+  outcome: "ok" | GenerationError;
 };
 
 /** `fast` is the default of a product call: cheapest capable model first (D-16). */
@@ -246,19 +263,32 @@ const run = async <T>(
     reply: ProviderReply | null,
     errorName?: string,
   ) => {
+    const durationMs = Date.now() - started;
     logGeneration({
       event: "ai.generation",
       kind,
       role,
       model,
       provider: provider?.name ?? null,
-      durationMs: Date.now() - started,
+      durationMs,
       inputTokens: reply?.inputTokens ?? null,
       outputTokens: reply?.outputTokens ?? null,
       outcome,
       ...(options.step ? { step: options.step } : {}),
       ...(errorName ? { errorName } : {}),
     });
+    try {
+      options.onComplete?.({
+        model,
+        provider: provider?.name ?? null,
+        durationMs,
+        inputTokens: reply?.inputTokens ?? null,
+        outputTokens: reply?.outputTokens ?? null,
+        outcome,
+      });
+    } catch {
+      // The hook is the journal. It must not change the answer of the call.
+    }
   };
   const failure = (
     error: GenerationError,

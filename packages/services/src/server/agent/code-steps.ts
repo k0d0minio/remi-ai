@@ -1,0 +1,18 @@
+/**
+ * The code of the steps of kind `code` — REM-212. The contract of such a step
+ * is in `@remi/agent` and its function is in this package. This table names,
+ * for each code step, the checks that its function reports. `code-steps.test.ts`
+ * compares it with the contracts: a contract with no function, a function with
+ * no contract, and a check that is in one and not in the other each fail a test.
+ *
+ * The runner also refuses, at run time, a code step that reports other checks
+ * than its contract names.
+ */
+
+import { MEAL_CONTROL_CHECKS } from "../meals/suggest";
+import { PROTOCOL_STAGE_CHECKS } from "../remi/protocol/stages";
+
+export const codeStepChecks: Readonly<Record<string, readonly string[]>> = {
+  ...PROTOCOL_STAGE_CHECKS,
+  "meal/02-control": MEAL_CONTROL_CHECKS,
+};
