@@ -2,16 +2,16 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+Jamie répond aux questions Q1 à Q3 (carte du HUD ou corps de la pull request), coche Spec approved, puis dit `build REM-218`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+Ouvrir le dossier d'un patient dans `/fr/praticien`, cliquer « Modifier ». Le praticien voit la barre de progression et « Étape X sur N ». Changer une réponse, puis l'ouvrir dans le questionnaire du patient : la même réponse est là.
 
 ## Blockers
 
-- none
+- Les questions Q1 à Q3 attendent une réponse.
 
 ## Do not touch
 
-- none
+- `packages/practice/src/components/patients/patient-form.tsx` et `packages/practice/src/pages/patients/new.tsx` : REM-219 les change en parallèle.
