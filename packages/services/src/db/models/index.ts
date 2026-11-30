@@ -19,6 +19,16 @@ export type { FoodRecord } from "./food-record";
 export type { Operator, OperatorRole } from "./operator";
 export type { OperatorInvitation } from "./operator-invitation";
 export type { Lead } from "./lead";
+export type {
+  RemiRun,
+  RemiRunStatus,
+  RemiRunTrigger,
+  RemiStageCheck,
+  RemiStageKind,
+  RemiStageOutcome,
+  RemiStageRecord,
+  RemiStageVersions,
+} from "./remi-run";
 export type { MealEntry, MealIntent, MealSlot } from "./meal-entry";
 export type { NutritionRule } from "./nutrition-rule";
 export type { PantryEssential } from "./pantry-essential";
