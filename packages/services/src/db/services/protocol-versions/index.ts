@@ -298,6 +298,7 @@ const unscopedGetValidatedProtocol = async (
     return err("upstream_failed", "the validated protocol cannot be read");
   }
   return ok({
+    id: latest.id,
     versionNumber: latest.versionNumber,
     validatedAt: latest.validatedAt,
     validatedBy: latest.validatedBy,

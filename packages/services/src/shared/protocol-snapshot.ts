@@ -36,6 +36,8 @@ import { recommendationCategories } from "./patient";
  * snapshot from before it reads as a file with no meal configuration.
  * The lifestyle advice (REM-65) did not raise it: an advice is one more row of
  * `recommendations`, with a category that an older snapshot does not have.
+ * `macroSplit` (REM-212) did not raise it: the key is optional, and an older
+ * snapshot has no breakdown of the macronutrients.
  */
 export const PROTOCOL_SNAPSHOT_SCHEMA_VERSION = 1;
 
@@ -132,6 +134,27 @@ const snapshotMealConfiguration = z.object({
   fasting: z.enum(mealFastingOptions).nullable(),
 });
 
+/**
+ * The macronutrient breakdown of the day, as the practitioner validated it
+ * (story 10). `mode` is the mode of the genotype table: `required` and
+ * `practitioner` need a decision of the practitioner, `none` is the working
+ * value. `decision` is that decision, or null when none was taken. The resolved
+ * protocol (`server/remi/protocol`) keeps a row that needs a decision only when
+ * the decision is `applied`. The percentages need not total 100 and REMI
+ * normalises none. No code writes this key until the proposal of the breakdown
+ * has a screen (`genotype-macro-split/macro-split-proposal`): the schema reads
+ * it, and a version that has it passes.
+ */
+const snapshotMacroSplit = z.object({
+  mode: z.enum(["required", "practitioner", "none"]),
+  decision: z.enum(["applied", "not_applied"]).nullable(),
+  carbohydratePct: z.number().finite().nullable(),
+  fatPct: z.number().finite().nullable(),
+  proteinPct: z.number().finite().nullable(),
+  /** The orientation of the genotype table, as the practitioner validated it. */
+  orientation: z.string().nullable(),
+});
+
 export const protocolSnapshotSchema = z.object({
   schemaVersion: z.literal(PROTOCOL_SNAPSHOT_SCHEMA_VERSION),
   /** In the order of the categories, then by position. */
@@ -153,6 +176,8 @@ export const protocolSnapshotSchema = z.object({
    * before REM-68. Absent is « Non renseigné »: it is not Morgane's table.
    */
   mealConfiguration: snapshotMealConfiguration.optional(),
+  /** Absent when the practitioner validated no breakdown. See `snapshotMacroSplit`. */
+  macroSplit: snapshotMacroSplit.optional(),
 });
 
 export type ProtocolSnapshot = z.infer<typeof protocolSnapshotSchema>;
@@ -166,4 +191,5 @@ export const isEmptyProtocolSnapshot = (snapshot: ProtocolSnapshot) =>
   snapshot.calculations.length === 0 &&
   snapshot.foodDirectives.length === 0 &&
   (snapshot.mealConfiguration === undefined ||
-    isMealConfigurationEmpty(snapshot.mealConfiguration));
+    isMealConfigurationEmpty(snapshot.mealConfiguration)) &&
+  snapshot.macroSplit === undefined;

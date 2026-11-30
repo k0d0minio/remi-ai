@@ -20,9 +20,9 @@ export type ProtocolVersion = Entity & {
 /**
  * What a reader of validated content gets (D-30): the latest version of the
  * patient. The patient space and the generation read only this, never the
- * live tables.
+ * live tables. `id` is the row of the version: the journal of REMI names it.
  */
 export type ValidatedProtocol = Pick<
   ProtocolVersion,
-  "versionNumber" | "validatedAt" | "validatedBy" | "snapshot"
+  "id" | "versionNumber" | "validatedAt" | "validatedBy" | "snapshot"
 >;
