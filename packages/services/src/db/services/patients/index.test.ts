@@ -114,7 +114,7 @@ describe("patient profiles", () => {
     const result = await createPatient(systemActor, {
       practitionerId: testPractitionerId,
       pseudonym: "Claire",
-      email: " Console.Only@example.com ",
+      email: "Console.Only@example.com",
     });
     expect(result.ok).toBe(false);
     if (!result.ok) {
