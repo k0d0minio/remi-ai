@@ -46,20 +46,28 @@ name of a step gives the order of the flow.
 
 | Flow | Folder | Steps |
 | --- | --- | --- |
-| The answer to a planned meal | `flows/meal/` | `01-suggest` |
+| The answer to a planned meal | `flows/meal/` | `01-suggest` (model), `02-control` (code) |
+| The protocol that every flow reads (REM-212) | `flows/protocole/` | `01-resoudre` (code), `02-contradictions` (code) |
 
-Each step folder has three files:
+Each step folder has these files:
 
-- `CONTEXT.md`: the contract. Its sections are Inputs, Output, Model and Rules.
-- `prompt.md`: the system text of the call, after the Voice block.
-- `step.ts`: the schema of the reply and the function that writes the user text from the inputs.
+- `CONTEXT.md`: the contract. Its sections are Kind, Inputs, Output, Checks, Validated by,
+  On failure, Model and Rules. A contract with no Kind is a model step, and Model is needed for
+  a model step only.
+- `prompt.md`: the system text of the call, after the Voice block. A model step only.
+- `step.ts`: the schema of the output. For a model step, the function that writes the user text
+  from the inputs too.
+- `step.test.ts`: the tests of the step.
+
+A model step is always followed by a code step that checks its output (D-16).
 
 Read the contract of the step that you work on. Then read only what its Inputs name.
 
 ## How a call is made
 
 1. A service of `@remi/services` loads the data, starts a run of the flow with `startFlow()`, and
-   gives a step and its named inputs to `run()`.
+   gives a step and its named inputs to `run()`. A code step goes to `runCode()` with the function
+   that does it.
 2. The runner refuses a step that is out of the order of the run. It reads the order from the
    number of the step folder. A run takes the steps in rising order, and a second attempt is a
    new run.
@@ -68,7 +76,14 @@ Read the contract of the step that you work on. Then read only what its Inputs n
 5. The runner calls the AI seam with the role and the token maximum of the contract.
 6. The seam validates the reply with the schema of the step, and writes one log line with the
    name of the step. The line has no prompt and no reply.
-7. The service does the code checks on the reply. The runner does none.
+7. When the run has a journal (REM-212), the runner writes one row for the run and one row for each
+   step: the versions, the hash of the inputs, the result of each check of the contract, the
+   attempt and the cost. A row never holds a prompt, a raw reply or a text of the patient. A step
+   that finds a `pass` row with the same key and the same hash gives back the output of that row
+   and does not call the model.
+8. The service does the code checks on the reply, as the code step of the flow. The runner does
+   none.
 
-The runner decides nothing. Between two steps of a flow, the service does its code work
-(quantities, nutrients, checks), then gives the next step to the same run.
+The runner decides nothing. The contract says what a step does when a check fails (`## On
+failure`), and the service that calls carries it out. Between two steps of a flow, the service
+does its code work (quantities, nutrients, checks), then gives the next step to the same run.

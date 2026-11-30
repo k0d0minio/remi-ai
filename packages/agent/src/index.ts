@@ -11,8 +11,48 @@
  */
 
 export { flowOrder } from "./flow";
-export { prepareCall } from "./step";
-export type { Step } from "./step";
+export { prepareCall, refuseUnnamedInputs } from "./step";
+export type { CodeStep, Step } from "./step";
+export type {
+  Contract,
+  FailureConduct,
+  ModelContract,
+  OtherContract,
+  StepKind,
+  Validator,
+} from "./contract";
+
+export {
+  REDACTED_TEXT,
+  RESOLVED_PROTOCOL_SCHEMA_VERSION,
+  redactResolvedProtocol,
+  resolveProtocolStep,
+  resolvedProtocolSchema,
+} from "../flows/protocole/01-resoudre/step";
+export type {
+  ResolveInputs,
+  ResolvedProtocol,
+} from "../flows/protocole/01-resoudre/step";
+
+export {
+  contradictionBlocks,
+  contradictionIds,
+  contradictionsStep,
+  redactContradictions,
+} from "../flows/protocole/02-contradictions/step";
+export type {
+  Contradiction,
+  ContradictionBlock,
+  ContradictionId,
+  ContradictionInputs,
+  ContradictionList,
+} from "../flows/protocole/02-contradictions/step";
+
+export { mealControl } from "../flows/meal/02-control/step";
+export type {
+  MealControlInputs,
+  MealControlOutput,
+} from "../flows/meal/02-control/step";
 
 export {
   mealSuggestion,
@@ -20,7 +60,5 @@ export {
 } from "../flows/meal/01-suggest/step";
 export type {
   MealPromptContext,
-  MealPromptItem,
-  MealPromptProtocol,
   MealSuggestionReply,
 } from "../flows/meal/01-suggest/step";

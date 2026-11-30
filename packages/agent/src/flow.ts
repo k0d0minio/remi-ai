@@ -26,6 +26,27 @@ export type FlowOrder = {
 };
 
 /**
+ * The ids of the model steps that no code step follows (REM-212, D-16). A model
+ * step is always followed, at the next number of its flow, by a step of kind
+ * `code` that checks its output. `tree.test.ts` runs this on each flow of the
+ * tree, and fails on a non-empty answer.
+ */
+export const unguardedModelSteps = (
+  steps: readonly { id: string; kind: "code" | "model" | "person" }[],
+): string[] =>
+  steps
+    .filter((step) => step.kind === "model")
+    .filter((step) => {
+      const place = stepPlace(step.id);
+      const next = steps.find((candidate) => {
+        const other = stepPlace(candidate.id);
+        return other.flow === place.flow && other.position === place.position + 1;
+      });
+      return next?.kind !== "code";
+    })
+    .map((step) => step.id);
+
+/**
  * The order of one run of a flow. A run takes the steps of its flow in rising
  * order of their numbers: not a step of another flow, not a step two times,
  * and not a step before one that the run already took. A second attempt is a

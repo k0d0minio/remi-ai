@@ -46,11 +46,19 @@ const without = (heading: string) => {
 describe("parseContract", () => {
   it("reads the inputs, the output, the role and the token maximum", () => {
     expect(parseContract(CONTRACT, "flow/01-step")).toEqual({
+      kind: "model",
       inputs: ["meal", "diet"],
       output: ["title", "steps"],
+      checks: [],
+      validatedBy: "automatic",
+      onFailure: "stop",
       role: "balanced",
       maxTokens: 2048,
     });
+  });
+
+  it("reads a contract with no section Kind as a model step (REM-212)", () => {
+    expect(parseContract(CONTRACT, "flow/01-step").kind).toBe("model");
   });
 
   it("refuses a contract that names no input", () => {
@@ -114,4 +122,93 @@ describe("parseContract", () => {
       );
     },
   );
+});
+
+/** A contract of the extended form (REM-212). */
+const EXTENDED = [
+  "## Kind",
+  "",
+  "`code`",
+  "",
+  "## Inputs",
+  "",
+  "- `answer`: the reply to check.",
+  "",
+  "## Output",
+  "",
+  "- `status`: the verdict.",
+  "",
+  "## Checks",
+  "",
+  "- `ids-in-candidates`: each id is in the list of its slot.",
+  "- `required-slots`: each mandatory slot has a choice.",
+  "",
+  "## Validated by",
+  "",
+  "`practitioner` — a person reads the verdict.",
+  "",
+  "## On failure",
+  "",
+  "`retry-once` with the name of the check. Then `stop`.",
+  "",
+  "## Rules",
+  "",
+  "- One rule.",
+].join("\n");
+
+describe("parseContract, the extended contract (REM-212)", () => {
+  it("reads the kind, the checks, the validator and the conduct on failure", () => {
+    expect(parseContract(EXTENDED, "flow/02-check")).toEqual({
+      kind: "code",
+      inputs: ["answer"],
+      output: ["status"],
+      checks: ["ids-in-candidates", "required-slots"],
+      validatedBy: "practitioner",
+      onFailure: "retry-once",
+    });
+  });
+
+  it("needs no section Model for a step that is not a model step", () => {
+    expect(() => parseContract(EXTENDED, "flow/02-check")).not.toThrow();
+  });
+
+  it("needs the section Model for a model step that says its kind", () => {
+    const text = EXTENDED.replace("`code`", "`model`");
+
+    expect(() => parseContract(text, "flow/02-check")).toThrow(
+      "names no model role",
+    );
+  });
+
+  it("reads a person step", () => {
+    const text = EXTENDED.replace("`code`", "`person`");
+
+    expect(parseContract(text, "flow/02-check").kind).toBe("person");
+  });
+
+  it.each([
+    ["Kind", "`code`", "`robot`", "has a kind"],
+    ["Validated by", "`practitioner`", "`nobody`", "has a validator"],
+    ["On failure", "`retry-once`", "`panic`", "has a conduct on failure"],
+  ])("refuses a value that is not in the list (%s)", (_, from, to, message) => {
+    expect(() =>
+      parseContract(EXTENDED.replace(from, to), "flow/02-check"),
+    ).toThrow(message);
+  });
+
+  it("refuses a check id that is not in kebab-case", () => {
+    const text = EXTENDED.replace("`required-slots`", "`Required_slots`");
+
+    expect(() => parseContract(text, "flow/02-check")).toThrow(
+      "not in kebab-case",
+    );
+  });
+
+  it("refuses a check named two times", () => {
+    const text = EXTENDED.replace("`required-slots`", "`ids-in-candidates`");
+
+    expect(() => parseContract(text, "flow/02-check")).toThrow(
+      "names a check two times",
+    );
+  });
 });

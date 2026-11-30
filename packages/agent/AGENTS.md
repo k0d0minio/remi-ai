@@ -11,13 +11,16 @@ REMI.md                 the identity: who REMI is, the Voice block, the fixed ru
 flows/
   <flow>/               one flow, for example `meal`
     NN-<step>/          one step. NN gives the order of the flow: 01, 02, 03
-      CONTEXT.md        the contract: Inputs, Output, Model, Rules
-      prompt.md         the system text, after the Voice block
-      step.ts           the schema of the reply, and `render()`: the user text from the inputs
-      step.test.ts      the tests of `render()` and of the schema
+      CONTEXT.md        the contract: Kind, Inputs, Output, Checks, Validated by, On failure,
+                        Model, Rules
+      prompt.md         the system text, after the Voice block (a model step only)
+      step.ts           the schema of the output, and for a model step `render()`: the user
+                        text from the inputs
+      step.test.ts      the tests of the step
 src/
   contract.ts           reads a CONTEXT.md as data
-  step.ts               `defineStep()` and `prepareCall()`: the pure half of the runner
+  step.ts               `defineStep()`, `defineCodeStep()` and `prepareCall()`: the pure half
+                        of the runner
   flow.ts               the order of a run, read from the numbers of the step folders
   identity.ts           reads the Voice block of REMI.md
   index.ts              the barrel: one line for each step
@@ -38,21 +41,34 @@ src/
 - **Pure and isomorphic.** No I/O, no clock, no `process.env`. The only dependency is `zod`.
 - **A call gets the inputs that its contract names, and no other.** `prepareCall()` throws on
   another input. To give a step a new input, add it to `## Inputs` of the contract first.
-- **A contract is read by code.** Keep the four headings (`## Inputs`, `## Output`, `## Model`,
-  `## Rules`) and the form of a bullet: a dash, the name in backticks, a colon. `## Output` names
-  each field of the schema, and `tree.test.ts` compares the two lists.
-- **A `prompt.md` is exact text.** Prettier does not format it (`/.prettierignore`). Do not
+- **A contract is read by code.** Keep the headings (`## Inputs`, `## Output`, `## Rules`, and
+  `## Model` for a model step) and the form of a bullet: a dash, the name in backticks, a colon.
+  `## Output` names each field of the schema, and `tree.test.ts` compares the two lists.
+- **The extended contract (REM-212).** `## Kind` is `code`, `model` or `person`. A contract with
+  no `## Kind` is a model step, so a contract of before REM-212 stays valid. `## Checks` has one
+  bullet for each check, with an id in kebab-case: each id has one function in the code of the
+  step, and the journal keeps its result. `## Validated by` is `automatic`, `practitioner` or
+  `patient`. `## On failure` is `stop`, `retry-once`, `skip-item`, `ask-patient` or
+  `queue-review`. The contract says the conduct and the runner does not carry it out.
+- **A model step is followed by a code step.** The next number of its flow is a step of kind
+  `code` that checks its output (D-16). `tree.test.ts` refuses a flow where it is not.
+- **The code of a code step is in `@remi/services`.** The contract is here and the function is
+  there. A test of `@remi/services` compares the checks of each contract with the checks of the
+  code.
+- **A `prompt.md` is exact text, and only a model step has one.** Prettier does not format it (`/.prettierignore`). Do not
   start it with the Voice block.
 - **A prompt is pseudonymous.** The inputs of a step have no field for a name, an e-mail
   address, a birth date or a database id.
-- **Each step uses the role `fast`** in the test period (Jamie, 2026-11-20). `tree.test.ts`
-  holds this. The model of the role stays a console setting.
+- **Each model step uses the role `fast`** in the test period (Jamie, 2026-11-20).
+  `tree.test.ts` holds this. The model of the role stays a console setting.
 
 ## To add a step
 
 1. Make the folder `flows/<flow>/NN-<step>/` with the next number of the flow.
 2. Write `CONTEXT.md`, `prompt.md`, `step.ts` and `step.test.ts`. Copy the form of
    `flows/meal/01-suggest/`. The `id` in `step.ts` is the path of the folder: `<flow>/NN-<step>`.
+   A code step has no `prompt.md`: copy `flows/meal/02-control/`, and make it with
+   `defineCodeStep()`.
 3. Add one line for the step to `src/index.ts`.
 4. For a new flow, add one row to the table Routes of `REMI.md`.
 
