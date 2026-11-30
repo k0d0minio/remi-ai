@@ -17,7 +17,7 @@ Sur la preview marketing, carte « REMI + analyse génétique » : la première 
 
 ## Blockers
 
-- Linear : l’état du ticket n’a pas bougé. Le classificateur de permissions a refusé l’écriture Linear.
+- none
 
 ## Do not touch
 
