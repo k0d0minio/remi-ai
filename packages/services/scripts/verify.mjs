@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { readFile } from "node:fs/promises";
 
+import { isConnectionError, waitForRetry } from "./connection-retry.mjs";
+
 /**
  * Checks the database actually looks like the migrations say it does. Runs
  * after `db:migrate`, in `.icm/_system/scripts/db.sh` (Vercel build, CI, promotion).
@@ -18,6 +20,10 @@ import { readFile } from "node:fs/promises";
  * The expected tables come from the newest snapshot rather than from
  * `schema.ts`, so this needs no build of the package and no drift of its own:
  * the snapshot IS the migrations' record of the state they leave behind.
+ *
+ * A connection failure of the query gets a new attempt, with a backoff
+ * (`connection-retry.mjs`, REM-118). An error that the database answers, and
+ * a missing table, fail at the first attempt.
  *
  * The literal process.env read is the same carve-out as drizzle.config.ts.
  */
@@ -47,15 +53,34 @@ const expected = Object.values(snapshot.tables)
 // driver resolved. `pg` speaks plain TCP: it reaches Neon and the empty
 // Postgres of the CI job alike (the Neon HTTP driver reaches only Neon).
 const { default: pg } = await import("pg");
-const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
-await client.connect();
+// One client for each attempt: a pg.Client cannot connect again after a failure.
+const readTables = async () => {
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  // end() only after a connect that succeeded: pg can wait forever on end()
+  // of a client whose connect failed.
+  await client.connect();
+  try {
+    const { rows } = await client.query(
+      "select table_name from information_schema.tables where table_schema = 'public'",
+    );
+    return rows;
+  } finally {
+    await client.end().catch(() => {});
+  }
+};
 let rows;
-try {
-  ({ rows } = await client.query(
-    "select table_name from information_schema.tables where table_schema = 'public'",
-  ));
-} finally {
-  await client.end();
+for (let attempt = 1; ; attempt += 1) {
+  try {
+    rows = await readTables();
+    break;
+  } catch (error) {
+    if (
+      !isConnectionError(error) ||
+      !(await waitForRetry("db:verify", attempt))
+    ) {
+      throw error;
+    }
+  }
 }
 const present = new Set(rows.map((row) => row.table_name));
 const missing = expected.filter((name) => !present.has(name));
