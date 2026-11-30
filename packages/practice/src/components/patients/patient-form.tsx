@@ -24,7 +24,6 @@ import {
   mandatoryQuestionnaireFieldLabels,
   missingBySection,
   missingMandatoryFields,
-  patientSexes,
   patientStatuses,
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
@@ -56,9 +55,9 @@ import {
 import {
   FormGroup,
   FormIndex,
-  MandatoryLabel,
   type GroupStates,
 } from "./form-groups";
+import { PseudonymField, SexField } from "./file-fields";
 import {
   EMPTY,
   QuestionnaireFields,
@@ -68,34 +67,30 @@ import {
   cookingAffinityLabels,
   cookingTimeLabels,
   foodBudgetLabels,
-  patientSexLabels,
   patientStatusLabels,
 } from "./vocabulary";
 
 const initial: PatientFormState = { error: null, saved: false };
 
 type Props = {
-  /** Present when editing; absent on `/patients/new`. */
-  patient?: PatientProfile;
-  /** The questionnaire's stored answers and boxes. Absent on a new file. */
+  patient: PatientProfile;
+  /** The questionnaire's stored answers and boxes. */
   questionnaire?: {
     answers: PatientQuestionnaire;
     allergens: readonly PatientAllergen[];
   };
   /**
-   * The patient gave the genetic consent (Morgane's question 5). False on a
-   * new file: nobody has consented to anything yet.
+   * The patient gave the genetic consent (Morgane's question 5).
    */
   genotypeOpen?: boolean;
   /**
    * The patient's latest `care` decision is `given`. Without it, médicaments
-   * and compléments are locked (story 3): a new file holds no consent yet.
+   * and compléments are locked (story 3).
    */
   careConsentGiven?: boolean;
   /**
    * Called when the practitioner leaves the form after a save, with « Revenir
    * au dossier ». The profile page puts its read summary back with it.
-   * `/patients/new` redirects instead and passes none.
    */
   onSaved?: () => void;
 };
@@ -129,15 +124,15 @@ const legacyTexts = (patient: PatientProfile) =>
 
 /** The missing mandatory answers of the stored file, before the form mounts. */
 const storedMissing = (
-  patient: Props["patient"],
+  patient: PatientProfile,
   questionnaire: Props["questionnaire"],
 ) => {
   const answers = questionnaire?.answers;
   const rows = questionnaire?.allergens ?? [];
   return missingMandatoryFields({
     sexForCalculation: answers?.sexForCalculation ?? null,
-    heightCm: patient?.heightCm ?? null,
-    weightKg: patient?.weightKg ?? null,
+    heightCm: patient.heightCm ?? null,
+    weightKg: patient.weightKg ?? null,
     activityLevel: answers?.activityLevel ?? null,
     consultationReason: answers?.consultationReason ?? null,
     consultationDate: answers?.consultationDate ?? null,
@@ -155,9 +150,9 @@ const fieldLabels = (fields: readonly MandatoryQuestionnaireField[]) =>
   fields.map((field) => mandatoryQuestionnaireFieldLabels[field].fr).join(", ");
 
 /**
- * One form for creating and editing — the hidden `id` decides which, so the
- * two paths cannot drift apart field by field (story 1: the practitioner
- * creates and completes the whole file, exactly as the patient would).
+ * The form that edits a file (story 1: the practitioner completes the whole
+ * file, exactly as the patient would). « Nouveau patient » creates a file in
+ * steps instead (REM-219): `NewPatientSteps`. Both render the same fields.
  *
  * One page, not a wizard: the practitioner types during a consultation and
  * jumps to any field. The six groups of the patient's questionnaire come
@@ -182,7 +177,7 @@ export const PatientForm = ({
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   const [live, setLive] = useState<Live>(() => ({
     missing: storedMissing(patient, questionnaire),
-    pseudonymMissing: (patient?.pseudonym ?? "").trim() === "",
+    pseudonymMissing: patient.pseudonym.trim() === "",
   }));
 
   // What the form posted at the last save, or at mount. A save reports the
@@ -215,7 +210,6 @@ export const PatientForm = ({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     startTransition(async () => {
-      // A create redirects to the new file, so it never comes back here.
       const state = await savePatientAction(initial, data);
       if (!state.saved || state.error) {
         setOutcome({
@@ -242,10 +236,10 @@ export const PatientForm = ({
   // Both halves or neither: a date with no channel says nothing about what the
   // patient actually agreed through, so it still reads as not recorded.
   const consent =
-    patient?.consentDate && patient.consentChannel
+    patient.consentDate && patient.consentChannel
       ? { date: patient.consentDate, channel: patient.consentChannel }
       : null;
-  const legacy = patient ? legacyTexts(patient) : [];
+  const legacy = legacyTexts(patient);
 
   const bySection = missingBySection(live.missing);
   const states: GroupStates = {
@@ -267,7 +261,7 @@ export const PatientForm = ({
         onInput={refresh}
         className="@container"
       >
-        {patient ? <input type="hidden" name="id" value={patient.id} /> : null}
+        <input type="hidden" name="id" value={patient.id} />
 
         <div className="@3xl:grid-cols-[14rem_minmax(0,1fr)] @3xl:gap-8 grid gap-4">
           <FormIndex states={states} />
@@ -294,69 +288,42 @@ export const PatientForm = ({
               missing={states.dossier}
               note="Ce que seule la console tient : le patient ne le remplit pas."
             >
-              <Field
-                id="pseudonym"
-                label={<MandatoryLabel>Pseudonyme</MandatoryLabel>}
-                hint="Le nom de travail — le seul que l'IA de REMI pourra un jour voir. Le seul champ requis pour enregistrer."
-              >
-                <Input
-                  id="pseudonym"
-                  name="pseudonym"
-                  required
-                  defaultValue={patient?.pseudonym ?? ""}
-                />
-              </Field>
+              <PseudonymField initial={patient.pseudonym} />
+
+              <SexField initial={patient.sex} />
 
               <ChoiceCards
-                name="sex"
-                legend="Sexe"
-                hint="L'identité de la personne. Le calcul utilise la réponse du groupe « Profil »."
-                emptyValue="unspecified"
-                initial={patient?.sex}
-                options={patientSexes
-                  .filter((sex) => sex !== "unspecified")
-                  .map((sex) => ({
-                    value: sex,
-                    label: patientSexLabels[sex],
-                  }))}
+                name="status"
+                legend="Statut"
+                clearable={false}
+                initial={patient.status}
+                options={patientStatuses.map((status) => ({
+                  value: status,
+                  label: patientStatusLabels[status],
+                }))}
               />
 
-              {patient ? (
-                <ChoiceCards
-                  name="status"
-                  legend="Statut"
-                  clearable={false}
-                  initial={patient.status}
-                  options={patientStatuses.map((status) => ({
-                    value: status,
-                    label: patientStatusLabels[status],
-                  }))}
-                />
-              ) : null}
-
-              {patient ? (
-                <div className="flex flex-col gap-2">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Typography as="h4" size="sm" weight="medium">
-                      Consentement
-                    </Typography>
-                    {consent ? (
-                      <Badge variant="success" tone="subtle" size="sm">
-                        {`Recueilli le ${formatDate(consent.date)} · ${consentChannelLabels[consent.channel]}`}
-                      </Badge>
-                    ) : (
-                      <Badge variant="warning" tone="subtle" size="sm">
-                        Pas encore enregistré
-                      </Badge>
-                    )}
-                  </div>
-                  <Typography size="sm" tone="muted">
-                    Le consentement consigné à la main avant l&apos;inscription
-                    en ligne. Il se lit ici et ne se modifie plus : le patient
-                    donnera ses consentements lui-même à l&apos;inscription.
+              <div className="flex flex-col gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Typography as="h4" size="sm" weight="medium">
+                    Consentement
                   </Typography>
+                  {consent ? (
+                    <Badge variant="success" tone="subtle" size="sm">
+                      {`Recueilli le ${formatDate(consent.date)} · ${consentChannelLabels[consent.channel]}`}
+                    </Badge>
+                  ) : (
+                    <Badge variant="warning" tone="subtle" size="sm">
+                      Pas encore enregistré
+                    </Badge>
+                  )}
                 </div>
-              ) : null}
+                <Typography size="sm" tone="muted">
+                  Le consentement consigné à la main avant l&apos;inscription
+                  en ligne. Il se lit ici et ne se modifie plus : le patient
+                  donnera ses consentements lui-même à l&apos;inscription.
+                </Typography>
+              </div>
             </FormGroup>
 
             <FormGroup group="suivi" missing={null}>
@@ -389,7 +356,7 @@ export const PatientForm = ({
                   id="referral"
                   name="referral"
                   placeholder={EMPTY}
-                  defaultValue={patient?.referral ?? ""}
+                  defaultValue={patient.referral ?? ""}
                 />
               </Field>
 
@@ -403,7 +370,7 @@ export const PatientForm = ({
                   name="constraints"
                   rows={3}
                   placeholder={EMPTY}
-                  defaultValue={patient?.constraints ?? ""}
+                  defaultValue={patient.constraints ?? ""}
                 />
               </Field>
 
@@ -417,7 +384,7 @@ export const PatientForm = ({
                   name="preferences"
                   rows={3}
                   placeholder={EMPTY}
-                  defaultValue={patient?.preferences ?? ""}
+                  defaultValue={patient.preferences ?? ""}
                 />
               </Field>
 
@@ -425,7 +392,7 @@ export const PatientForm = ({
                 name="likesCooking"
                 legend="Aime cuisiner"
                 hint="Détermine à quel point une suggestion doit rester simple."
-                initial={patient?.likesCooking}
+                initial={patient.likesCooking}
                 options={cookingAffinities.map((affinity) => ({
                   value: affinity,
                   label: cookingAffinityLabels[affinity],
@@ -436,7 +403,7 @@ export const PatientForm = ({
                 name="cookingTime"
                 legend="Temps disponible pour cuisiner"
                 hint="Détermine à quel point une recette doit rester courte."
-                initial={patient?.cookingTime}
+                initial={patient.cookingTime}
                 options={cookingTimes.map((time) => ({
                   value: time,
                   label: cookingTimeLabels[time],
@@ -447,7 +414,7 @@ export const PatientForm = ({
                 name="foodBudget"
                 legend="Budget alimentaire"
                 hint="Ce qui garde les suggestions réalistes."
-                initial={patient?.foodBudget}
+                initial={patient.foodBudget}
                 options={foodBudgets.map((budget) => ({
                   value: budget,
                   label: foodBudgetLabels[budget],
@@ -464,7 +431,7 @@ export const PatientForm = ({
                   name="anamnesis"
                   rows={6}
                   placeholder={EMPTY}
-                  defaultValue={patient?.anamnesis ?? ""}
+                  defaultValue={patient.anamnesis ?? ""}
                 />
               </Field>
 
@@ -538,11 +505,7 @@ export const PatientForm = ({
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button type="submit" disabled={pending}>
-                  {pending
-                    ? "Enregistrement…"
-                    : patient
-                      ? "Enregistrer les modifications"
-                      : "Créer le dossier"}
+                  {pending ? "Enregistrement…" : "Enregistrer les modifications"}
                 </Button>
                 {outcome.kind === "saved" && onSaved ? (
                   <Button

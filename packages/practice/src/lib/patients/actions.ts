@@ -147,6 +147,11 @@ export type PatientFormState = {
    * tried to set. The form links to it next to the error.
    */
   existingId?: string | null;
+  /**
+   * The form field that a refused create names, when one does. The steps of
+   * « Nouveau patient » open the step that holds it (REM-219).
+   */
+  field?: string | null;
 };
 export type RecommendationFormState = { error: string | null };
 export type SupplementFormState = { error: string | null };
@@ -333,6 +338,22 @@ const geneticConsentGiven = async (actor: Actor, patientId: string) =>
 const GENOTYPE_LOCKED =
   "Le génotype reste verrouillé tant que le patient n'a pas donné son consentement génétique.";
 
+/**
+ * The words of a service's refusal that name a field of the create form. The
+ * questionnaire names its field itself: `heightCm: …`.
+ */
+const fieldWords: readonly (readonly [RegExp, string])[] = [
+  [/pseudonym/, "pseudonym"],
+  [/email|address/, "email"],
+  [/phone/, "phone"],
+  [/birth/, "birthDate"],
+];
+
+const refusedField = ({ message }: { message: string }) =>
+  /^(\w+): /.exec(message)?.[1] ??
+  fieldWords.find(([words]) => words.test(message))?.[1] ??
+  null;
+
 const EMAIL_TAKEN =
   "Ce dossier existe déjà : cette adresse est sur un autre de vos dossiers.";
 
@@ -452,7 +473,11 @@ export const savePatientAction = async (
   ];
   const refused = checks.find((check) => !check.ok);
   if (refused && !refused.ok) {
-    return { error: userMessage(refused), saved: false };
+    return {
+      error: userMessage(refused),
+      saved: false,
+      field: refusedField(refused),
+    };
   }
 
   const sameEmail = input.email
@@ -473,7 +498,11 @@ export const savePatientAction = async (
       createdBy: "practitioner",
     });
     if (!created.ok) {
-      return { error: userMessage(created), saved: false };
+      return {
+        error: userMessage(created),
+        saved: false,
+        field: refusedField(created),
+      };
     }
     const failed = await writeQuestionnaire(
       operator,
