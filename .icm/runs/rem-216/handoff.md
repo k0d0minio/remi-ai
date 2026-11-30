@@ -22,3 +22,7 @@ Sur la preview marketing, carte « REMI + analyse génétique » : la première 
 ## Do not touch
 
 - none
+
+## Permission rule (Jamie, 2026-11-30, in chat: "Yes, add rule")
+
+- `.claude/settings.json` allows `~/baxter_live/system/bin/baxter_tool run linear *`. A session makes its Linear acts (`features/linear-writes.md`) without a refusal of the auto-mode classifier.
