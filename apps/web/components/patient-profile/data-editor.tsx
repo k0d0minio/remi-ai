@@ -10,16 +10,23 @@ import {
   type PatientAllergen,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { AllergenAnswer } from "@/app/[locale]/questionnaire/_components/allergen-answer";
-import { ChoiceAnswer } from "@/app/[locale]/questionnaire/_components/choice-answer";
-import { DietAnswer } from "@/app/[locale]/questionnaire/_components/diet-answer";
+import { AllergenAnswer } from "@remi/practice/questionnaire/allergen-answer";
+import { ChoiceAnswer } from "@remi/practice/questionnaire/choice-answer";
 import {
   OptionalLabel,
   QuestionnaireProvider,
-} from "@/app/[locale]/questionnaire/_components/questionnaire-context";
-import { TextAnswer } from "@/app/[locale]/questionnaire/_components/text-answer";
+  type QuestionnaireSaves,
+} from "@remi/practice/questionnaire/context";
+import { DietAnswer } from "@remi/practice/questionnaire/diet-answer";
+import type { SaveResult } from "@remi/practice/questionnaire/state";
+import { TextAnswer } from "@remi/practice/questionnaire/text-answer";
 import type { Content } from "@/lib/content/types";
-import type { SaveResult } from "@/lib/questionnaire/state";
+import {
+  checkCompletionAction,
+  saveAllergensAction,
+  saveAnswerAction,
+  saveDietAction,
+} from "@/lib/questionnaire/actions";
 
 /** The saved answers as the editors show them. `""` is « Non renseigné ». */
 export type ProfileDataValues = {
@@ -46,6 +53,14 @@ const nothing = () => undefined;
 
 /** The page has no end screen, so no answer waits for a flush. */
 const register = () => nothing;
+
+/** The questionnaire's own saves: the patient's id comes from the session. */
+const saves: QuestionnaireSaves = {
+  saveAnswer: saveAnswerAction,
+  saveDiet: saveDietAction,
+  saveAllergens: saveAllergensAction,
+  checkCompletion: checkCompletionAction,
+};
 
 /**
  * The data that the patient keeps up to date after the questionnaire (story
@@ -75,6 +90,7 @@ export const ProfileDataEditor = ({
         value={{
           locale,
           text: questionnaire,
+          saves,
           onSettled: onFoodSettled,
           register,
         }}
@@ -128,6 +144,7 @@ export const ProfileDataEditor = ({
         value={{
           locale,
           text: questionnaire,
+          saves,
           onSettled: nothing,
           register,
         }}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import NextLink from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -15,11 +16,27 @@ import {
   type PatientAllergen,
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
-import { Progress, Typography } from "@remi/ui/server";
-import type { ConsentStepText } from "@/components/signup/consent-step";
-import { fill } from "@/lib/content/fill";
-import type { Content } from "@/lib/content/types";
-import { checkCompletionAction } from "@/lib/questionnaire/actions";
+import { StepActions, StepHeader, Typography } from "@remi/ui/server";
+import { AllergenAnswer } from "./allergen-answer";
+import { ChoiceAnswer } from "./choice-answer";
+import { DateAnswer } from "./date-answer";
+import { DietAnswer } from "./diet-answer";
+import { fill } from "./fill";
+import {
+  GeneticSection,
+  type GeneticConsentText,
+  type GeneticValues,
+} from "./genetic-section";
+import { IdentitySection, type IdentityValues } from "./identity-section";
+import {
+  MandatoryLabel,
+  OptionalLabel,
+  QuestionnaireProvider,
+  type QuestionnaireSaves,
+  type Saver,
+} from "./questionnaire-context";
+import { QuestionnaireEnd, type EndState } from "./questionnaire-end";
+import type { SaveResult } from "./state";
 import {
   anchorOfField,
   END_STEP,
@@ -31,22 +48,8 @@ import {
   STEP_COOKIE,
   type QuestionnaireSection,
   type QuestionnaireStep,
-} from "@/lib/questionnaire/sections";
-import type { SaveResult } from "@/lib/questionnaire/state";
-import { AllergenAnswer } from "./allergen-answer";
-import { ChoiceAnswer } from "./choice-answer";
-import { DateAnswer } from "./date-answer";
-import { DietAnswer } from "./diet-answer";
-import { GeneticSection, type GeneticValues } from "./genetic-section";
-import { IdentitySection, type IdentityValues } from "./identity-section";
-import {
-  MandatoryLabel,
-  OptionalLabel,
-  QuestionnaireProvider,
-  type Saver,
-} from "./questionnaire-context";
-import { QuestionnaireActions } from "./questionnaire-actions";
-import { QuestionnaireEnd, type EndState } from "./questionnaire-end";
+} from "./steps";
+import type { DateEntryText, PhoneEntryText, QuestionnaireText } from "./text";
 import { TextAnswer } from "./text-answer";
 
 /** The saved answers as the form shows them. `""` is « Non renseigné ». */
@@ -72,22 +75,39 @@ export type QuestionnaireValues = GeneticValues &
 
 type Props = {
   locale: Locale;
-  text: Content["questionnaire"];
+  text: QuestionnaireText;
   /** The texts of a date field (REM-159). */
-  dateText: Content["dateEntry"];
+  dateText: DateEntryText;
   /** The texts of the phone field (REM-158). */
-  phoneText: Content["phoneEntry"];
+  phoneText: PhoneEntryText;
+  /** The app's writes: the patient's or the practitioner's (REM-218). */
+  saves: QuestionnaireSaves;
   values: QuestionnaireValues;
   /**
    * The free question of the patient's practitioner (REM-161). Null: the
    * Consultation step shows no extra field.
    */
   practitionerQuestion: string | null;
-  /** The genetic consent text, rendered on the server. */
-  geneticConsent: ConsentStepText;
+  /**
+   * The genetic consent text, rendered on the server. Null where the reader
+   * cannot give the consent (the practitioner, REM-218).
+   */
+  geneticConsent: GeneticConsentText | null;
   initialMissing: readonly MandatoryQuestionnaireField[];
   /** Where the page opens when the URL names no step. */
   initialStep: QuestionnaireStep;
+  /** Where « Terminer » leads on the ready screen. */
+  finishHref: string;
+  /**
+   * A link back over the questionnaire, on every step and on the end screen:
+   * the practitioner's way back to the file (REM-218). The patient has none.
+   */
+  exit?: { href: string; label: string };
+  /**
+   * Keep the last step in a cookie, so the next visit opens there. The
+   * patient's questionnaire only: the cookie names no file.
+   */
+  rememberStep?: boolean;
 };
 
 /** One year. The cookie holds a step key only, never an answer. */
@@ -96,10 +116,14 @@ const STEP_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 /**
  * The preparatory questionnaire (story 4), as a guided journey (REM-156): a
  * progress bar, « Étape X sur 6 », one step at a time, and « Continuer » and
- * « Retour » at the same place under each step (`QuestionnaireActions`). The
- * URL names the step, but every step stays mounted:what the patient typed stays on screen when they move. No step
+ * « Retour » at the same place under each step (`StepActions`). The URL
+ * names the step, but every step stays mounted: what the reader typed stays
+ * on screen when they move. No step
  * blocks the next one. The mandatory fields count only on the end screen
  * (REM-168), which the last « Continuer » opens.
+ *
+ * The patient and the practitioner fill the same journey (REM-218). Each app
+ * gives its texts and its writes: the answers land in the same file.
  */
 export const QuestionnaireFlow = ({
   locale,
@@ -111,6 +135,10 @@ export const QuestionnaireFlow = ({
   geneticConsent,
   initialMissing,
   initialStep,
+  saves,
+  finishHref,
+  exit,
+  rememberStep = false,
 }: Props) => {
   const searchParams = useSearchParams();
   const fromUrl = searchParams.get("section");
@@ -163,7 +191,9 @@ export const QuestionnaireFlow = ({
   // the step for the next visit.
   const open = (next: QuestionnaireStep, anchor: string | null = null) => {
     target.current = anchor;
-    document.cookie = `${STEP_COOKIE}=${next}; path=/; max-age=${STEP_COOKIE_MAX_AGE}; samesite=lax`;
+    if (rememberStep) {
+      document.cookie = `${STEP_COOKIE}=${next}; path=/; max-age=${STEP_COOKIE_MAX_AGE}; samesite=lax`;
+    }
     window.history.pushState(null, "", `?section=${next}`);
   };
 
@@ -186,7 +216,7 @@ export const QuestionnaireFlow = ({
     }
     let result: SaveResult;
     try {
-      result = await checkCompletionAction();
+      result = await saves.checkCompletion();
     } catch {
       result = { ok: false, error: "unavailable" };
     }
@@ -202,7 +232,7 @@ export const QuestionnaireFlow = ({
     void check();
   };
 
-  // The patient's own labels (REM-160). The console keeps its labels.
+  // The labels of the text: the patient's own (REM-160), or the practitioner's.
   const label = (field: MandatoryQuestionnaireField) =>
     text.labels.mandatory[field];
 
@@ -216,33 +246,31 @@ export const QuestionnaireFlow = ({
   const stepLabel = fill(text.step, { current: index + 1, total });
 
   return (
-    <QuestionnaireProvider value={{ locale, text, onSettled, register }}>
+    <QuestionnaireProvider
+      value={{ locale, text, saves, onSettled, register }}
+    >
       <div className="flex flex-col gap-5">
+        {exit ? (
+          <Button asChild variant="link" size="sm" className="self-start px-0">
+            <NextLink href={exit.href}>
+              <ArrowLeft aria-hidden />
+              {exit.label}
+            </NextLink>
+          </Button>
+        ) : null}
         {section ? (
-          <header className="flex flex-col gap-3">
-            <Typography as="h1" size="2xl" weight="semibold">
-              {text.title}
-            </Typography>
-            {index === 0 ? (
-              <Typography as="p" size="base" tone="muted">
-                {text.intro}
-              </Typography>
-            ) : null}
-            <div className="flex flex-col gap-2">
-              <Progress
-                value={((index + 1) / total) * 100}
-                label={text.progressLabel}
-                aria-valuetext={stepLabel}
-              />
-              <Typography as="p" size="sm" tone="muted">
-                {stepLabel}
-              </Typography>
-            </div>
-          </header>
+          <StepHeader
+            title={text.title}
+            intro={index === 0 ? text.intro : undefined}
+            current={index + 1}
+            total={total}
+            stepLabel={stepLabel}
+            progressLabel={text.progressLabel}
+          />
         ) : (
           <QuestionnaireEnd
-            locale={locale}
             text={text}
+            finishHref={finishHref}
             state={end}
             missing={missing}
             onRetry={() => void check()}
@@ -420,7 +448,7 @@ export const QuestionnaireFlow = ({
         ) : null}
 
         {section ? (
-          <QuestionnaireActions
+          <StepActions
             primary={
               <Button
                 type="button"

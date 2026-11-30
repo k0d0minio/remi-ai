@@ -1,6 +1,8 @@
 "use client";
 
-import { Pencil } from "lucide-react";
+import { practiceHref } from "@remi/practice/routes";
+import { ListChecks, Pencil } from "lucide-react";
+import NextLink from "next/link";
 import { useCallback, useState } from "react";
 import type {
   PatientEditableProfileField,
@@ -77,6 +79,11 @@ type Row = {
  * « Modifier » to encode, not to look, so the control is gone rather than
  * guarded: the save collapses the form, and the revalidated summary with its new
  * « Modifié le … » says it landed where the form's own « Enregistré. » used to.
+ *
+ * « Modifier » opens the patient's questionnaire, step by step (REM-218): the
+ * same journey as the patient's. « Modifier le profil » keeps the whole form
+ * for what the questionnaire does not ask: the pseudonym, the e-mail, the
+ * status, the coeliac confirmation, the cooking habits.
  */
 export const ProfileSummary = ({
   patient,
@@ -264,15 +271,23 @@ export const ProfileSummary = ({
         <Typography size="sm" tone="muted">
           {`Modifié le ${lastEditedAt}`}
         </Typography>
-        <Button
-          type="button"
-          size="sm"
-          variant="outline"
-          onClick={() => setEditing(true)}
-        >
-          <Pencil aria-hidden="true" />
-          Modifier
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => setEditing(true)}
+          >
+            <Pencil aria-hidden="true" />
+            Modifier le profil
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <NextLink href={practiceHref(`/patients/${patient.id}/questionnaire`)}>
+              <ListChecks aria-hidden="true" />
+              Modifier
+            </NextLink>
+          </Button>
+        </div>
       </div>
 
       <SummaryGroup title="Identité" rows={identity} />

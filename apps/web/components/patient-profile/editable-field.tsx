@@ -12,7 +12,7 @@ import { Field, Input, Typography, VisuallyHidden } from "@remi/ui/server";
 import { fill } from "@/lib/content/fill";
 import type { Content } from "@/lib/content/types";
 import { saveAnswerAction } from "@/lib/questionnaire/actions";
-import type { SaveError, SaveResult } from "@/lib/questionnaire/state";
+import type { SaveError, SaveResult } from "@remi/practice/questionnaire/state";
 
 type Props = {
   /** The answer that the form saves. Each is a field of the patient's own file. */

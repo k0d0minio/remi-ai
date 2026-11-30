@@ -12,8 +12,35 @@ import {
 import type { Locale } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Typography, VisuallyHidden } from "@remi/ui/server";
-import type { Content } from "@/lib/content/types";
-import type { SaveError, SaveResult } from "@/lib/questionnaire/state";
+import type {
+  GeneticConsentDecision,
+  GeneticConsentResult,
+  SaveError,
+  SaveResult,
+} from "./state";
+import type { QuestionnaireText } from "./text";
+
+/**
+ * What the questionnaire calls to write. Each app gives its own: the patient's
+ * actions read the patient from the session, the practitioner's take the file
+ * and check that the practitioner holds it (REM-218). The answers land in the
+ * same file either way.
+ */
+export type QuestionnaireSaves = {
+  saveAnswer: (field: string, value: string) => Promise<SaveResult>;
+  saveDiet: (diet: string, note: string) => Promise<SaveResult>;
+  saveAllergens: (kind: string, answer: unknown) => Promise<SaveResult>;
+  /** The end screen's check: reads the file again, writes no answer. */
+  checkCompletion: () => Promise<SaveResult>;
+  /** The consultation day on the ready screen. The patient's screen only. */
+  consultationDay?: () => Promise<string | null>;
+  /** Records the genetic consent. Only the patient gives it. */
+  decideGeneticConsent?: (
+    decision: GeneticConsentDecision,
+    version: string,
+    locale: string,
+  ) => Promise<GeneticConsentResult>;
+};
 
 /** What one autosaved answer gives the flow, so the end screen can wait for it. */
 export type Saver = {
@@ -27,7 +54,8 @@ export type Saver = {
 
 type QuestionnaireContextValue = {
   locale: Locale;
-  text: Content["questionnaire"];
+  text: QuestionnaireText;
+  saves: QuestionnaireSaves;
   /** Every save reports here, so the flow follows the missing fields. */
   onSettled: (result: SaveResult) => void;
   /** Each mounted answer registers its saver. The return value removes it. */
@@ -66,7 +94,7 @@ export type SaveState =
 
 /**
  * The errors that are not about the value: the save did not reach the server,
- * or the session ended. The value stays on screen and the patient can send it
+ * or the session ended. The value stays on screen and the reader can send it
  * again. Every other error refuses the value itself.
  */
 const isDeliveryError = (error: SaveError) =>
@@ -190,7 +218,7 @@ export const useAutosave = (
  */
 export const refusalOf = (
   state: SaveState,
-  text: Content["questionnaire"],
+  text: QuestionnaireText,
 ): string | undefined =>
   state.kind === "error" && state.error !== "unavailable"
     ? text.errors[state.error]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import {
   amy1aCategories,
   apoeGenotypes,
@@ -12,13 +12,24 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Typography } from "@remi/ui/server";
-import type { ConsentStepText } from "@/components/signup/consent-step";
-import { fill } from "@/lib/content/fill";
-import type { Content } from "@/lib/content/types";
-import { decideGeneticConsentAction } from "@/lib/questionnaire/actions";
-import type { GeneticConsentDecision } from "@/lib/questionnaire/state";
 import { ChoiceAnswer } from "./choice-answer";
+import { fill } from "./fill";
+import { useQuestionnaire, type QuestionnaireSaves } from "./questionnaire-context";
 import { SelectAnswer } from "./select-answer";
+import type { GeneticConsentDecision } from "./state";
+import type { QuestionnaireText } from "./text";
+
+/** The genetic consent text as the page shows it. The server renders the body. */
+export type GeneticConsentText = {
+  version: string;
+  /** The language of the text, sent back with the decision. */
+  locale: string;
+  /** The text's date, formatted for the page's language. */
+  date: string;
+  /** The `lang` of the text block: the text's language, not the page's. */
+  lang: string;
+  body: ReactNode;
+};
 
 /** The section's saved state, as the page read it. `""` is « Non renseigné ». */
 export type GeneticValues = {
@@ -36,10 +47,13 @@ const emptyGenotype: Genotype = { apoe: "", dio2: "", amy1a: "" };
 
 type Props = {
   locale: Locale;
-  text: Content["questionnaire"];
+  text: QuestionnaireText;
   values: GeneticValues;
-  /** The genetic consent text, rendered on the server. */
-  consent: ConsentStepText;
+  /**
+   * The genetic consent text, rendered on the server. Null where the reader
+   * cannot give the consent: the practitioner's questionnaire (REM-218).
+   */
+  consent: GeneticConsentText | null;
 };
 
 /**
@@ -50,8 +64,14 @@ type Props = {
  * nothing pre-selected. « Non / Je ne sais pas » hides the rest at once: the
  * service keeps the values and leaves them out of every read and every
  * calculation, so the profile is DEFAULT again.
+ *
+ * Only the patient gives the consent. Without the panel (the practitioner's
+ * questionnaire), « Oui » with no `given` consent shows `genetic.locked`.
  */
 export const GeneticSection = ({ locale, text, values, consent }: Props) => {
+  const { saves } = useQuestionnaire();
+  const decide = saves.decideGeneticConsent;
+  const panelText = text.genetic.consent;
   const [answer, setAnswer] = useState(values.geneticTest);
   const [decision, setDecision] = useState(values.geneticConsent);
   // The lists remount when they show again: they start from the last choice.
@@ -92,22 +112,32 @@ export const GeneticSection = ({ locale, text, values, consent }: Props) => {
               setGenotype((current) => ({ ...current, [field]: value }))
             }
           />
-        ) : (
+        ) : consent && decide && panelText ? (
           <GeneticConsentPanel
             text={text}
+            panelText={panelText}
             consent={consent}
+            decide={decide}
             refused={decision === "refused"}
             onDecided={decided}
           />
+        ) : (
+          <Typography as="p" size="sm" tone="muted" role="status">
+            {text.genetic.locked}
+          </Typography>
         )
       ) : null}
     </>
   );
 };
 
+type PanelText = NonNullable<QuestionnaireText["genetic"]["consent"]>;
+
 type PanelProps = {
-  text: Content["questionnaire"];
-  consent: ConsentStepText;
+  text: QuestionnaireText;
+  panelText: PanelText;
+  consent: GeneticConsentText;
+  decide: NonNullable<QuestionnaireSaves["decideGeneticConsent"]>;
   refused: boolean;
   onDecided: (decision: GeneticConsentDecision) => void;
 };
@@ -119,7 +149,9 @@ type PanelProps = {
  */
 const GeneticConsentPanel = ({
   text,
+  panelText,
   consent,
+  decide: record,
   refused,
   onDecided,
 }: PanelProps) => {
@@ -128,7 +160,7 @@ const GeneticConsentPanel = ({
   const decide = (decision: GeneticConsentDecision) => {
     setError(null);
     startTransition(async () => {
-      const result = await decideGeneticConsentAction(
+      const result = await record(
         decision,
         consent.version,
         consent.locale,
@@ -140,7 +172,7 @@ const GeneticConsentPanel = ({
       setError(
         result.error === "signed_out"
           ? text.errors.signed_out
-          : text.genetic.decisionFailed,
+          : panelText.decisionFailed,
       );
     });
   };
@@ -153,24 +185,24 @@ const GeneticConsentPanel = ({
     >
       <div className="flex flex-col gap-1">
         <Typography as="h3" id={titleId} size="base" weight="semibold">
-          {text.genetic.consentTitle}
+          {panelText.title}
         </Typography>
         <Typography size="xs" tone="muted">
-          {fill(text.genetic.version, {
+          {fill(panelText.version, {
             version: consent.version,
             date: consent.date,
           })}
         </Typography>
       </div>
       <Typography size="sm" tone="muted">
-        {text.genetic.consentIntro}
+        {panelText.intro}
       </Typography>
 
       {/* Focusable so a keyboard can scroll it. Wide tables scroll inside it, never the page. */}
       <div
         lang={consent.lang}
         role="region"
-        aria-label={text.genetic.consentTitle}
+        aria-label={panelText.title}
         tabIndex={0}
         className="border-border max-h-72 overflow-y-auto overflow-x-hidden rounded-sm border p-3 [&_table]:block [&_table]:overflow-x-auto"
       >
@@ -179,7 +211,7 @@ const GeneticConsentPanel = ({
 
       {refused ? (
         <Typography size="sm" role="status">
-          {text.genetic.refused}
+          {panelText.refused}
         </Typography>
       ) : null}
       {error ? (
@@ -196,7 +228,7 @@ const GeneticConsentPanel = ({
           disabled={pending}
           onClick={() => decide("given")}
         >
-          {pending ? text.genetic.deciding : text.genetic.accept}
+          {pending ? panelText.deciding : panelText.accept}
         </Button>
         {refused ? null : (
           <Button
@@ -207,7 +239,7 @@ const GeneticConsentPanel = ({
             disabled={pending}
             onClick={() => decide("refused")}
           >
-            {text.genetic.refuse}
+            {panelText.refuse}
           </Button>
         )}
       </div>
@@ -223,7 +255,7 @@ const genotypeLists = [
 ] as const;
 
 type ListsProps = {
-  text: Content["questionnaire"];
+  text: QuestionnaireText;
   genotype: Genotype;
   onChange: (field: keyof Genotype, value: string) => void;
 };

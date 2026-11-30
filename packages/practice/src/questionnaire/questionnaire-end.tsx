@@ -5,16 +5,12 @@ import NextLink from "next/link";
 import { CalendarDays, CircleCheck, UserRound } from "lucide-react";
 import {
   formatDayInWords,
-  localePath,
-  type Locale,
   type MandatoryQuestionnaireField,
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
-import { Typography } from "@remi/ui/server";
-import type { Content } from "@/lib/content/types";
-import { HOME_PATH } from "@/lib/patient-auth/paths";
-import { consultationDayAction } from "@/lib/questionnaire/actions";
-import { QuestionnaireActions } from "./questionnaire-actions";
+import { StepActions, Typography } from "@remi/ui/server";
+import { useQuestionnaire } from "./questionnaire-context";
+import type { QuestionnaireText } from "./text";
 
 /**
  * Where the end screen stands. `checking`: the last saves and the read of the
@@ -24,8 +20,12 @@ import { QuestionnaireActions } from "./questionnaire-actions";
 export type EndState = "checking" | "failed" | "checked";
 
 type Props = {
-  locale: Locale;
-  text: Content["questionnaire"];
+  text: QuestionnaireText;
+  /**
+   * Where « Terminer » leads: the patient's home, or the patient file for
+   * the practitioner (REM-218).
+   */
+  finishHref: string;
   state: EndState;
   /** The mandatory fields the server still misses. Read only when `checked`. */
   missing: readonly MandatoryQuestionnaireField[];
@@ -70,25 +70,27 @@ const NextStep = ({ number, title, last, children }: StepProps) => (
   </li>
 );
 
+type NextStepsText = NonNullable<QuestionnaireText["end"]["nextSteps"]>;
+
 /**
- * The ready screen: what happens after the questionnaire, in three steps.
- * The consultation day is read again from the server after the last saves.
- * Finishing gives no access to the recipes: « Terminer » leads to the home,
- * which sends a patient who is not active yet to the waiting screen.
+ * What happens after the questionnaire, in three steps: the patient's ready
+ * screen only. The consultation day is read again from the server after the
+ * last saves.
  */
-const ReadyEnd = ({
-  locale,
-  text,
-  onBack,
-}: Pick<Props, "locale" | "text" | "onBack">) => {
-  const end = text.end;
+const NextSteps = ({
+  steps,
+  readDay,
+}: {
+  steps: NextStepsText;
+  readDay: () => Promise<string | null>;
+}) => {
   const [day, setDay] = useState<string | null>(null);
   useEffect(() => {
     let current = true;
     const read = async () => {
       let next: string | null = null;
       try {
-        next = await consultationDayAction();
+        next = await readDay();
       } catch {
         // No day on screen: the rest of the page stays true without it.
       }
@@ -100,7 +102,77 @@ const ReadyEnd = ({
     return () => {
       current = false;
     };
-  }, []);
+  }, [readDay]);
+
+  return (
+    <>
+      <div className="flex flex-col gap-6">
+        <Typography as="h2" size="lg" weight="semibold">
+          {steps.title}
+        </Typography>
+        <ol className="flex flex-col">
+          <NextStep number={1} title={steps.consultation.title}>
+            <div className="flex flex-col gap-2 rounded-2xl bg-primary-subtle p-4">
+              {day ? (
+                <div className="flex items-center gap-3">
+                  <CalendarDays
+                    aria-hidden
+                    className="size-5 shrink-0 text-primary"
+                  />
+                  <Typography as="p" size="base" weight="semibold">
+                    {formatDayInWords(day)}
+                  </Typography>
+                </div>
+              ) : null}
+              <div className="flex items-center gap-3">
+                <UserRound aria-hidden className="size-5 shrink-0 text-primary" />
+                <Typography as="p" size="base">
+                  {steps.withPractitioner}
+                </Typography>
+              </div>
+            </div>
+            <Typography as="p" size="base" tone="muted">
+              {steps.consultation.body}
+            </Typography>
+          </NextStep>
+          <NextStep number={2} title={steps.recommendations.title}>
+            <Typography as="p" size="base" tone="muted">
+              {steps.recommendations.body}
+            </Typography>
+          </NextStep>
+          <NextStep number={3} title={steps.activation.title} last>
+            <Typography as="p" size="base" tone="muted">
+              {steps.activation.body}
+            </Typography>
+          </NextStep>
+        </ol>
+      </div>
+
+      <Typography
+        as="p"
+        size="base"
+        weight="semibold"
+        className="text-center text-primary"
+        balance
+      >
+        {steps.closing}
+      </Typography>
+    </>
+  );
+};
+
+/**
+ * The ready screen. Finishing gives the patient no access to the recipes:
+ * « Terminer » leads to the home, which sends a patient who is not active yet
+ * to the waiting screen. The practitioner's « Terminer » returns to the file.
+ */
+const ReadyEnd = ({
+  text,
+  finishHref,
+  onBack,
+}: Pick<Props, "text" | "finishHref" | "onBack">) => {
+  const end = text.end;
+  const { saves } = useQuestionnaire();
 
   return (
     <section
@@ -128,62 +200,14 @@ const ReadyEnd = ({
         </Typography>
       </div>
 
-      <div className="flex flex-col gap-6">
-        <Typography as="h2" size="lg" weight="semibold">
-          {end.nextTitle}
-        </Typography>
-        <ol className="flex flex-col">
-          <NextStep number={1} title={end.steps.consultation.title}>
-            <div className="flex flex-col gap-2 rounded-2xl bg-primary-subtle p-4">
-              {day ? (
-                <div className="flex items-center gap-3">
-                  <CalendarDays
-                    aria-hidden
-                    className="size-5 shrink-0 text-primary"
-                  />
-                  <Typography as="p" size="base" weight="semibold">
-                    {formatDayInWords(day)}
-                  </Typography>
-                </div>
-              ) : null}
-              <div className="flex items-center gap-3">
-                <UserRound aria-hidden className="size-5 shrink-0 text-primary" />
-                <Typography as="p" size="base">
-                  {end.withPractitioner}
-                </Typography>
-              </div>
-            </div>
-            <Typography as="p" size="base" tone="muted">
-              {end.steps.consultation.body}
-            </Typography>
-          </NextStep>
-          <NextStep number={2} title={end.steps.recommendations.title}>
-            <Typography as="p" size="base" tone="muted">
-              {end.steps.recommendations.body}
-            </Typography>
-          </NextStep>
-          <NextStep number={3} title={end.steps.activation.title} last>
-            <Typography as="p" size="base" tone="muted">
-              {end.steps.activation.body}
-            </Typography>
-          </NextStep>
-        </ol>
-      </div>
+      {end.nextSteps && saves.consultationDay ? (
+        <NextSteps steps={end.nextSteps} readDay={saves.consultationDay} />
+      ) : null}
 
-      <Typography
-        as="p"
-        size="base"
-        weight="semibold"
-        className="text-center text-primary"
-        balance
-      >
-        {end.closing}
-      </Typography>
-
-      <QuestionnaireActions
+      <StepActions
         primary={
           <Button asChild size="lg">
-            <NextLink href={localePath(locale, HOME_PATH)}>
+            <NextLink href={finishHref}>
               {end.finish}
             </NextLink>
           </Button>
@@ -206,8 +230,8 @@ const ReadyEnd = ({
  * conclusion.
  */
 export const QuestionnaireEnd = ({
-  locale,
   text,
+  finishHref,
   state,
   missing,
   onRetry,
@@ -246,7 +270,7 @@ export const QuestionnaireEnd = ({
   }
 
   if (missing.length === 0) {
-    return <ReadyEnd locale={locale} text={text} onBack={onBack} />;
+    return <ReadyEnd text={text} finishHref={finishHref} onBack={onBack} />;
   }
 
   return (

@@ -2,8 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { RadioCard, Typography } from "@remi/ui/server";
-import { saveAnswerAction } from "@/lib/questionnaire/actions";
-import type { AnswerField } from "@/lib/questionnaire/state";
+import type { AnswerField } from "./state";
 import {
   refusalOf,
   SaveStatus,
@@ -38,10 +37,10 @@ export const ChoiceAnswer = ({
   initial,
   onSelect,
 }: Props) => {
-  const { text } = useQuestionnaire();
+  const { text, saves } = useQuestionnaire();
   const [selected, setSelected] = useState(initial);
   const { state, commit, retry } = useAutosave(
-    (next) => saveAnswerAction(field, next),
+    (next) => saves.saveAnswer(field, next),
     initial,
   );
   const refusal = refusalOf(state, text);
