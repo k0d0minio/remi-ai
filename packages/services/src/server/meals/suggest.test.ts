@@ -82,7 +82,11 @@ const input = (
   meal: "poulet, riz",
   safety: glutenAllergy,
   dietNote: null,
-  protocol,
+  validated: {
+    versionNumber: 1,
+    validatedAt: new Date("2026-11-20T10:00:00.000Z"),
+    snapshot: protocol,
+  },
   today: TODAY,
   ...overrides,
 });
@@ -333,7 +337,7 @@ describe("buildMealSuggestion — no validated version", () => {
       fakeProvider(reply({ improvement: add("courgette") }), seen),
     );
 
-    const result = await buildMealSuggestion(input({ protocol: null }));
+    const result = await buildMealSuggestion(input({ validated: null }));
 
     expect(seen).toHaveLength(1);
     expect(seen[0]?.prompt).toContain("Allergie : ");
