@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-218/espace-praticien-remplir-le-questionnaire-du-patient-avec-la-barre-de
 - branch: contact/rem-218-espace-praticien-remplir-le-questionnaire-du
 - lane: spine
-- pr: pending
+- pr: #260
 - started: 2026-11-30
