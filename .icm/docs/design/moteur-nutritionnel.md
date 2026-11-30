@@ -3,7 +3,7 @@
 - Date : 2026-11-30
 - Ticket : REM-212 (moteur nutritionnel commun). La spec de construction est
   `.icm/runs/rem-212/spec.md`.
-- Statut : proposition. Rien n'est construit. Jamie approuve la spec par la case Spec approved.
+- Statut : la vague 0 est construite par REM-212 (voir « 9 ter. Ce que la vague 0 a construit »). Le reste est une proposition.
 - Recherche : `.icm/docs/research/flux-alimentaire-patient.md` (2026-11-30) et
   `.icm/docs/research/recipe-generation.md` (2026-11-20).
 - Décisions conservées : D-16 (la sécurité est du code, après la génération), D-30 (ordre de
@@ -299,6 +299,38 @@ patient sur les vraies données (REM-92), revérification au changement de profi
 
 **Vague 4 — la qualité.** Jeu de référence (REM-201), relecture du praticien par niveau de risque
 (REM-202), signaux du patient (REM-203), réserve partagée (REM-204), juge de qualité douce.
+
+## 9 ter. Ce que la vague 0 a construit (REM-212, 2026-11-30)
+
+Écarts avec le texte ci-dessus, et choix faits à la construction. Tout écart est ici, nulle part ailleurs.
+
+- **Contrat étendu.** `packages/agent/src/contract.ts` lit `## Kind`, `## Checks`, `## Validated by` et
+  `## On failure`. Un contrat sans `## Kind` est une étape modèle. Une étape `code` n'a pas de
+  `prompt.md` (`defineCodeStep`). Le test de l'arbre refuse un flux où une étape modèle n'est pas
+  suivie d'une étape `code`. Le contrat dit la conduite en cas d'échec, l'exécuteur ne l'applique pas :
+  aucune reprise, aucune boucle dans `runner.ts` (règle de `packages/agent/AGENTS.md`).
+- **Flux.** `protocole/01-resoudre` et `protocole/02-contradictions` (étapes `code`), puis
+  `meal/01-suggest` (modèle) et `meal/02-control` (code). Le flux `meal` utilise le flux `protocole`
+  dans la même exécution. Le contrôle de la suggestion est `meal/02-control` : sept contrôles, un
+  identifiant chacun.
+- **Journal.** `remi_runs` et `remi_stage_records`, comme au §4. Deux précisions. `output` d'une étape
+  modèle est un résumé (un statut, des nombres), jamais la réponse : elle contient des phrases qui
+  peuvent citer le repas. Une étape rejouée réutilise donc la sortie enregistrée seulement quand la
+  sortie enregistrée est celle du schéma de l'étape. `cost_micros` reste vide : aucune source de prix
+  n'existe encore. Le journal est supprimé avec le dossier du patient (Q3, `RETENTION.md`).
+- **Protocole résolu.** Les évictions du niveau 1 viennent de la version validée, comme le dit le §5.1.
+  La porte de la suggestion lit aussi les évictions de la copie de travail : la lecture la plus stricte
+  gagne pour un contrôle (constat F3 de `.icm/runs/rem-212/findings.md`). Le niveau 5 n'a pas encore de
+  source : `loadProtocolSources` donne des préférences vides, et le profil à risque (N6) aussi.
+- **Répartition.** `protocol_versions.snapshot.macroSplit` est une clé optionnelle du schéma. Aucun code
+  ne l'écrit avant l'écran de la répartition (`genotype-macro-split/macro-split-proposal`). Une ligne
+  `required` ou `practitioner` sans décision est absente du protocole résolu.
+- **Contradictions.** Les huit du §6. Seule « aliment à favoriser aussi en éviction totale » bloque
+  l'activation (Q5). « Objectif calorique absent » et « profil à risque sans relecture » bloquent la
+  génération des recettes seulement : la suggestion fonctionne sans objectif calorique (Q6). Deux
+  seuils sont des choix d'ingénierie, pas de Morgane (constat F2).
+- **Vue de diagnostic.** `/diagnostic` dans la console, pour le rôle `admin` seulement (Q4). L'ouverture
+  d'une exécution écrit l'événement d'audit `remi_run.opened`.
 
 ## 10. Ce que ce design ne fait pas
 

@@ -99,7 +99,7 @@ la source de vérité.
 | Pages patient « today », « plan », « steps » et profil | `apps/web/lib/queries/plans.ts`, `patients.ts` | **données fictives** | importent `@/lib/fixtures/*` |
 | Appel au modèle | `ai/index.ts` (`generateJson`), `ai/adapters/gateway.ts` | fonctionne | sortie structurée validée par zod |
 | Réparation après un échec | — | manque | un échec de schéma est un `schema_fail`, sans nouvelle tentative |
-| Journal des générations | `ai/index.ts` (`logGeneration`) | fragile | une ligne de console. La table `ai_generations` n'existe pas |
+| Journal des générations | `ai/index.ts` (`logGeneration`), `remi_runs`, `remi_stage_records` | construit par REM-212 (2026-11-30) | une ligne de flux et une ligne par étape, sans prompt, sans réponse brute, sans texte du patient. La ligne de console reste |
 | Cerveau de REMI | `packages/agent/` (REM-188) | fonctionne | un seul flux : `meal/01-suggest` |
 
 ### 1.2 Ce qui fonctionne bien
