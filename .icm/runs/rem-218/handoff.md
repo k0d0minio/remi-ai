@@ -2,15 +2,15 @@
 
 ## Next action
 
-Jamie répond aux questions Q1 à Q3 (carte du HUD ou corps de la pull request), coche Spec approved, puis dit `build REM-218`.
+Jamie a répondu aux questions Q1 à Q3 (2026-11-30, voir `spec.md` § Decisions). Jamie coche Spec approved, puis dit `build REM-218`.
 
 ## How to test
 
-Ouvrir le dossier d'un patient dans `/fr/praticien`, cliquer « Modifier ». Le praticien voit la barre de progression et « Étape X sur N ». Changer une réponse, puis l'ouvrir dans le questionnaire du patient : la même réponse est là.
+Ouvrir le dossier d'un patient dans `/fr/praticien`, cliquer « Modifier ». Une page à part s'ouvre. Le praticien voit la barre de progression et « Étape X sur N ». Changer une réponse, puis l'ouvrir dans le questionnaire du patient : la même réponse est là.
 
 ## Blockers
 
-- Les questions Q1 à Q3 attendent une réponse.
+- none
 
 ## Do not touch
 
