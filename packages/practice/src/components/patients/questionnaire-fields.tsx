@@ -63,6 +63,194 @@ const plain = (values: readonly string[]): ChoiceOption[] =>
 
 const mandatory = mandatoryQuestionnaireFieldLabels;
 
+/** A message under a field, by the field's `name`. The steps of « Nouveau patient » set them. */
+export type FieldErrors = Readonly<Partial<Record<string, string>>>;
+
+type NameProps = { patient?: PatientProfile; errors?: FieldErrors };
+
+/**
+ * Prénom, nom and date of birth: the identity half of the group « Identité ».
+ * The edit form and the steps of « Nouveau patient » (REM-219) share them.
+ * The caller gives the grid.
+ */
+export const NameFields = ({ patient, errors = {} }: NameProps) => (
+  <>
+    <Field
+      id="firstName"
+      error={errors.firstName}
+      label="Prénom"
+      hint={
+        patient?.fullName && !patient.firstName && !patient.lastName
+          ? `Nom actuel : ${patient.fullName}. Vide, il reste tel quel.`
+          : "Identité réelle — ne quitte jamais cette console et le lien patient."
+      }
+    >
+      <Input
+        id="firstName"
+        name="firstName"
+        placeholder={EMPTY}
+        defaultValue={patient?.firstName ?? ""}
+      />
+    </Field>
+
+    <Field id="lastName" error={errors.lastName} label="Nom">
+      <Input
+        id="lastName"
+        name="lastName"
+        placeholder={EMPTY}
+        defaultValue={patient?.lastName ?? ""}
+      />
+    </Field>
+
+    <Field
+      id="birthDate"
+      error={errors.birthDate}
+      label="Date de naissance"
+      hint="L'âge en est déduit ; il n'est jamais stocké."
+    >
+      <Input
+        id="birthDate"
+        name="birthDate"
+        type="date"
+        defaultValue={patient?.birthDate ?? ""}
+      />
+    </Field>
+  </>
+);
+
+/** E-mail and phone: the contact half of the group « Identité ». */
+export const ContactFields = ({ patient, errors = {} }: NameProps) => (
+  <>
+    <Field
+      id="email"
+      error={errors.email}
+      label="Adresse email"
+      hint="Aucun email ne part à la création. Une adresse déjà sur un de vos dossiers ouvre ce dossier."
+    >
+      <Input
+        id="email"
+        name="email"
+        type="email"
+        placeholder={EMPTY}
+        defaultValue={patient?.email ?? ""}
+      />
+    </Field>
+
+    <Field id="phone" error={errors.phone} label="Téléphone">
+      <Input
+        id="phone"
+        name="phone"
+        type="tel"
+        inputMode="tel"
+        placeholder={EMPTY}
+        defaultValue={patient?.phone ?? ""}
+      />
+    </Field>
+  </>
+);
+
+type ProfileProps = {
+  patient?: PatientProfile;
+  answers?: PatientQuestionnaire;
+  careConsentGiven: boolean;
+  errors?: FieldErrors;
+};
+
+/** The questions of the group « Profil ». */
+export const ProfileFields = ({
+  patient,
+  answers,
+  careConsentGiven,
+  errors = {},
+}: ProfileProps) => (
+  <>
+    <ChoiceCards
+      name="sexForCalculation"
+      legend={<MandatoryLabel>{mandatory.sexForCalculation.fr}</MandatoryLabel>}
+      initial={answers?.sexForCalculation}
+      options={sexesForCalculation.map((sex) => ({
+        value: sex,
+        label: sexForCalculationLabels[sex].fr,
+      }))}
+    />
+
+    <div className="@xl:grid-cols-2 grid gap-4">
+      <Field
+        id="heightCm"
+        error={errors.heightCm}
+        label={<MandatoryLabel>Taille (cm)</MandatoryLabel>}
+      >
+        <Input
+          id="heightCm"
+          name="heightCm"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={280}
+          placeholder={EMPTY}
+          defaultValue={patient?.heightCm ?? ""}
+        />
+      </Field>
+
+      <Field
+        id="weightKg"
+        error={errors.weightKg}
+        label={<MandatoryLabel>Poids actuel (kg)</MandatoryLabel>}
+      >
+        <Input
+          id="weightKg"
+          name="weightKg"
+          type="number"
+          inputMode="decimal"
+          step="0.1"
+          min={1}
+          max={500}
+          placeholder={EMPTY}
+          defaultValue={patient?.weightKg ?? ""}
+        />
+      </Field>
+    </div>
+
+    <ChoiceCards
+      name="activityLevel"
+      legend={<MandatoryLabel>{mandatory.activityLevel.fr}</MandatoryLabel>}
+      layout="two"
+      initial={answers?.activityLevel}
+      options={activityLevels.map((level) => ({
+        value: level,
+        label: activityLevelDetails[level].label.fr,
+        description: activityLevelDetails[level].description.fr,
+      }))}
+    />
+
+    {/* Disabled posts nothing, so the stored value stays as it is. */}
+    <Field
+      id="desiredWeightKg"
+      error={errors.desiredWeightKg}
+      label="Poids souhaité (kg)"
+      hint={
+        careConsentGiven
+          ? undefined
+          : "Verrouillé jusqu'au consentement aux soins du patient."
+      }
+      className="@xl:max-w-[calc(50%-0.5rem)]"
+    >
+      <Input
+        id="desiredWeightKg"
+        name="desiredWeightKg"
+        type="number"
+        inputMode="decimal"
+        step="0.1"
+        min={1}
+        max={500}
+        placeholder={careConsentGiven ? EMPTY : undefined}
+        disabled={!careConsentGiven}
+        defaultValue={answers?.desiredWeightKg ?? ""}
+      />
+    </Field>
+  </>
+);
+
 /**
  * The six groups of the preparatory questionnaire, in the patient's order
  * (story 4): Identité, Profil, Consultation, Alimentation, Santé, Génétique.
@@ -85,156 +273,17 @@ export const QuestionnaireFields = ({
   <>
     <FormGroup group="identite" missing={null}>
       <div className="@xl:grid-cols-2 grid gap-4">
-        <Field
-          id="firstName"
-          label="Prénom"
-          hint={
-            patient?.fullName && !patient.firstName && !patient.lastName
-              ? `Nom actuel : ${patient.fullName}. Vide, il reste tel quel.`
-              : "Identité réelle — ne quitte jamais cette console et le lien patient."
-          }
-        >
-          <Input
-            id="firstName"
-            name="firstName"
-            placeholder={EMPTY}
-            defaultValue={patient?.firstName ?? ""}
-          />
-        </Field>
-
-        <Field id="lastName" label="Nom">
-          <Input
-            id="lastName"
-            name="lastName"
-            placeholder={EMPTY}
-            defaultValue={patient?.lastName ?? ""}
-          />
-        </Field>
-
-        <Field
-          id="birthDate"
-          label="Date de naissance"
-          hint="L'âge en est déduit ; il n'est jamais stocké."
-        >
-          <Input
-            id="birthDate"
-            name="birthDate"
-            type="date"
-            defaultValue={patient?.birthDate ?? ""}
-          />
-        </Field>
-
-        <Field
-          id="email"
-          label="Adresse email"
-          hint="Aucun email ne part à la création. Une adresse déjà sur un de vos dossiers ouvre ce dossier."
-        >
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            placeholder={EMPTY}
-            defaultValue={patient?.email ?? ""}
-          />
-        </Field>
-
-        <Field id="phone" label="Téléphone">
-          <Input
-            id="phone"
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            placeholder={EMPTY}
-            defaultValue={patient?.phone ?? ""}
-          />
-        </Field>
+        <NameFields patient={patient} />
+        <ContactFields patient={patient} />
       </div>
     </FormGroup>
 
     <FormGroup group="profil" missing={missing.profil}>
-      <ChoiceCards
-        name="sexForCalculation"
-        legend={
-          <MandatoryLabel>{mandatory.sexForCalculation.fr}</MandatoryLabel>
-        }
-        initial={answers?.sexForCalculation}
-        options={sexesForCalculation.map((sex) => ({
-          value: sex,
-          label: sexForCalculationLabels[sex].fr,
-        }))}
+      <ProfileFields
+        patient={patient}
+        answers={answers}
+        careConsentGiven={careConsentGiven}
       />
-
-      <div className="@xl:grid-cols-2 grid gap-4">
-        <Field
-          id="heightCm"
-          label={<MandatoryLabel>Taille (cm)</MandatoryLabel>}
-        >
-          <Input
-            id="heightCm"
-            name="heightCm"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={280}
-            placeholder={EMPTY}
-            defaultValue={patient?.heightCm ?? ""}
-          />
-        </Field>
-
-        <Field
-          id="weightKg"
-          label={<MandatoryLabel>Poids actuel (kg)</MandatoryLabel>}
-        >
-          <Input
-            id="weightKg"
-            name="weightKg"
-            type="number"
-            inputMode="decimal"
-            step="0.1"
-            min={1}
-            max={500}
-            placeholder={EMPTY}
-            defaultValue={patient?.weightKg ?? ""}
-          />
-        </Field>
-      </div>
-
-      <ChoiceCards
-        name="activityLevel"
-        legend={<MandatoryLabel>{mandatory.activityLevel.fr}</MandatoryLabel>}
-        layout="two"
-        initial={answers?.activityLevel}
-        options={activityLevels.map((level) => ({
-          value: level,
-          label: activityLevelDetails[level].label.fr,
-          description: activityLevelDetails[level].description.fr,
-        }))}
-      />
-
-      {/* Disabled posts nothing, so the stored value stays as it is. */}
-      <Field
-        id="desiredWeightKg"
-        label="Poids souhaité (kg)"
-        hint={
-          careConsentGiven
-            ? undefined
-            : "Verrouillé jusqu'au consentement aux soins du patient."
-        }
-        className="@xl:max-w-[calc(50%-0.5rem)]"
-      >
-        <Input
-          id="desiredWeightKg"
-          name="desiredWeightKg"
-          type="number"
-          inputMode="decimal"
-          step="0.1"
-          min={1}
-          max={500}
-          placeholder={careConsentGiven ? EMPTY : undefined}
-          disabled={!careConsentGiven}
-          defaultValue={answers?.desiredWeightKg ?? ""}
-        />
-      </Field>
     </FormGroup>
 
     <FormGroup group="consultation" missing={missing.consultation}>

@@ -3,14 +3,14 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import NextLink from "next/link";
 import { Typography } from "@remi/ui/server";
-import { PatientForm } from "../../components/patients/patient-form";
+import { NewPatientSteps } from "../../components/patients/new-patient-steps";
 
 export const metadata: Metadata = {
   title: "Nouveau patient",
 };
 
 const NewPatient = () => (
-  <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+  <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
     <div className="flex flex-col gap-2">
       <NextLink
         href={practiceHref("/patients")}
@@ -23,14 +23,12 @@ const NewPatient = () => (
         Nouveau patient
       </Typography>
       <Typography size="sm" tone="muted">
-        Le dossier complet, comme si le patient s&apos;était inscrit lui-même.
-        Seul le pseudonyme, dans « Dossier dans la console », est requis pour
-        enregistrer : les réponses manquantes restent listées sur le dossier.
-        Aucun email ne part.
+        Trois étapes courtes. Seul le pseudonyme est requis. Le reste du
+        questionnaire se complète ensuite sur le dossier. Aucun e-mail ne part.
       </Typography>
     </div>
 
-    <PatientForm />
+    <NewPatientSteps />
   </div>
 );
 
