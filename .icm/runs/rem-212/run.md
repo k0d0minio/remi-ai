@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-212/moteur-nutritionnel-commun-protocole-valide-complet-hierarchie-des
 - branch: contact/rem-212-moteur-nutritionnel-commun-protocole-valide
 - lane: spine
-- pr: pending
+- pr: #264
 - started: 2026-11-30
