@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-217/espace-praticien-se-connecter-et-travailler-dans-lapplication
 - branch: contact/rem-217-espace-praticien-se-connecter-et-travailler
 - lane: spine
-- pr: pending
+- pr: #259
 - started: 2026-11-30
