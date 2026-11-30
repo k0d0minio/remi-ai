@@ -12,9 +12,13 @@ The code of the step is `packages/services/src/server/remi/protocol/`.
 
 A call gives these inputs and no other. They are the reads that the loader made.
 
-- `snapshot`: the latest validated version of the protocol (`protocol_versions`), or null.
+- `version`: the latest validated version of the protocol (`protocol_versions`): its number, its
+  date and its snapshot. Null when no version is validated.
 - `safety`: the allergies, the intolerances, the coeliac flag and the diet of the patient, as the
   patient declared them. Read live (D-30), never from the version.
+- `dietNote`: the note that the patient wrote behind the diet « Autre ». A text of the patient.
+- `safetyExtras`: the risk profile, the choice of review and the contraindications of level 1.
+  Empty until a practitioner can enter them (REM-239).
 - `preferences`: the settings of the patient (cooking level, equipment, cuisines, tastes). Level 5.
 - `date`: the day, `YYYY-MM-DD` at the practice.
 

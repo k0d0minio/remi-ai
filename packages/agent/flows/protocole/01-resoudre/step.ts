@@ -166,8 +166,10 @@ export type ResolvedProtocol = z.infer<typeof resolvedProtocolSchema>;
 
 /** The inputs that `contract` names. The caller (`@remi/services`) types them. */
 export type ResolveInputs = {
-  snapshot: unknown;
+  version: unknown;
   safety: unknown;
+  dietNote: string | null;
+  safetyExtras: unknown;
   preferences: unknown;
   date: string;
 };
