@@ -11,6 +11,7 @@ import {
   practitionerActor,
   testPractitionerId,
 } from "../../test-helpers";
+import { createOperator } from "../operators";
 import { createPatientAccount } from "../patient-accounts";
 import { recordConsent } from "../patient-consents";
 import { addGoalCheckIn, addPatientGoal } from "../patient-goals";
@@ -99,6 +100,27 @@ describe("patient profiles", () => {
       email: "not-an-email",
     });
     expect(result.ok).toBe(false);
+  });
+
+  it("refuses the address of a console account (REM-217)", async () => {
+    unwrapOk(
+      await createOperator({
+        email: "console.only@example.com",
+        name: "Console",
+        password: "long enough password",
+        role: "practitioner",
+      }),
+    );
+    const result = await createPatient(systemActor, {
+      practitionerId: testPractitionerId,
+      pseudonym: "Claire",
+      email: " Console.Only@example.com ",
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("conflict");
+      expect(result.message).toBe("that address belongs to a console account");
+    }
   });
 
   it("updates partially without blanking the rest", async () => {

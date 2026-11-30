@@ -1,7 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
 import { registerDatabase } from "../../client";
 import { createMemoryDatabase } from "../../test-helpers";
+import { systemActor } from "../access";
 import { findOperatorByEmail, verifyOperator } from "../operators";
+import { createPatient } from "../patients";
 import {
   acceptInvitation,
   createInvitation,
@@ -47,6 +50,22 @@ describe("operator invitations", () => {
       false,
     );
     expect((await getInvitationByToken("short")).ok).toBe(false);
+  });
+
+  it("refuses the address of a patient file (REM-217)", async () => {
+    unwrapOk(
+      await createPatient(systemActor, {
+        practitionerId: randomUUID(),
+        pseudonym: "Claire",
+        email: "Patient.Only@example.com",
+      }),
+    );
+    const result = await invite("patient.only@example.com");
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe("conflict");
+      expect(result.message).toBe("that address belongs to a patient");
+    }
   });
 
   it("rejects an invalid email and an unknown role", async () => {

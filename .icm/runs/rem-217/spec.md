@@ -22,6 +22,10 @@ des contrôles de l'équipe.
   formulaire que le patient (Q2 : Jamie, 2026-11-30). L'application reconnaît un compte
   praticien par son e-mail et son mot de passe, et l'envoie sur ses patients. Un patient
   arrive sur son espace, comme aujourd'hui.
+- Une adresse e-mail est celle d'un seul type de compte (Jamie, 2026-11-30) : un patient, ou un
+  compte de la console. La console refuse d'inviter l'adresse d'un patient. Un dossier patient
+  refuse l'adresse d'un compte de la console.
+- La page de connexion parle aussi aux praticiens (Jamie, 2026-11-30), sur un ton neutre.
 - Une invitation de rôle praticien, envoyée depuis Équipe dans la console, ouvre un lien sur
   l'application. Le praticien y choisit son mot de passe et arrive connecté sur ses patients.
   Une invitation admin reste sur la console. Le lien à copier reste là quand l'e-mail n'est
@@ -44,6 +48,8 @@ des contrôles de l'équipe.
 - [ ] Un compte admin ne voit pas de contrôle d'équipe sur l'application. (verify: agent)
 - [ ] Un nouveau praticien invité accepte l'invitation sur l'application et y arrive connecté. (verify: agent)
 - [ ] Un patient voit toujours son espace patient, sans changement. (verify: agent)
+- [ ] La console refuse d'inviter l'adresse e-mail d'un patient, et un dossier patient refuse l'adresse d'un compte de la console. (verify: CI)
+- [ ] La page de connexion a une phrase pour les praticiens. (verify: agent)
 - [ ] Aucune page de données fictives praticien n'est accessible sur l'application. (verify: agent)
 - [ ] La console garde les mêmes écrans pour un admin et pour un praticien. (verify: operator)
 - [ ] La CI est verte : typecheck, lint, tests et build des quatre applications. (verify: CI)

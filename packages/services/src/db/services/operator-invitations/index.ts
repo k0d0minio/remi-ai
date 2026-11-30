@@ -6,6 +6,8 @@ import type { Id } from "../../../types";
 import { getDatabase } from "../../client";
 import type { Operator } from "../../models/operator";
 import type { OperatorInvitation } from "../../models/operator-invitation";
+import type { PatientAccount } from "../../models/patient-account";
+import type { PatientProfile } from "../../models/patient-profile";
 import { createOperator, findOperatorByEmail } from "../operators";
 
 /**
@@ -86,6 +88,29 @@ export const listPendingInvitations = async (): Promise<
 };
 
 /**
+ * True when a patient holds this address: a patient account, or a patient
+ * file. One address is one kind of account (Jamie, 2026-11-30, REM-217): a
+ * patient's address never becomes a console account. The file's address is
+ * typed by a practitioner, so the match ignores case and spaces. The files are
+ * read in one page: the pilot holds tens of them.
+ */
+const isPatientEmail = async (email: string): Promise<boolean> => {
+  const db = getDatabase();
+  const account = await db
+    .collection<PatientAccount>("patient_accounts")
+    .findMany({ email }, { limit: 1 });
+  if (account.items.length > 0) {
+    return true;
+  }
+  const files = await db
+    .collection<PatientProfile>("patient_profiles")
+    .findMany({}, { limit: 5000 });
+  return files.items.some(
+    (file) => file.email !== null && normaliseEmail(file.email) === email,
+  );
+};
+
+/**
  * Issues an invitation, replacing any invitation still pending for the same
  * address. Re-inviting is the normal response to "the mail never arrived", and
  * it must invalidate the previous link rather than leave two working — so the
@@ -102,6 +127,9 @@ export const createInvitation = async (
   const email = parsed.data.email;
   if (await findOperatorByEmail(email)) {
     return err("conflict", "that address already has an account");
+  }
+  if (await isPatientEmail(email)) {
+    return err("conflict", "that address belongs to a patient");
   }
 
   const existing = await invitations().findMany({ email }, { limit: 50 });

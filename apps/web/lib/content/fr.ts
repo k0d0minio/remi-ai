@@ -340,6 +340,8 @@ export const fr: Content = {
     metaTitle: "Connexion",
     title: "Connexion",
     intro: "Connecte-toi avec le compte créé lors de ton inscription.",
+    practitionerIntro:
+      "Espace praticien : connectez-vous ici avec l'adresse e-mail et le mot de passe de votre compte praticien.",
     emailLabel: "Adresse e-mail",
     passwordLabel: "Mot de passe",
     submit: "Se connecter",

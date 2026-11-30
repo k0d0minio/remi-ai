@@ -6,6 +6,10 @@ import { PatientSignInForm } from "@/components/patient-auth/patient-sign-in-for
 import { getContent } from "@/lib/content";
 import { isSignInNotice, landingPaths } from "@/lib/patient-auth/paths";
 import { currentPatient, patientLanding } from "@/lib/patient-auth/session";
+import {
+  getOperatorSession,
+  operatorLandingHref,
+} from "@/lib/practice/session";
 
 /** Reads the session on every hit — never prerendered. */
 export const dynamic = "force-dynamic";
@@ -40,6 +44,10 @@ const SignInPage = async ({
   if (!isLocale(locale)) {
     notFound();
   }
+  // A signed-in practitioner goes back to the practitioner's space (REM-217).
+  if (await getOperatorSession()) {
+    redirect(operatorLandingHref);
+  }
   const account = await currentPatient();
   if (account) {
     redirect(localePath(locale, landingPaths[await patientLanding(account)]));
@@ -55,6 +63,9 @@ const SignInPage = async ({
       </Typography>
       <Typography size="sm" tone="muted">
         {content.intro}
+      </Typography>
+      <Typography size="sm" tone="muted">
+        {content.practitionerIntro}
       </Typography>
       {isSignInNotice(notice) ? (
         <Alert

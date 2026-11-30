@@ -35,6 +35,7 @@ import type { PatientAccount } from "../../models/patient-account";
 import type { PatientDocument } from "../../models/patient-document";
 import type { PatientQuestionnaire } from "../../models/patient-questionnaire";
 import { recordAuditEvent, type AuditActor } from "../audit";
+import { findOperatorByEmail } from "../operators";
 import type {
   PatientEditableProfileField,
   PatientProfile,
@@ -407,6 +408,16 @@ const unscopedGetPatient = async (
 const emailKey = (email: string) => email.trim().toLowerCase();
 
 /**
+ * One address is one kind of account (Jamie, 2026-11-30, REM-217): the
+ * address of a console account never goes on a patient file. The product
+ * app's sign-in then never has two accounts to choose from.
+ */
+const OPERATOR_EMAIL = "that address belongs to a console account";
+
+const isOperatorEmail = async (email: string | undefined) =>
+  Boolean(email && emailKey(email) && (await findOperatorByEmail(email)));
+
+/**
  * The file of this practitioner that carries this e-mail, or null. The match
  * ignores case and the spaces around the address. Another practitioner's file
  * never matches (D-27): « Ce dossier existe déjà » would confirm it exists.
@@ -513,6 +524,9 @@ export const createPatient = async (
     (actor.kind === "operator" && data.practitionerId !== actor.id)
   ) {
     return err("not_permitted", "a practitioner creates files for itself only");
+  }
+  if (await isOperatorEmail(data.email)) {
+    return err("conflict", OPERATOR_EMAIL);
   }
   // A new file holds no consent yet: the sign-up records them after the row.
   if (careGatedFields.some((field) => data[field])) {
@@ -665,6 +679,9 @@ const unscopedUpdatePatient = async (
     foodBudget,
     ...rest
   } = parsed.data;
+  if (await isOperatorEmail(email)) {
+    return err("conflict", OPERATOR_EMAIL);
+  }
   const patch: Partial<PatientProfile> = { ...rest, lastEditedAt: new Date() };
   assign(patch, "fullName", nullableText(fullName));
   assign(patch, "firstName", nullableText(firstName));

@@ -370,6 +370,8 @@ export type Content = {
     metaTitle: string;
     title: string;
     intro: string;
+    /** The same form signs a practitioner in (REM-217). Neutral tone, « vous ». */
+    practitionerIntro: string;
     emailLabel: string;
     passwordLabel: string;
     submit: string;

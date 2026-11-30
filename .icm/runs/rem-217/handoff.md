@@ -5,6 +5,12 @@
 Jamie teste la preview de l'application, coche Ready to merge, puis dit `release REM-217`.
 Avant le test sur UAT : les cases de `.icm/setup/app-operator-session.md`.
 
+## Decisions after the spec approval
+
+- Jamie, 2026-11-30 : « patient emails belong to patients and console emails belong to console emails and practitioner emails belong go practitioners ». Le service refuse l'adresse de l'autre type de compte (invitation, dossier patient).
+- Jamie, 2026-11-30 : « talk to practitioners aswell ». La page de connexion a une phrase pour les praticiens.
+- Le corps de la pull request n'est pas réécrit (`--refresh-body` décocherait Spec approved). La spec du dossier du run a les deux décisions.
+
 ## Acceptance criteria
 
 - CI vert à 6ea608e (verify: CI) : fait.
