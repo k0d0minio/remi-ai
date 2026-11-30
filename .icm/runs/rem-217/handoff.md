@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie répond à Q1 et Q2 (HUD ou pull request), coche Spec approved, puis dit `build REM-217`.
+Jamie coche Spec approved, puis dit `build REM-217`.
 
 ## How to test
 
@@ -10,7 +10,7 @@ Jamie répond à Q1 et Q2 (HUD ou pull request), coche Spec approved, puis dit `
 
 ## Blockers
 
-- Q1 et Q2 attendent une réponse.
+- none
 
 ## Do not touch
 

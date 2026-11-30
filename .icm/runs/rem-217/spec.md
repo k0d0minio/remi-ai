@@ -16,10 +16,12 @@ des contrôles de l'équipe.
 
 - L'application reçoit l'espace praticien de la console, sous `/fr/praticien` : l'accueil,
   la liste de ses patients, le dossier d'un patient, la création d'un patient, la
-  consultation, son compte, et les pages qu'un compte praticien ouvre aujourd'hui dans la
-  console (Q1). Le même fonctionnement et les mêmes règles d'accès.
-- Un praticien se connecte sur l'application avec son compte praticien existant, sur une page
-  de connexion praticien. La page de connexion patient a un lien vers elle (Q2).
+  consultation, son compte et les recettes (Q1 : Jamie, 2026-11-30). Le même fonctionnement
+  et les mêmes règles d'accès.
+- Un praticien se connecte sur l'application avec son compte praticien existant, dans le même
+  formulaire que le patient (Q2 : Jamie, 2026-11-30). L'application reconnaît un compte
+  praticien par son e-mail et son mot de passe, et l'envoie sur ses patients. Un patient
+  arrive sur son espace, comme aujourd'hui.
 - Une invitation de rôle praticien, envoyée depuis Équipe dans la console, ouvre un lien sur
   l'application. Le praticien y choisit son mot de passe et arrive connecté sur ses patients.
   Une invitation admin reste sur la console. Le lien à copier reste là quand l'e-mail n'est
@@ -37,7 +39,7 @@ des contrôles de l'équipe.
 ## Acceptance criteria
 
 - [ ] Un praticien existant se connecte sur l'application et voit uniquement ses patients. (verify: agent)
-- [ ] Il fait sur l'application tout ce qu'il fait aujourd'hui dans la console : créer un patient, ouvrir et modifier un dossier, faire une consultation, modifier son compte, et les pages de Q1. (verify: operator)
+- [ ] Il fait sur l'application tout ce qu'il fait aujourd'hui dans la console : créer un patient, ouvrir et modifier un dossier, faire une consultation, modifier son compte, voir et modifier les recettes. (verify: operator)
 - [ ] Un praticien ne peut jamais ouvrir le dossier d'un patient d'un autre praticien sur l'application : le dossier se lit comme absent. (verify: agent)
 - [ ] Un compte admin ne voit pas de contrôle d'équipe sur l'application. (verify: agent)
 - [ ] Un nouveau praticien invité accepte l'invitation sur l'application et y arrive connecté. (verify: agent)
@@ -50,6 +52,7 @@ des contrôles de l'équipe.
 
 - Retirer l'accès praticien à la console (un ticket séparé, décision de Jamie du 2026-11-30 : « No, copy only »).
 - Les pages de l'équipe : Équipe, Modèles d'IA, Liste d'attente (prospects), le journal complet d'un admin, l'ouverture admin d'un dossier avec motif, la retenue de conservation (admin).
+- Aliments, Parts des repas, Connaissances et le journal du praticien restent dans la console (Q1).
 - Un nouveau design de l'espace praticien. Les écrans sont ceux de la console.
 - Une nouvelle variable d'environnement : la console lit déjà `NEXT_PUBLIC_APP_URL` pour les liens vers l'application.
 
