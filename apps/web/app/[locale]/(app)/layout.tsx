@@ -31,10 +31,9 @@ const AppLayout = async ({
   }
 
   const content = getContent(locale);
-  const items =
-    session.role === "practitioner"
-      ? content.practitionerNav
-      : content.patientNav;
+  // The practitioner's space is `/praticien` (REM-217). This prototype
+  // shows the patient's surface only.
+  const items = content.patientNav;
 
   return (
     <div className="flex min-h-dvh">

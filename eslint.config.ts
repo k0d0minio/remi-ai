@@ -115,6 +115,12 @@ export default defineConfig(
     languageOptions: { globals: { ...globals.node } },
   },
   {
+    // @remi/practice holds pages, server actions and client components of the
+    // Next.js apps that compile it, so it gets both environments as they do.
+    files: ["packages/practice/**/*.{js,jsx,mjs,cjs,ts,tsx}"],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
+  {
     // @remi/agent is pure text and pure functions. Its tests read the folders.
     files: ["packages/agent/**/*.{js,jsx,mjs,cjs,ts,tsx}"],
     languageOptions: { globals: { ...globals.node } },

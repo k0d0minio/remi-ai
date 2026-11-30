@@ -29,7 +29,7 @@ import {
 import {
   mealOrientationLabels,
   mealSlotLabels,
-} from "@/components/patients/meal-configuration-labels";
+} from "@remi/practice/meal-configuration-labels";
 import {
   resetMealSharesAction,
   saveMealSharesAction,

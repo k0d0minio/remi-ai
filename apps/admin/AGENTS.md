@@ -67,6 +67,15 @@ Mail is best-effort by design. `lib/mailer.ts` registers Resend only when both `
 still creates its copyable link, and emailing a patient their link refuses rather than reporting a
 delivery it did not make.
 
+## The practitioner's work is in `@remi/practice`
+
+The home page, the patients, a patient file, a new patient, the consultation, the recipes and
+the operator's own account are pages of [`packages/practice`](../../packages/practice/AGENTS.md)
+since REM-217. The product app renders the same pages for a practitioner. The console's
+`page.tsx` files re-export them. `lib/practice/host.ts` and `lib/practice/routes.ts` give the
+package this console's session, seams, paths and team controls. The rules of the patient page
+below apply to that code. The team pages and actions stay here.
+
 ## Structure
 
 ```text

@@ -11,7 +11,7 @@ import {
   Typography,
 } from "@remi/ui/server";
 import { revokeInvitationAction } from "@/lib/operators/actions";
-import { roleIntents, roleLabels } from "@/components/operators/vocabulary";
+import { roleIntents, roleLabels } from "@remi/practice/vocabulary";
 
 export type InvitationRow = {
   id: string;

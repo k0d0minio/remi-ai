@@ -3,6 +3,8 @@ import {
   type AuditAction,
   type Operator,
 } from "@remi/services/server";
+import { operatorAuditEvent } from "@remi/practice/audit";
+import type { AuditTarget } from "@remi/practice/contract";
 import { ensureDatabase } from "@/lib/database";
 
 /**
@@ -17,23 +19,8 @@ import { ensureDatabase } from "@/lib/database";
 export const audit = async (
   operator: Operator | null,
   action: AuditAction,
-  target?: {
-    type?: string;
-    id?: string | null;
-    /** How the target read at the time — a pseudonym, an email, a title. */
-    label?: string;
-    detail?: string;
-  },
+  target?: AuditTarget,
 ): Promise<void> => {
   ensureDatabase();
-  await recordAuditEvent({
-    actor: operator
-      ? { id: operator.id, email: operator.email, name: operator.name }
-      : null,
-    action,
-    targetType: target?.type,
-    targetId: target?.id,
-    targetLabel: target?.label,
-    detail: target?.detail,
-  });
+  await recordAuditEvent(operatorAuditEvent(operator, action, target));
 };

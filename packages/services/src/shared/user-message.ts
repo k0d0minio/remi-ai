@@ -79,6 +79,10 @@ const sentences: Readonly<Record<string, string>> = {
   "no consent in force to withdraw":
     "Aucun consentement en vigueur ne peut être retiré.",
   "that address already has an account": EMAIL_HAS_ACCOUNT,
+  "that address belongs to a patient":
+    "Cette adresse e-mail est celle d'un patient. Un compte de la console prend une autre adresse.",
+  "that address belongs to a console account":
+    "Cette adresse e-mail est celle d'un compte de la console. Un patient prend une autre adresse.",
   "the protocol is empty": "Le protocole est vide.",
   "a coeliac disease is not confirmed":
     "La personne cite une maladie cœliaque dans ses pathologies. Répondez d'abord « Oui » ou « Non » à « Maladie cœliaque confirmée » dans le profil.",

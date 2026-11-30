@@ -1,37 +1,32 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
 import {
-  acceptInvitation,
-  changeOperatorPassword,
   createInvitation,
   deleteOperator,
   operatorInvitationEmail,
   revokeInvitation,
   sendEmail,
-  setOperatorQuestionnaireQuestion,
   setOperatorRole,
-  updateOperatorName,
 } from "@remi/services/server";
 import {
   appHref,
   operatorRoles,
-  QUESTIONNAIRE_QUESTION_MAX,
   userMessage,
   type OperatorRoleName,
 } from "@remi/services/shared";
+import { practitionerInvitationPath } from "@remi/practice/invitation";
 import { audit } from "@/lib/audit";
-import { requireOperator, requireAdmin } from "@/lib/auth/session";
-import { setSessionCookie } from "@/lib/auth/cookie";
+import { requireAdmin } from "@/lib/auth/session";
 import { ensureDatabase } from "@/lib/database";
 import { mailerReady } from "@/lib/mailer";
 
 /**
- * Account management. Every action re-asserts its own guard before touching
- * anything — `requireAdmin` for the ones that reach another account,
- * `requireOperator` for the ones that reach only your own. The page decides
- * what renders; an action is an endpoint of its own.
+ * Team management. Every action re-asserts `requireAdmin` before touching
+ * anything: the page decides what renders, an action is an endpoint of its
+ * own. The actions on your own account, and the acceptance of an invitation,
+ * are in `@remi/practice` (`lib/account/actions.ts`): the product app has
+ * them too.
  */
 
 const field = (formData: FormData, name: string) =>
@@ -79,7 +74,12 @@ export const inviteOperatorAction = async (
   }
 
   const { invitation, token } = issued.data;
-  const url = appHref("admin", `/invitation/${token}`);
+  // A practitioner works in the product app (REM-217): its link opens there.
+  // An admin account is for the console, so its link stays here.
+  const url =
+    invitation.role === "practitioner"
+      ? appHref("web", practitionerInvitationPath(token))
+      : appHref("admin", `/invitation/${token}`);
 
   let emailed = false;
   if (mailerReady()) {
@@ -91,6 +91,10 @@ export const inviteOperatorAction = async (
           inviterName: operator.name,
           url,
           expiresAt: invitation.expiresAt,
+          place:
+            invitation.role === "practitioner"
+              ? "practitioner_space"
+              : "console",
         }),
       });
       emailed = true;
@@ -175,101 +179,4 @@ export const removeOperatorAction = async (
   });
   revalidatePath("/team");
   return { error: null };
-};
-
-export type AcceptFormState = { error: string | null };
-
-/**
- * The one action here with no operator guard, because it is how someone stops
- * being a stranger: the token IS the credential. The email and the role come
- * from the invitation rather than the form, so a posted `role` field cannot
- * turn an operator invite into an admin account.
- */
-export const acceptInvitationAction = async (
-  _previous: AcceptFormState,
-  formData: FormData,
-): Promise<AcceptFormState> => {
-  ensureDatabase();
-  const token = field(formData, "token");
-  const result = await acceptInvitation(token, {
-    name: field(formData, "name"),
-    password: field(formData, "password"),
-  });
-  if (!result.ok) {
-    return { error: userMessage(result) };
-  }
-  await audit(result.data, "operator.joined", {
-    type: "operator",
-    id: result.data.id,
-    label: result.data.email,
-  });
-  await setSessionCookie(result.data.id);
-  redirect("/patients");
-};
-
-export type AccountFormState = { error: string | null; saved: boolean };
-
-export const updateAccountNameAction = async (
-  _previous: AccountFormState,
-  formData: FormData,
-): Promise<AccountFormState> => {
-  const operator = await requireOperator();
-  ensureDatabase();
-  const result = await updateOperatorName(operator.id, field(formData, "name"));
-  if (!result.ok) {
-    return { error: userMessage(result), saved: false };
-  }
-  revalidatePath("/account");
-  revalidatePath("/team");
-  return { error: null, saved: true };
-};
-
-/**
- * Sets, changes or clears your own free question for your patients
- * (REM-161). An empty field clears it.
- */
-export const updateQuestionnaireQuestionAction = async (
-  _previous: AccountFormState,
-  formData: FormData,
-): Promise<AccountFormState> => {
-  const operator = await requireOperator();
-  ensureDatabase();
-  const result = await setOperatorQuestionnaireQuestion(
-    operator.id,
-    field(formData, "question"),
-  );
-  if (!result.ok) {
-    return {
-      error:
-        result.error === "invalid_input"
-          ? `La question compte au plus ${QUESTIONNAIRE_QUESTION_MAX} caractères.`
-          : userMessage(result),
-      saved: false,
-    };
-  }
-  revalidatePath("/account");
-  return { error: null, saved: true };
-};
-
-export const changePasswordAction = async (
-  _previous: AccountFormState,
-  formData: FormData,
-): Promise<AccountFormState> => {
-  const operator = await requireOperator();
-  ensureDatabase();
-  if (field(formData, "password") !== field(formData, "confirmation")) {
-    return {
-      error: "les deux mots de passe ne correspondent pas",
-      saved: false,
-    };
-  }
-  const result = await changeOperatorPassword(
-    operator.id,
-    field(formData, "currentPassword"),
-    field(formData, "password"),
-  );
-  if (!result.ok) {
-    return { error: userMessage(result), saved: false };
-  }
-  return { error: null, saved: true };
 };
