@@ -213,7 +213,7 @@ describe("the activation link (path 1)", () => {
     // REM-207: the takeover records the CGV that the box accepted.
     expect(consents.cgv).toMatchObject({
       decision: "given",
-      textVersion: "1",
+      textVersion: cgv().version,
       textLocale: "fr-BE",
       textHash: currentConsentText("cgv", "fr-BE").hash,
     });
