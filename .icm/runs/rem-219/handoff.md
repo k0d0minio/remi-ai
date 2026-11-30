@@ -2,16 +2,22 @@
 
 ## Next action
 
-L'opérateur répond à Q1 sur le HUD, puis dit `new REM-219`. La session copie la réponse dans `spec.md`. Puis l'opérateur coche « Spec approved » et dit `build REM-219`.
+L'opérateur teste « Nouveau patient » sur la preview, coche « Ready to merge », puis dit `release REM-219`.
 
 ## How to test
 
-Ouvrir « Nouveau patient » sur la preview, dans la console et sous `/fr/praticien`. Remplir chaque étape, essayer « Continuer » avec un champ vide, puis créer le dossier. Refaire sur un téléphone.
+Ouvrez « Nouveau patient » sur la preview admin, sur un téléphone. Touchez « Continuer » sans pseudonyme : l'erreur s'affiche sous le champ. Remplissez les trois étapes, puis « Créer le dossier » ouvre le nouveau dossier.
+
+## Acceptance criteria
+
+- CI vert sur `fb5250c` : fait.
+- Les critères `agent` ne sont pas vérifiés : la preview demande une connexion, et la session n'a pas de compte. L'opérateur les teste.
+- Écart avec le critère 5 : à la création, une adresse déjà sur un de vos dossiers ouvre ce dossier (`?exists=1`), comme aujourd'hui. Il n'y a pas de refus avec un lien. La règle du serveur ne change pas (Out of scope).
 
 ## Blockers
 
-- Q1 attend une réponse.
+- none
 
 ## Do not touch
 
-- Les fichiers du questionnaire praticien (`questionnaire-file.tsx` et ses composants) : REM-218 les change en parallèle.
+- Les fichiers du questionnaire praticien de REM-218.
