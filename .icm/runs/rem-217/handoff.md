@@ -5,6 +5,12 @@
 Jamie teste la preview de l'application, coche Ready to merge, puis dit `release REM-217`.
 Avant le test sur UAT : les cases de `.icm/setup/app-operator-session.md`.
 
+## Acceptance criteria
+
+- CI vert à 6ea608e (verify: CI) : fait.
+- Preview, sans connexion (verify: agent) : `/fr/praticien/patients` renvoie vers `/fr/connexion` ; une invitation invalide affiche « Ce lien ne fonctionne pas » sous « Espace praticien » ; l'ancienne page fictive `/fr/clients` répond 404 ; la console renvoie toujours vers `/sign-in`.
+- Non vérifié par l'agent : tout ce qui demande une connexion (praticien, admin, patient, invitation acceptée). L'agent n'a pas de compte de test qu'il peut utiliser. À vérifier par Jamie sur la preview.
+
 ## How to test
 
 Sur la preview de l'application, connecte-toi avec un compte praticien dans le formulaire de connexion habituel : tu arrives sur « Patients » et tu vois seulement tes patients.
