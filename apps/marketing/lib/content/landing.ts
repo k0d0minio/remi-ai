@@ -93,7 +93,7 @@ export const OFFERS: Offer[] = [
   {
     id: "genetic",
     name: "REMI + analyse génétique",
-    hook: "Un test ADN ciblé, un médecin spécialisé et REMI pour adapter votre alimentation à votre profil.",
+    hook: "Un médecin spécialisé en génotype, un test ADN ciblé et REMI pour adapter votre alimentation à votre profil.",
     price: 349,
     commercialPrice: 399,
     includes: [
@@ -136,7 +136,7 @@ export const GENETIC = {
   eyebrow: "Comprendre l’analyse génétique",
   title: "Et si votre ADN vous aidait à personnaliser votre alimentation ?",
   intro:
-    "Nous sommes tous différents, jusque dans nos gènes. Certaines variations génétiques peuvent influencer la manière dont notre organisme métabolise les graisses ou digère certains aliments. Grâce à un test ADN ciblé, à l’accompagnement d’un médecin spécialisé et à REMI, découvrez comment utiliser ces informations pour adapter votre alimentation au quotidien.",
+    "Nous sommes tous différents, jusque dans nos gènes. Certaines variations génétiques peuvent influencer la manière dont notre organisme métabolise les graisses ou digère certains aliments. Grâce à l’accompagnement d’un médecin spécialisé en génotype, à un test ADN ciblé et à REMI, découvrez comment utiliser ces informations pour adapter votre alimentation au quotidien.",
   genotype: {
     title: "Un génotype, c’est quoi ?",
     text: "C’est votre version personnelle de certains gènes, héritée de vos parents. Quelques-unes de ces variations sont étudiées en nutrition, car elles peuvent influencer la façon dont le corps traite les graisses ou l’amidon.",

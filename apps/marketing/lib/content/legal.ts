@@ -169,7 +169,9 @@ export const CGU: LegalDoc = {
 
 export const CGV: LegalDoc = {
   title: "Conditions Générales de Vente",
-  updated: UPDATED,
+  // The offers changed on 30 November 2026 (REM-216): the consultation comes
+  // before the test, with no duration. Consent text cgv/2 carries the same.
+  updated: "30.11.2026",
   intro:
     "Les clauses propres aux offres pilotes (prix, paiement, rétractation, durée) sont à faire valider par un juriste avant l’ouverture des ventes.",
   sections: [
