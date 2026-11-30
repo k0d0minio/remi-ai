@@ -321,7 +321,9 @@ patient sur les vraies données (REM-92), revérification au changement de profi
 
 ## 11. Proposition de restructuration des tickets REM
 
-Proposition pour Jamie. Rien n'est changé dans Linear avant son accord.
+Appliquée dans Linear le 2026-11-30, sur l'accord de Jamie (« Yes, apply it »). Les nouveaux
+tickets N1 à N6 sont REM-234 à REM-239. Le projet est « Moteur REMI : saisie, suggestion,
+recettes ».
 
 ### 11.1 Un nouveau projet
 
