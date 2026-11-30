@@ -1,5 +1,5 @@
 import type { MealEntry } from "@remi/services/shared";
-import { MealEntryItem } from "@/components/patients/meal-entry-item";
+import { MealEntryItem } from "./meal-entry-item";
 
 type Props = {
   /** Already ordered by the service — newest meal first, not newest typed. */

@@ -8,7 +8,7 @@ import { Field, Textarea, Typography } from "@remi/ui/server";
 import {
   setInstructionAction,
   type InstructionFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 const initial: InstructionFormState = { error: null, saved: false };
 

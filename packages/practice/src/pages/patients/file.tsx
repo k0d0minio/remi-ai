@@ -1,3 +1,4 @@
+import { practiceHref, teamControls } from "@remi/practice/routes";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import {
@@ -55,70 +56,71 @@ import {
   type CalculationKind,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { AdminOpenForm } from "@/components/patients/admin-open-form";
-import { AnamnesisBlock } from "@/components/patients/anamnesis-block";
-import { CalculationsSummary } from "@/components/patients/calculations-summary";
+import { AdminOpenForm } from "../../components/patients/admin-open-form";
+import { AnamnesisBlock } from "../../components/patients/anamnesis-block";
+import { CalculationsSummary } from "../../components/patients/calculations-summary";
 import {
   ConsentsSection,
   ConsentWithdrawnNotice,
   consentsSummaryLine,
-} from "@/components/patients/consents-section";
-import { CopyContextCard } from "@/components/patients/copy-context-card";
+} from "../../components/patients/consents-section";
+import { CopyContextCard } from "../../components/patients/copy-context-card";
 import {
   DocumentSection,
   type AttachmentOption,
-} from "@/components/patients/document-section";
-import { ChallengesSection } from "@/components/patients/file/challenges";
-import { countLabel } from "@/components/patients/file/count-label";
-import { FoodDirectivesSection } from "@/components/patients/file/food-directives";
-import { MealStructureSection } from "@/components/patients/file/meal-structure";
-import { MealTargetsBlock } from "@/components/patients/file/meal-targets";
-import { GoalsSection } from "@/components/patients/file/goals";
-import { PatientHeader } from "@/components/patients/file/header";
-import { LearningsSection } from "@/components/patients/file/learnings";
-import { LifestyleAdviceSection } from "@/components/patients/file/lifestyle-advice";
+} from "../../components/patients/document-section";
+import { ChallengesSection } from "../../components/patients/file/challenges";
+import { countLabel } from "../../components/patients/file/count-label";
+import { FoodDirectivesSection } from "../../components/patients/file/food-directives";
+import { MealStructureSection } from "../../components/patients/file/meal-structure";
+import { MealTargetsBlock } from "../../components/patients/file/meal-targets";
+import { GoalsSection } from "../../components/patients/file/goals";
+import { PatientHeader } from "../../components/patients/file/header";
+import { LearningsSection } from "../../components/patients/file/learnings";
+import { LifestyleAdviceSection } from "../../components/patients/file/lifestyle-advice";
 import {
   MealsSection,
   mealsAwaitingLabel,
-} from "@/components/patients/file/meals";
-import { MessagesSection } from "@/components/patients/file/messages";
-import { NextStepCard } from "@/components/patients/file/next-step";
-import { PantryEssentialsSection } from "@/components/patients/file/pantry";
-import { PreparationSection } from "@/components/patients/file/preparation";
-import { ProfileSection } from "@/components/patients/file/profile";
-import { RecipesSection } from "@/components/patients/file/recipes";
-import { RecommendationsSection } from "@/components/patients/file/recommendations";
+} from "../../components/patients/file/meals";
+import { MessagesSection } from "../../components/patients/file/messages";
+import { NextStepCard } from "../../components/patients/file/next-step";
+import { PantryEssentialsSection } from "../../components/patients/file/pantry";
+import { PreparationSection } from "../../components/patients/file/preparation";
+import { ProfileSection } from "../../components/patients/file/profile";
+import { RecipesSection } from "../../components/patients/file/recipes";
+import { RecommendationsSection } from "../../components/patients/file/recommendations";
 import {
   SectionRows,
   WorkColumn,
   type FileSectionViews,
-} from "@/components/patients/file/sections";
-import { SupplementsSection } from "@/components/patients/file/supplements";
-import { NOT_ENTERED } from "@/components/patients/file/value";
-import { mealConfigurationSummary } from "@/components/patients/meal-configuration-labels";
-import { NoteTimeline } from "@/components/patients/note-timeline";
+} from "../../components/patients/file/sections";
+import { SupplementsSection } from "../../components/patients/file/supplements";
+import { NOT_ENTERED } from "../../components/patients/file/value";
+import { mealConfigurationSummary } from "../../components/patients/meal-configuration-labels";
+import { NoteTimeline } from "../../components/patients/note-timeline";
 import {
   PatientNavigation,
   type PatientSectionEntry,
-} from "@/components/patients/patient-navigation";
-import { QuestionnaireFile } from "@/components/patients/questionnaire-file";
-import { QuickActions } from "@/components/patients/quick-actions";
-import { SafetyBlock } from "@/components/patients/safety-block";
-import { SummaryBlock } from "@/components/patients/summary-block";
+} from "../../components/patients/patient-navigation";
+import { QuestionnaireFile } from "../../components/patients/questionnaire-file";
+import { QuickActions } from "../../components/patients/quick-actions";
+import { SafetyBlock } from "../../components/patients/safety-block";
+import { SummaryBlock } from "../../components/patients/summary-block";
 import {
   consentChannelLabels,
   fileGroupSegments,
   messagesAwaitingLabel,
   patientSegments,
   type PatientSegment,
-} from "@/components/patients/vocabulary";
-import { patientContextInput } from "@/lib/patients/context";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
-import { fileStoreReady } from "@/lib/files";
+} from "../../components/patients/vocabulary";
+import { patientContextInput } from "../../lib/patients/context";
+import {
+  ensureDatabase,
+  fileStoreReady,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 type Params = { id: string };
 
@@ -165,12 +167,15 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
     segmentValue && isPatientSegment(segmentValue) ? segmentValue : "suivi";
   // Another practitioner's file answers 404, like a missing one (D-27). An
   // admin is asked for a reason first, then reads the file read-only (story 3).
+  // Only on the console: the product app has no team controls (REM-217).
   const operator = await requireOperator();
   const actor = await requireActor();
   const result = await patientOf(actor, id);
   if (!result.ok) {
-    const openable = await adminOpenablePatient(actor, id);
-    if (openable.ok) {
+    const openable = teamControls
+      ? await adminOpenablePatient(actor, id)
+      : null;
+    if (openable?.ok) {
       return (
         <AdminOpenForm patientId={id} pseudonym={openable.data.pseudonym} />
       );
@@ -802,7 +807,7 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
           patientId={patient.id}
           pseudonym={patient.pseudonym}
           heldAt={patient.retentionHoldAt}
-          canHold={canManageOperators(operator.role)}
+          canHold={teamControls && canManageOperators(operator.role)}
           readOnly={readOnly}
         />
       ),
@@ -861,10 +866,10 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
           back={
             fromConsultation
               ? {
-                  href: `/patients/${patient.id}/consultation`,
+                  href: practiceHref(`/patients/${patient.id}/consultation`),
                   label: "Retour à la consultation",
                 }
-              : { href: "/patients", label: "Patients" }
+              : { href: practiceHref("/patients"), label: "Patients" }
           }
         />
 

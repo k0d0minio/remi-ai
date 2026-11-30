@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import {
   useActionState,
   useEffect,
@@ -37,8 +38,8 @@ import {
 import {
   recordConsultationAction,
   type ConsultationFormState,
-} from "@/lib/patients/actions";
-import { goalDirectionLabels } from "@/components/patients/vocabulary";
+} from "../../lib/patients/actions";
+import { goalDirectionLabels } from "./vocabulary";
 
 /** Radix refuses `""` as an item value, so "no direction" needs its own token. */
 const NONE = "none";
@@ -209,7 +210,7 @@ export const ConsultationForm = ({
         pendingWrite.current = null;
       }
       clearDraft(patientId);
-      router.push(`/patients/${patientId}`);
+      router.push(practiceHref(`/patients/${patientId}`));
     }
   }, [state.saved, patientId, router]);
 
@@ -537,7 +538,7 @@ export const ConsultationForm = ({
         {/* Not "Annuler": it leaves the screen, it does not throw the draft
             away — that is what "Repartir de zéro" is for. */}
         <Button type="button" variant="ghost" asChild>
-          <NextLink href={`/patients/${patientId}`}>Retour au patient</NextLink>
+          <NextLink href={practiceHref(`/patients/${patientId}`)}>Retour au patient</NextLink>
         </Button>
         {state.error ? (
           <Typography size="sm" className="text-error-text" role="alert">

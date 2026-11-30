@@ -9,7 +9,7 @@ import {
   formGroupTitles,
   groupAnchor,
   type FormGroupKey,
-} from "@/lib/patients/form-groups";
+} from "../../lib/patients/form-groups";
 
 /**
  * How many mandatory answers a group still misses. Null for a group that asks

@@ -1,12 +1,12 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { GoalAddForm } from "@/components/patients/goal-add-form";
+import { GoalAddForm } from "../goal-add-form";
 import {
   GoalList,
   GoalsAwaitingAttention,
-} from "@/components/patients/goal-list";
-import { InstructionBlock } from "@/components/patients/instruction-block";
-import { SectionFold } from "@/components/patients/section-fold";
+} from "../goal-list";
+import { InstructionBlock } from "../instruction-block";
+import { SectionFold } from "../section-fold";
 
 type GoalListProps = ComponentProps<typeof GoalList>;
 type InstructionProps = ComponentProps<typeof InstructionBlock>;

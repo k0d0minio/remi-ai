@@ -7,7 +7,7 @@ import { Badge, Typography } from "@remi/ui/server";
 import {
   quantityText,
   unitText,
-} from "@/components/recipes/vocabulary";
+} from "./vocabulary";
 
 type IngredientsProps = {
   ingredients: readonly RecipeIngredient[];

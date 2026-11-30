@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { DeletePatient } from "@/components/patients/delete-patient";
-import { ProfileSummary } from "@/components/patients/profile-summary";
-import { RetentionHold } from "@/components/patients/retention-hold";
-import { SectionFold } from "@/components/patients/section-fold";
+import { DeletePatient } from "../delete-patient";
+import { ProfileSummary } from "../profile-summary";
+import { RetentionHold } from "../retention-hold";
+import { SectionFold } from "../section-fold";
 
 type Props = {
   /** The read summary, with the form one click behind « Modifier ». */

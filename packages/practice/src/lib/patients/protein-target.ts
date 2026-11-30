@@ -1,11 +1,15 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { validateProteinTarget } from "@remi/services/server";
 import { userMessage } from "@remi/services/shared";
-import type { CalculationDetailState } from "@/components/patients/calculation-detail";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import type { CalculationDetailState } from "../../components/patients/calculation-detail";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 /** An empty field is null. Text that is no number is `NaN`: the service refuses it. */
 const numberField = (formData: FormData, name: string) => {
@@ -49,6 +53,6 @@ export const validateProteinTargetAction = async (
     });
     return { error: userMessage(result) };
   }
-  revalidatePath(`/patients/${id}`);
+  revalidatePath(practiceHref(`/patients/${id}`));
   return { error: null };
 };

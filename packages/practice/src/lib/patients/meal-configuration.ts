@@ -1,5 +1,6 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { patientOf, updatePatientMealConfiguration } from "@remi/services/server";
 import {
@@ -7,8 +8,11 @@ import {
   type MealConfiguration,
   type MealConfigurationChange,
 } from "@remi/services/shared";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 export type MealConfigurationSaveState =
   | { error: null; configuration: MealConfiguration }
@@ -57,7 +61,7 @@ export const updateMealConfigurationAction = async (
       configuration: null,
     };
   }
-  revalidatePath("/patients");
-  revalidatePath(`/patients/${patientId}`);
+  revalidatePath(practiceHref("/patients"));
+  revalidatePath(practiceHref(`/patients/${patientId}`));
   return { error: null, configuration: result.data };
 };

@@ -1,9 +1,10 @@
 "use server";
 
+import { practiceHref, teamControls } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { patientOf, setRetentionHold } from "@remi/services/server";
 import { canManageOperators } from "@remi/services/shared";
-import { requireActor, requireOperator } from "@/lib/auth/session";
+import { requireActor, requireOperator } from "@remi/practice/host";
 
 /**
  * Sets or clears the retention hold on a file (`inactive-account-deletion`).
@@ -14,7 +15,8 @@ import { requireActor, requireOperator } from "@/lib/auth/session";
  */
 export const setRetentionHoldAction = async (formData: FormData) => {
   const operator = await requireOperator();
-  if (!canManageOperators(operator.role)) {
+  // A team control: never on the product app (REM-217).
+  if (!teamControls || !canManageOperators(operator.role)) {
     return;
   }
   const actor = await requireActor();
@@ -34,5 +36,5 @@ export const setRetentionHoldAction = async (formData: FormData) => {
       message: result.message,
     });
   }
-  revalidatePath(`/patients/${id}`);
+  revalidatePath(practiceHref(`/patients/${id}`));
 };

@@ -15,12 +15,12 @@ import { Input, Typography } from "@remi/ui/server";
 import {
   ChoiceCards,
   useFormChange,
-} from "@/components/patients/choice-cards";
-import { MandatoryLabel } from "@/components/patients/form-groups";
+} from "./choice-cards";
+import { MandatoryLabel } from "./form-groups";
 import {
   allergenNames,
   type AllergenState,
-} from "@/lib/patients/questionnaire-form";
+} from "../../lib/patients/questionnaire-form";
 
 type Kind = "allergy" | "intolerance";
 

@@ -1,10 +1,10 @@
 import type { ComponentProps } from "react";
 import { lifestyleKeyOf } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { RecommendationAddForm } from "@/components/patients/recommendation-add-form";
-import { RecommendationGroups } from "@/components/patients/recommendation-groups";
-import { RecommendationSection } from "@/components/patients/recommendation-section";
-import { SectionFold } from "@/components/patients/section-fold";
+import { RecommendationAddForm } from "../recommendation-add-form";
+import { RecommendationGroups } from "../recommendation-groups";
+import { RecommendationSection } from "../recommendation-section";
+import { SectionFold } from "../section-fold";
 
 type Rows = ComponentProps<typeof RecommendationSection>["recommendations"];
 

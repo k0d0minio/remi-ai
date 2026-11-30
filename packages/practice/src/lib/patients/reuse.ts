@@ -26,8 +26,7 @@ import {
   type ProtocolRow,
   type ProtocolTemplateKindName,
 } from "@remi/services/shared";
-import { audit } from "@/lib/audit";
-import { requireActor, requireOperator } from "@/lib/auth/session";
+import { audit, requireActor, requireOperator } from "@remi/practice/host";
 
 /**
  * Reuse and duplicate — filling a section's grid from something that already

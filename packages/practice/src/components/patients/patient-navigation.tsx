@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { OPEN_SECTION_EVENT } from "@/components/patients/file/section-row";
+import { OPEN_SECTION_EVENT } from "./file/section-row";
 import {
   patientSegments,
   segmentLabels,
   type PatientSegment,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 /** One entry in the section registry — every rendered section on the page. */
 export type PatientSectionEntry = {

@@ -1,10 +1,14 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { acknowledgePatientChanges } from "@remi/services/server";
 import { userMessage } from "@remi/services/shared";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 export type AcknowledgeChangesState = { error: string | null };
 
@@ -34,8 +38,8 @@ export const acknowledgePatientChangesAction = async (
     { id: operator.id, email: operator.email, name: operator.name },
     changeId === "" ? "all" : [changeId],
   );
-  revalidatePath(`/patients/${id}`);
-  revalidatePath("/patients");
+  revalidatePath(practiceHref(`/patients/${id}`));
+  revalidatePath(practiceHref("/patients"));
   if (!result.ok) {
     console.error("[patient-changes] the changes were not acknowledged", {
       patient: id,

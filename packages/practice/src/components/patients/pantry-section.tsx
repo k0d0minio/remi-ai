@@ -6,12 +6,12 @@ import { useCallback, useState, useTransition } from "react";
 import type { PantryEssential, ProtocolRow } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { savePantrySectionAction } from "@/lib/patients/actions";
-import { CopyFromPatient } from "@/components/patients/copy-from-patient";
-import { SectionEditFrame } from "@/components/patients/section-edit-frame";
-import { SectionRowControls } from "@/components/patients/section-row-controls";
-import { TemplateControls } from "@/components/patients/template-controls";
-import { useSectionRows } from "@/components/patients/use-section-rows";
+import { savePantrySectionAction } from "../../lib/patients/actions";
+import { CopyFromPatient } from "./copy-from-patient";
+import { SectionEditFrame } from "./section-edit-frame";
+import { SectionRowControls } from "./section-row-controls";
+import { TemplateControls } from "./template-controls";
+import { useSectionRows } from "./use-section-rows";
 
 type Row = { id: string; item: string; why: string };
 

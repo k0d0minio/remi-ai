@@ -11,27 +11,33 @@ import {
   Typography,
   Wordmark,
 } from "@remi/ui/server";
-import { AcceptForm } from "@/components/operators/accept-form";
+import { AcceptForm } from "../components/account/accept-form";
 import {
   roleDescriptions,
   roleLabels,
-} from "@/components/operators/vocabulary";
-import { getOperatorSession } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+} from "../components/account/vocabulary";
+import { ensureDatabase, getOperatorSession } from "@remi/practice/host";
+import {
+  invitationRoles,
+  practiceHref,
+  shell,
+} from "@remi/practice/routes";
 
 export const metadata: Metadata = {
   title: "Invitation",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
-
 type Params = { token: string };
 
 /**
- * Accepting an invitation — the second route outside the `(admin)` group, and
- * for the same reason as `/sign-in`: it is reached by someone who has no
- * session yet, so it cannot live behind the guard.
+ * Accepting an invitation. The route lives outside the operator boundary of
+ * its app, for the same reason as the sign-in: it is reached by someone who
+ * has no session yet, so it cannot live behind the guard.
+ *
+ * Each app accepts only its own roles (`invitationRoles`, REM-217): the
+ * product app a practitioner, the console an admin or a practitioner. An
+ * invitation of another role reads as a link of the other app. The action
+ * checks the role again.
  *
  * The token in the path is the whole credential. It resolves to an invitation
  * or it does not, and the three ways it can fail are told apart on purpose: an
@@ -43,11 +49,12 @@ const Invitation = async ({ params }: { params: Promise<Params> }) => {
   // Someone already signed in following an invite link has no business
   // creating a second account from this browser.
   if (await getOperatorSession()) {
-    redirect("/");
+    redirect(practiceHref("/"));
   }
 
   ensureDatabase();
   const result = await getInvitationByToken(token);
+  const otherApp = result.ok && !invitationRoles.includes(result.data.role);
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4 py-8">
@@ -55,13 +62,13 @@ const Invitation = async ({ params }: { params: Promise<Params> }) => {
         <div className="flex flex-col items-center gap-2 text-center">
           <Wordmark />
           <Typography size="sm" tone="muted">
-            Console interne — accès sur invitation.
+            {shell.title} — accès sur invitation.
           </Typography>
         </div>
 
         <Card>
           <CardContent className="flex flex-col gap-4">
-            {result.ok ? (
+            {result.ok && !otherApp ? (
               <>
                 <div className="flex flex-col gap-1">
                   <Typography as="h1" size="lg" weight="semibold">
@@ -84,7 +91,11 @@ const Invitation = async ({ params }: { params: Promise<Params> }) => {
                   Ce lien ne fonctionne pas
                 </Typography>
                 <Alert variant="warning">
-                  <AlertTitle>{userMessage(result)}</AlertTitle>
+                  <AlertTitle>
+                    {result.ok
+                      ? "Cette invitation s'ouvre dans la console."
+                      : userMessage(result)}
+                  </AlertTitle>
                   <AlertDescription>
                     Demandez une nouvelle invitation à la personne qui gère la
                     console.

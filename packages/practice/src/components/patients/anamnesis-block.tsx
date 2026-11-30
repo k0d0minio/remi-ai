@@ -9,8 +9,8 @@ import type {
 import { anamnesisCategories } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Textarea, Typography } from "@remi/ui/server";
-import { saveAnamnesisAction } from "@/lib/patients/actions";
-import { anamnesisCategoryLabels } from "@/components/patients/vocabulary";
+import { saveAnamnesisAction } from "../../lib/patients/actions";
+import { anamnesisCategoryLabels } from "./vocabulary";
 
 type Props = {
   patientId: string;

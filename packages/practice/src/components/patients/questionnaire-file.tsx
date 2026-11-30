@@ -14,12 +14,12 @@ import {
   sexForCalculationLabels,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { fieldAnchor } from "@/components/patients/file/missing-information";
-import { AbsentValue } from "@/components/patients/file/value";
+import { fieldAnchor } from "./file/missing-information";
+import { AbsentValue } from "./file/value";
 import {
   listAnswer,
   type QuestionnaireView,
-} from "@/components/patients/questionnaire-answers";
+} from "./questionnaire-answers";
 
 type FieldKey = MandatoryQuestionnaireField | OptionalQuestionnaireField;
 

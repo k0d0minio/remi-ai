@@ -27,12 +27,12 @@ import {
   specialSituationLabels,
 } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
-import { CalculationDetail } from "@/components/patients/calculation-detail";
-import { EnergyTargetFields } from "@/components/patients/energy-target-fields";
-import { ValidatedMark } from "@/components/patients/file/value";
-import { ProteinTargetFields } from "@/components/patients/protein-target-fields";
-import { validateEnergyTargetAction } from "@/lib/patients/energy-target";
-import { validateProteinTargetAction } from "@/lib/patients/protein-target";
+import { CalculationDetail } from "./calculation-detail";
+import { EnergyTargetFields } from "./energy-target-fields";
+import { ValidatedMark } from "./file/value";
+import { ProteinTargetFields } from "./protein-target-fields";
+import { validateEnergyTargetAction } from "../../lib/patients/energy-target";
+import { validateProteinTargetAction } from "../../lib/patients/protein-target";
 
 type Props = {
   patientId: string;

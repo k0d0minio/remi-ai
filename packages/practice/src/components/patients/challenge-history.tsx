@@ -1,11 +1,11 @@
 import type { PatientChallenge } from "@remi/services/shared";
 import { formatDate } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
-import { ChallengeStatus } from "@/components/patients/challenge-status";
+import { ChallengeStatus } from "./challenge-status";
 import {
   challengeOutcomeIntents,
   challengeOutcomeLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 type Props = {
   challenges: readonly PatientChallenge[];

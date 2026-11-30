@@ -4,8 +4,8 @@ import {
   type PatientObservation,
 } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
-import { ObservationItem } from "@/components/patients/observation-item";
-import { mealSlotLabels } from "@/components/patients/vocabulary";
+import { ObservationItem } from "./observation-item";
+import { mealSlotLabels } from "./vocabulary";
 
 type Props = {
   /** Already merged and ordered by the service — newest first, both sources. */

@@ -7,7 +7,7 @@ import { Field, Input, Textarea, Typography } from "@remi/ui/server";
 import {
   addObservationAction,
   type ObservationFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 const initial: ObservationFormState = { error: null };
 

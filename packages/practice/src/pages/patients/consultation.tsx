@@ -1,3 +1,4 @@
+import { practiceHref } from "@remi/practice/routes";
 import { ArrowLeft } from "lucide-react";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
@@ -13,12 +14,9 @@ import { Typography } from "@remi/ui/server";
 import {
   ConsultationForm,
   type ConsultationGoal,
-} from "@/components/patients/consultation-form";
-import { requireActor } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+} from "../../components/patients/consultation-form";
+import { ensureDatabase, requireActor } from "@remi/practice/host";
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -40,7 +38,7 @@ const protocolLinks = (id: string) =>
     { label: "Essentiels placard et frigo", anchor: "pantry" },
   ].map((section) => ({
     label: section.label,
-    href: `/patients/${id}?segment=suivi&from=consultation#${section.anchor}`,
+    href: practiceHref(`/patients/${id}?segment=suivi&from=consultation#${section.anchor}`),
   }));
 
 /**
@@ -82,7 +80,7 @@ const NewConsultation = async ({ params }: PageProps) => {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <NextLink
-          href={`/patients/${patient.id}`}
+          href={practiceHref(`/patients/${patient.id}`)}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex w-fit items-center gap-1.5 rounded-sm text-sm transition-colors duration-[--duration-fast] focus-visible:outline-none focus-visible:ring-[3px]"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />

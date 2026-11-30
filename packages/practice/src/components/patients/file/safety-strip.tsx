@@ -8,8 +8,8 @@ import {
   type SafetyList,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { NOT_ENTERED } from "@/components/patients/file/value";
-import type { QuestionnaireView } from "@/components/patients/questionnaire-answers";
+import { NOT_ENTERED } from "./value";
+import type { QuestionnaireView } from "../questionnaire-answers";
 
 type Props = {
   questionnaire: QuestionnaireView;

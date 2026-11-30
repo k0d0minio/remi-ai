@@ -1,6 +1,6 @@
 import type { PatientGoal, PatientGoalCheckIn } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { GoalItem } from "@/components/patients/goal-item";
+import { GoalItem } from "./goal-item";
 
 type Props = {
   /** Already ordered by the service: her priority order, or the date disabled. */

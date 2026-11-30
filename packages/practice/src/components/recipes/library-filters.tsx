@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -31,7 +32,9 @@ const libraryHref = (search: string, tag: string) => {
     params.set("tag", tag);
   }
   const queryString = params.toString();
-  return queryString ? `/recipes?${queryString}` : "/recipes";
+  return practiceHref(
+    queryString ? `/recipes?${queryString}` : "/recipes",
+  );
 };
 
 /**
@@ -106,7 +109,7 @@ export const LibraryFilters = ({ search, tag, tags }: Props) => {
           size="sm"
           onClick={() => {
             setTyped({ value: "", from: search });
-            router.push("/recipes");
+            router.push(practiceHref("/recipes"));
           }}
         >
           <X aria-hidden="true" />

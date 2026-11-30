@@ -16,18 +16,18 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Badge, Separator, Typography } from "@remi/ui/server";
-import { PatientForm } from "@/components/patients/patient-form";
+import { PatientForm } from "./patient-form";
 import {
   listAnswer,
   type QuestionnaireView,
-} from "@/components/patients/questionnaire-answers";
+} from "./questionnaire-answers";
 import {
   cookingAffinityLabels,
   cookingTimeLabels,
   foodBudgetLabels,
   patientSexLabels,
   patientStatusLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 type Props = {
   patient: PatientProfile;

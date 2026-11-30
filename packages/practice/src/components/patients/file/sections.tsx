@@ -12,11 +12,11 @@ import {
   CardTitle,
   Typography,
 } from "@remi/ui/server";
-import { SectionRow } from "@/components/patients/file/section-row";
+import { SectionRow } from "./section-row";
 import {
   fileGroupLabels,
   fileGroupSegments,
-} from "@/components/patients/vocabulary";
+} from "../vocabulary";
 
 /**
  * One section as the page gives it to the layout. The layout decides whether

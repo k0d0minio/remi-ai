@@ -1,9 +1,13 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { validateProtocol } from "@remi/services/server";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 /**
  * « Valider les recommandations » (story 20). The service copies the live
@@ -28,5 +32,5 @@ export const validateProtocolAction = async (formData: FormData) => {
       message: result.message,
     });
   }
-  revalidatePath(`/patients/${id}`);
+  revalidatePath(practiceHref(`/patients/${id}`));
 };

@@ -24,8 +24,8 @@ import {
   deleteRecommendationAction,
   moveRecommendationAction,
   updateRecommendationAction,
-} from "@/lib/patients/actions";
-import { categoryLabels } from "@/components/patients/vocabulary";
+} from "../../lib/patients/actions";
+import { categoryLabels } from "./vocabulary";
 
 type Props = {
   recommendation: PatientRecommendation;

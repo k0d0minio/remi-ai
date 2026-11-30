@@ -16,11 +16,11 @@ import {
   type PatientProfile,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { ActivateCareButton } from "@/components/patients/file/activate-care-button";
-import { countLabel } from "@/components/patients/file/count-label";
-import { fieldAnchor } from "@/components/patients/file/missing-information";
-import { ResendActivationEmailButton } from "@/components/patients/file/resend-activation-email-button";
-import { requireActor } from "@/lib/auth/session";
+import { ActivateCareButton } from "./activate-care-button";
+import { countLabel } from "./count-label";
+import { fieldAnchor } from "./missing-information";
+import { ResendActivationEmailButton } from "./resend-activation-email-button";
+import { requireActor } from "@remi/practice/host";
 
 type Props = {
   patient: Pick<PatientProfile, "id">;

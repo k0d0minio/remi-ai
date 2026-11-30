@@ -14,11 +14,11 @@ import { Field, Input, Textarea, Typography } from "@remi/ui/server";
 import {
   addRecommendationAction,
   type RecommendationFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 import {
   addableRecommendationCategories,
   categoryLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 const initial: RecommendationFormState = { error: null };
 

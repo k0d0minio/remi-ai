@@ -13,21 +13,19 @@ import {
   NameForm,
   PasswordForm,
   QuestionnaireQuestionForm,
-} from "@/components/operators/account-forms";
-import { SignupLink } from "@/components/operators/signup-link";
+} from "../components/account/account-forms";
+import { SignupLink } from "../components/account/signup-link";
 import {
   roleDescriptions,
   roleIntents,
   roleLabels,
-} from "@/components/operators/vocabulary";
-import { requireOperator } from "@/lib/auth/session";
+} from "../components/account/vocabulary";
+import { requireOperator } from "@remi/practice/host";
 
 export const metadata: Metadata = {
   title: "Mon compte",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 /**
  * Your own account. Deliberately the only page in the console where an

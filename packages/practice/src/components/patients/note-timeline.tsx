@@ -11,7 +11,7 @@ import {
   deleteNoteAction,
   updateNoteAction,
   type NoteFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 const initial: NoteFormState = { error: null };
 

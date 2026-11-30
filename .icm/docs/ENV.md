@@ -168,11 +168,13 @@ variable behind that — the invitation is data, not configuration.
 
 | Variable         | Purpose                                                                                         | Where set | Public? |
 | ---------------- | ----------------------------------------------------------------------------------------------- | --------- | ------- |
-| `AUTH_SECRET`    | Signs the admin session cookie (**admin** project). Rotating it signs every operator out        | Vercel    | no      |
+| `AUTH_SECRET`    | Signs the operator session cookie (**admin** and **app** projects). Rotating it signs every operator out of that app | Vercel    | no      |
 | `OPERATOR_EMAIL` | The one email allowed to create the first operator account (**admin** project) — see `/sign-in` | Vercel    | no      |
 
-Value per target: `AUTH_SECRET` is one value per target, made with `openssl rand -base64 32`; uat
-never reuses production's. `OPERATOR_EMAIL` on uat may take its own test address.
+Value per target: `AUTH_SECRET` is one value per target and per project, made with
+`openssl rand -base64 32`; uat never reuses production's, and the app never reuses the admin's.
+The app reads it since REM-217: a practitioner signs in there with the console account
+(`.icm/setup/app-operator-session.md`). `OPERATOR_EMAIL` on uat may take its own test address.
 
 ### Patient auth (`apps/web`)
 

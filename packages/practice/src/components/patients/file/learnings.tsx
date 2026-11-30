@@ -3,9 +3,9 @@ import { Typography } from "@remi/ui/server";
 import {
   ArchivedObservations,
   LearningsList,
-} from "@/components/patients/learnings-list";
-import { ObservationAddForm } from "@/components/patients/observation-add-form";
-import { SectionFold } from "@/components/patients/section-fold";
+} from "../learnings-list";
+import { ObservationAddForm } from "../observation-add-form";
+import { SectionFold } from "../section-fold";
 
 type Props = {
   patientId: string;

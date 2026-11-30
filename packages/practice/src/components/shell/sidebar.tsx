@@ -1,6 +1,7 @@
+import { practiceHref, shell } from "@remi/practice/routes";
 import NextLink from "next/link";
 import { Badge, Separator, Typography, Wordmark } from "@remi/ui/server";
-import { NavLinks } from "@/components/shell/nav-links";
+import { NavLinks } from "./nav-links";
 
 type Props = {
   /** Admins see the accounts section. Practitioners have no route to hide behind. */
@@ -14,27 +15,26 @@ type Props = {
  * Fixed rather than in flow: an operator scrolling a long table should never
  * lose the way back out of it. The main column pays for it with `lg:pl-60`.
  */
-export const AdminSidebar = ({ canManageOperators }: Props) => (
+export const PracticeSidebar = ({ canManageOperators }: Props) => (
   <aside className="border-border bg-card fixed inset-y-0 left-0 z-40 hidden w-60 flex-col gap-6 overflow-y-auto border-r p-4 lg:flex">
     <div className="flex items-center gap-2 px-2">
       <NextLink
-        href="/"
+        href={practiceHref("/")}
         className="focus-visible:ring-ring rounded-sm focus-visible:outline-none focus-visible:ring-[3px]"
       >
         <Wordmark />
       </NextLink>
-      <Badge variant="warning">admin</Badge>
+      {shell.badge ? <Badge variant="warning">{shell.badge}</Badge> : null}
     </div>
 
-    <nav aria-label="Sections de la console">
+    <nav aria-label="Sections">
       <NavLinks canManageOperators={canManageOperators} />
     </nav>
 
     <div className="mt-auto flex flex-col gap-2 px-2">
       <Separator tone="subtle" />
       <Typography as="p" size="xs" tone="muted">
-        Console interne. Les données de cette console sont celles de vraies
-        patientes et de vrais patients.
+        {shell.footer}
       </Typography>
     </div>
   </aside>

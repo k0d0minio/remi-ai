@@ -16,8 +16,8 @@ import {
   CardTitle,
   Typography,
 } from "@remi/ui/server";
-import { AbsentValue } from "@/components/patients/file/value";
-import type { QuestionnaireView } from "@/components/patients/questionnaire-answers";
+import { AbsentValue } from "./file/value";
+import type { QuestionnaireView } from "./questionnaire-answers";
 
 type Props = {
   questionnaire: QuestionnaireView;

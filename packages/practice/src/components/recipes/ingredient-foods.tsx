@@ -21,7 +21,7 @@ import {
   SelectValue,
 } from "@remi/ui";
 import { Badge, Input, Typography } from "@remi/ui/server";
-import { searchIngredientFoodsAction } from "@/lib/recipes/actions";
+import { searchIngredientFoodsAction } from "../../lib/recipes/actions";
 
 /** The food of each ingredient, by the name of the line. */
 export type FoodsByName = Readonly<Record<string, IngredientFood>>;

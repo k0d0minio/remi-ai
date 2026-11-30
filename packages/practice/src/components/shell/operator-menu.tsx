@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import { ChevronDown, LogOut, UserCog } from "lucide-react";
 import NextLink from "next/link";
 import {
@@ -14,7 +15,7 @@ import {
 } from "@remi/ui";
 import { Badge, Typography } from "@remi/ui/server";
 import { clearConsultationDrafts } from "@remi/services/shared";
-import { signOutAction } from "@/lib/auth/actions";
+import { signOutAction } from "../../lib/auth/actions";
 
 type Props = {
   name: string;
@@ -70,7 +71,7 @@ export const OperatorMenu = ({ name, initials, email, roleLabel }: Props) => (
 
       <DropdownMenuSeparator />
       <DropdownMenuItem asChild>
-        <NextLink href="/account">
+        <NextLink href={practiceHref("/account")}>
           <UserCog aria-hidden="true" />
           Mon compte
         </NextLink>

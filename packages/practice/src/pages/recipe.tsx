@@ -1,3 +1,4 @@
+import { practiceHref } from "@remi/practice/routes";
 import type { Metadata } from "next";
 import { ArrowLeft, Copy } from "lucide-react";
 import NextLink from "next/link";
@@ -19,20 +20,18 @@ import {
   CardTitle,
   Typography,
 } from "@remi/ui/server";
-import { ArchiveRecipe } from "@/components/recipes/archive-recipe";
-import { RecipeForm } from "@/components/recipes/recipe-form";
-import { RecipeNutrients } from "@/components/recipes/recipe-nutrients";
-import { VerifiedBadge } from "@/components/recipes/verified-badge";
-import { VerifyRecipe } from "@/components/recipes/verify-recipe";
-import { ensureDatabase } from "@/lib/database";
-import { duplicateRecipeAction } from "@/lib/recipes/actions";
+import { ArchiveRecipe } from "../components/recipes/archive-recipe";
+import { RecipeForm } from "../components/recipes/recipe-form";
+import { RecipeNutrients } from "../components/recipes/recipe-nutrients";
+import { VerifiedBadge } from "../components/recipes/verified-badge";
+import { VerifyRecipe } from "../components/recipes/verify-recipe";
+import { ensureDatabase } from "@remi/practice/host";
+import { duplicateRecipeAction } from "../lib/recipes/actions";
 
 export const metadata: Metadata = {
   title: "Recette",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 type Params = { id: string };
 
@@ -75,7 +74,7 @@ const RecipeDetail = async ({ params }: { params: Promise<Params> }) => {
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <div className="flex flex-col gap-2">
         <NextLink
-          href="/recipes"
+          href={practiceHref("/recipes")}
           className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex w-fit items-center gap-1.5 rounded-sm text-sm transition-colors duration-[--duration-fast] focus-visible:outline-none focus-visible:ring-[3px]"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
@@ -96,7 +95,7 @@ const RecipeDetail = async ({ params }: { params: Promise<Params> }) => {
           <Typography size="sm" tone="muted">
             variante de{" "}
             <NextLink
-              href={`/recipes/${origin.data.id}`}
+              href={practiceHref(`/recipes/${origin.data.id}`)}
               className="hover:text-foreground underline underline-offset-2"
             >
               {origin.data.title}

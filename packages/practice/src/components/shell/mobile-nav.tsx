@@ -10,7 +10,8 @@ import {
   SheetTrigger,
 } from "@remi/ui";
 import { Badge, Wordmark } from "@remi/ui/server";
-import { NavLinks } from "@/components/shell/nav-links";
+import { shell } from "@remi/practice/routes";
+import { NavLinks } from "./nav-links";
 
 type Props = {
   canManageOperators: boolean;
@@ -37,10 +38,12 @@ export const MobileNav = ({ canManageOperators }: Props) => {
         <SheetHeader>
           <SheetTitle className="flex items-center gap-2">
             <Wordmark />
-            <Badge variant="warning">admin</Badge>
+            {shell.badge ? (
+              <Badge variant="warning">{shell.badge}</Badge>
+            ) : null}
           </SheetTitle>
         </SheetHeader>
-        <nav aria-label="Sections de la console" className="px-3">
+        <nav aria-label="Sections" className="px-3">
           <NavLinks
             canManageOperators={canManageOperators}
             onNavigate={() => setOpen(false)}

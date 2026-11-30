@@ -1,5 +1,6 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import {
   deleteLifestyleAdvice,
@@ -14,9 +15,12 @@ import {
   type LifestyleAdviceDraft,
   type LifestyleAdviceEdit,
 } from "@remi/services/shared";
-import { lifestyleAdviceFaultMessage } from "@/components/patients/lifestyle-advice-labels";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import { lifestyleAdviceFaultMessage } from "../../components/patients/lifestyle-advice-labels";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 export type LifestyleAdviceState = {
   error: string | null;
@@ -39,8 +43,8 @@ const texts = (formData: FormData, name: string) =>
     .map((value) => (typeof value === "string" ? value : ""));
 
 const revalidate = (patientId: string) => {
-  revalidatePath("/patients");
-  revalidatePath(`/patients/${patientId}`);
+  revalidatePath(practiceHref("/patients"));
+  revalidatePath(practiceHref(`/patients/${patientId}`));
 };
 
 /**

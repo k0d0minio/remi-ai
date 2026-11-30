@@ -18,7 +18,7 @@ import {
   saveTemplateAction,
   shareTemplateAction,
   type TemplateSummary,
-} from "@/lib/patients/reuse";
+} from "../../lib/patients/reuse";
 
 /**
  * Enter in a text input implicitly submits the form it sits in, and every input

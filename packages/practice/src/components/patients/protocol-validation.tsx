@@ -10,10 +10,10 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Typography } from "@remi/ui/server";
-import { fieldAnchor } from "@/components/patients/file/missing-information";
-import { ValidatedMark } from "@/components/patients/file/value";
-import { requireActor } from "@/lib/auth/session";
-import { validateProtocolAction } from "@/lib/patients/protocol-validation";
+import { fieldAnchor } from "./file/missing-information";
+import { ValidatedMark } from "./file/value";
+import { requireActor } from "@remi/practice/host";
+import { validateProtocolAction } from "../../lib/patients/protocol-validation";
 
 type Props = {
   patient: Pick<PatientProfile, "id" | "fileStatus">;

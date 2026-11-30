@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { AssignRecipeForm } from "@/components/patients/assign-recipe-form";
-import { RecipeAssignments } from "@/components/patients/recipe-assignments";
-import { SectionFold } from "@/components/patients/section-fold";
+import { AssignRecipeForm } from "../assign-recipe-form";
+import { RecipeAssignments } from "../recipe-assignments";
+import { SectionFold } from "../section-fold";
 
 type Entries = ComponentProps<typeof RecipeAssignments>["entries"];
 

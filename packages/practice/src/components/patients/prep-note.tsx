@@ -12,7 +12,7 @@ import { Button } from "@remi/ui";
 import {
   updateNextConsultationPrepAction,
   type PrepFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

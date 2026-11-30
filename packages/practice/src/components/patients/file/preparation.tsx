@@ -1,7 +1,7 @@
 import { formatDate } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { ConsultationDate } from "@/components/patients/consultation-date";
-import { PrepNote } from "@/components/patients/prep-note";
+import { ConsultationDate } from "../consultation-date";
+import { PrepNote } from "../prep-note";
 
 type Props = {
   patientId: string;

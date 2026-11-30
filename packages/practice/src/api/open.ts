@@ -3,8 +3,11 @@ import {
   patientOf,
   signedFileUrl,
 } from "@remi/services/server";
-import { actorOf, getOperatorSession } from "@/lib/auth/session";
-import { fileStoreReady } from "@/lib/files";
+import {
+  actorOf,
+  fileStoreReady,
+  getOperatorSession,
+} from "@remi/practice/host";
 
 /**
  * Opens one stored file for the operator: the session is checked here, since a

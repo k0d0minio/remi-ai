@@ -6,7 +6,7 @@ import {
   TableHeader,
   TableRow,
 } from "@remi/ui/server";
-import { SupplementItem } from "@/components/patients/supplement-item";
+import { SupplementItem } from "./supplement-item";
 
 type Props = {
   /** Already ordered by the service: position, then created-at. */

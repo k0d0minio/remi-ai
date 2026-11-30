@@ -24,24 +24,24 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { mealSlotLabels } from "@/components/patients/meal-configuration-labels";
-import { ChoiceToggle } from "@/components/recipes/choice-toggle";
+import { mealSlotLabels } from "../patients/meal-configuration-labels";
+import { ChoiceToggle } from "./choice-toggle";
 import {
   foodKeyOf,
   IngredientFoods,
   lineKeyOf,
   type EntriesByLine,
   type FoodsByName,
-} from "@/components/recipes/ingredient-foods";
+} from "./ingredient-foods";
 import {
   IngredientPreview,
   StepPreview,
-} from "@/components/recipes/recipe-preview";
+} from "./recipe-preview";
 import {
   createRecipeAction,
   updateRecipeAction,
   type RecipeFormState,
-} from "@/lib/recipes/actions";
+} from "../../lib/recipes/actions";
 
 const initial: RecipeFormState = { error: null, saved: false };
 

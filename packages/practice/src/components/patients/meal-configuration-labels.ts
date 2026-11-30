@@ -6,8 +6,8 @@ import {
   type MealConfigurationSlot,
   type MealSlotState,
 } from "@remi/services/shared";
-import { countLabel } from "@/components/patients/file/count-label";
-import { NOT_ENTERED } from "@/components/patients/file/value";
+import { countLabel } from "./file/count-label";
+import { NOT_ENTERED } from "./file/value";
 
 /**
  * The words of « Repas » (REM-68, REM-70). The labels and the descriptions

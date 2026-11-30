@@ -1,6 +1,5 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createOperator,
@@ -12,7 +11,6 @@ import { userMessage } from "@remi/services/shared";
 import { audit } from "@/lib/audit";
 import { ensureDatabase } from "@/lib/database";
 import { setSessionCookie } from "./cookie";
-import { SESSION_COOKIE } from "./session";
 
 export type AuthFormState = { error: string | null };
 
@@ -82,10 +80,4 @@ export const bootstrapAction = async (
   });
   await setSessionCookie(result.data.id);
   redirect("/patients");
-};
-
-export const signOutAction = async () => {
-  const store = await cookies();
-  store.delete(SESSION_COOKIE);
-  redirect("/sign-in");
 };

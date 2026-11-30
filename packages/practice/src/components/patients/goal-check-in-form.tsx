@@ -12,8 +12,8 @@ import {
   SelectValue,
 } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { addCheckInAction, updateCheckInAction } from "@/lib/patients/actions";
-import { goalDirectionLabels } from "@/components/patients/vocabulary";
+import { addCheckInAction, updateCheckInAction } from "../../lib/patients/actions";
+import { goalDirectionLabels } from "./vocabulary";
 
 /**
  * Radix refuses `""` as an item value, so "no direction" needs a token of its

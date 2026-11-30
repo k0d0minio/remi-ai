@@ -32,7 +32,7 @@ import {
 import {
   roleDescriptions,
   roleLabels,
-} from "@/components/operators/vocabulary";
+} from "@remi/practice/vocabulary";
 
 const initial: InviteFormState = { error: null, invited: null };
 

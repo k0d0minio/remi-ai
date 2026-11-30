@@ -1,0 +1,50 @@
+{
+  "name": "@remi/practice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts",
+    "./audit": "./src/audit.ts",
+    "./host": "./src/host.ts",
+    "./routes": "./src/routes.ts",
+    "./invitation": "./src/invitation.ts",
+    "./shell": "./src/components/shell/practice-shell.tsx",
+    "./vocabulary": "./src/components/account/vocabulary.ts",
+    "./meal-configuration-labels": "./src/components/patients/meal-configuration-labels.ts",
+    "./pages/home": "./src/pages/home.tsx",
+    "./pages/patients/list": "./src/pages/patients/list.tsx",
+    "./pages/patients/file": "./src/pages/patients/file.tsx",
+    "./pages/patients/new": "./src/pages/patients/new.tsx",
+    "./pages/patients/consultation": "./src/pages/patients/consultation.tsx",
+    "./pages/recipes": "./src/pages/recipes-list.tsx",
+    "./pages/recipe": "./src/pages/recipe.tsx",
+    "./pages/account": "./src/pages/account.tsx",
+    "./pages/invitation": "./src/pages/invitation.tsx",
+    "./api/upload": "./src/api/upload.ts",
+    "./api/open": "./src/api/open.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remi/services": "workspace:*",
+    "@remi/ui": "workspace:*",
+    "lucide-react": "catalog:"
+  },
+  "peerDependencies": {
+    "next": ">=16.0.0",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "next": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:"
+  }
+}

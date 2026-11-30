@@ -1,10 +1,14 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { redirect } from "next/navigation";
 import { adminOpenablePatient } from "@remi/services/server";
-import { audit } from "@/lib/audit";
-import { setOpenGrantCookie } from "@/lib/auth/cookie";
-import { requireActor, requireAdmin } from "@/lib/auth/session";
+import {
+  audit,
+  requireActor,
+  requireAdmin,
+  setOpenGrantCookie,
+} from "@remi/practice/host";
 
 export type AdminOpenState = { error: string | null };
 
@@ -45,5 +49,5 @@ export const openPatientFileAction = async (
     detail: reason,
   });
   await setOpenGrantCookie(operator.id, file.data.id);
-  redirect(`/patients/${file.data.id}`);
+  redirect(practiceHref(`/patients/${file.data.id}`));
 };

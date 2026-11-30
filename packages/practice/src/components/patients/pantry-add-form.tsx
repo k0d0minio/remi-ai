@@ -7,7 +7,7 @@ import { Field, Input, Typography } from "@remi/ui/server";
 import {
   addPantryEssentialAction,
   type PantryFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 const initial: PantryFormState = { error: null };
 

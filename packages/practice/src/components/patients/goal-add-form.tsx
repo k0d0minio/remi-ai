@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useActionState } from "react";
 import { Button } from "@remi/ui";
 import { Field, Input, Typography } from "@remi/ui/server";
-import { addGoalAction, type GoalFormState } from "@/lib/patients/actions";
+import { addGoalAction, type GoalFormState } from "../../lib/patients/actions";
 
 const initial: GoalFormState = { error: null };
 

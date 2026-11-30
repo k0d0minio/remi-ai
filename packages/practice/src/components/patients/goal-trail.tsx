@@ -9,12 +9,12 @@ import { Button } from "@remi/ui";
 import {
   deleteCheckInAction,
   markCheckInSeenAction,
-} from "@/lib/patients/actions";
-import { GoalCheckInForm } from "@/components/patients/goal-check-in-form";
+} from "../../lib/patients/actions";
+import { GoalCheckInForm } from "./goal-check-in-form";
 import {
   goalDirectionIntents,
   goalDirectionLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 type Props = {
   goal: PatientGoal;

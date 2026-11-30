@@ -10,7 +10,7 @@ import { Button } from "@remi/ui";
 import {
   markMessageReadAction,
   replyToPatientAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

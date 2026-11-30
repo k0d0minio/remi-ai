@@ -1,3 +1,4 @@
+import { practiceHref, teamControls } from "@remi/practice/routes";
 import type { Metadata } from "next";
 import { CircleAlert, Plus, UserPen, Users } from "lucide-react";
 import NextLink from "next/link";
@@ -25,24 +26,25 @@ import {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Badge, EmptyState, Typography, type Intent } from "@remi/ui/server";
-import { SignupLink } from "@/components/operators/signup-link";
-import { MISSING_INFORMATION_ANCHOR } from "@/components/patients/file/missing-information";
-import { PATIENT_CHANGES_ANCHOR } from "@/components/patients/file/patient-changes";
-import { RosterFilters } from "@/components/patients/roster-filters";
+import { SignupLink } from "../../components/account/signup-link";
+import { MISSING_INFORMATION_ANCHOR } from "../../components/patients/file/missing-information";
+import { PATIENT_CHANGES_ANCHOR } from "../../components/patients/file/patient-changes";
+import { RosterFilters } from "../../components/patients/roster-filters";
 import {
   messagesAwaitingLabel,
   missingInformationLabel,
   patientChangedLabel,
-} from "@/components/patients/vocabulary";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+} from "../../components/patients/vocabulary";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 export const metadata: Metadata = {
   title: "Patients",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 const asStatus = (value: string | undefined): PatientStatus | "all" =>
   (patientStatuses as readonly string[]).includes(value ?? "")
@@ -111,7 +113,8 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
   const actor = await requireActor();
   // An admin may list every file (story 3). A practitioner lists its own only,
   // whatever the URL says: the service applies the same rule.
-  const isAdmin = canManageOperators(operator.role);
+  // The list of every file is a team control: the console only (REM-217).
+  const isAdmin = teamControls && canManageOperators(operator.role);
   const all = isAdmin && first(params.scope) === "all";
   // The practitioner's remembered order (story 5), not a URL parameter.
   const sort = isPatientListSort(operator.patientListSort)
@@ -157,7 +160,7 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
         </div>
 
         <Button asChild>
-          <NextLink href="/patients/new">
+          <NextLink href={practiceHref("/patients/new")}>
             <Plus aria-hidden="true" />
             Nouveau patient
           </NextLink>
@@ -179,13 +182,13 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
       {isAdmin ? (
         <nav aria-label="Dossiers listés" className="flex flex-wrap gap-2">
           <Button asChild size="sm" variant={all ? "outline" : "secondary"}>
-            <NextLink href="/patients" aria-current={all ? undefined : "page"}>
+            <NextLink href={practiceHref("/patients")} aria-current={all ? undefined : "page"}>
               Mes patients
             </NextLink>
           </Button>
           <Button asChild size="sm" variant={all ? "secondary" : "outline"}>
             <NextLink
-              href="/patients?scope=all"
+              href={practiceHref("/patients?scope=all")}
               aria-current={all ? "page" : undefined}
             >
               Tous les praticiens
@@ -220,11 +223,11 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
           actions={
             filtered ? (
               <Button asChild variant="outline">
-                <NextLink href="/patients">Réinitialiser les filtres</NextLink>
+                <NextLink href={practiceHref("/patients")}>Réinitialiser les filtres</NextLink>
               </Button>
             ) : (
               <Button asChild>
-                <NextLink href="/patients/new">
+                <NextLink href={practiceHref("/patients/new")}>
                   <Plus aria-hidden="true" />
                   Nouveau patient
                 </NextLink>
@@ -259,7 +262,7 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
                   className="border-border bg-card hover:bg-accent has-[a:focus-visible]:ring-ring relative flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3 transition-colors duration-[--duration-fast] has-[a:focus-visible]:ring-[3px]"
                 >
                     <NextLink
-                      href={`/patients/${patient.id}`}
+                      href={practiceHref(`/patients/${patient.id}`)}
                       className="flex flex-wrap items-baseline gap-x-3 gap-y-1 after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none"
                     >
                       <Typography as="span" size="sm" weight="medium">
@@ -288,7 +291,7 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
                           opens the file at the list of the changes. */}
                       {changed > 0 ? (
                         <NextLink
-                          href={`/patients/${patient.id}#${PATIENT_CHANGES_ANCHOR}`}
+                          href={practiceHref(`/patients/${patient.id}#${PATIENT_CHANGES_ANCHOR}`)}
                           className={markLinkClass}
                         >
                           <Badge variant="warning" tone="solid" size="sm">
@@ -301,7 +304,7 @@ const Patients = async ({ searchParams }: { searchParams: SearchParams }) => {
                           the file at « Informations manquantes ». */}
                       {missing > 0 ? (
                         <NextLink
-                          href={`/patients/${patient.id}#${MISSING_INFORMATION_ANCHOR}`}
+                          href={practiceHref(`/patients/${patient.id}#${MISSING_INFORMATION_ANCHOR}`)}
                           className={markLinkClass}
                         >
                           <Badge variant="warning" tone="subtle" size="sm">

@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
-import { ChallengeHistory } from "@/components/patients/challenge-history";
-import { ChallengeSection } from "@/components/patients/challenge-section";
-import { SectionFold } from "@/components/patients/section-fold";
+import { ChallengeHistory } from "../challenge-history";
+import { ChallengeSection } from "../challenge-section";
+import { SectionFold } from "../section-fold";
 
 type Props = {
   patientId: string;

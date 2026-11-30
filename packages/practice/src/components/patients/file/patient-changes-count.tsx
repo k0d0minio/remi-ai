@@ -1,8 +1,8 @@
 import { listOpenPatientChanges } from "@remi/services/server";
 import type { PatientProfile } from "@remi/services/shared";
 import { Badge } from "@remi/ui/server";
-import { PATIENT_CHANGES_ANCHOR } from "@/components/patients/file/patient-changes";
-import { requireActor } from "@/lib/auth/session";
+import { PATIENT_CHANGES_ANCHOR } from "./patient-changes";
+import { requireActor } from "@remi/practice/host";
 
 type Props = {
   patient: Pick<PatientProfile, "id">;

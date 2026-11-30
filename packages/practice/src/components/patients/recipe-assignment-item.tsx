@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import { ArchiveRestore, ArchiveX, Copy, Pencil, X } from "lucide-react";
 import NextLink from "next/link";
 import { useState } from "react";
@@ -15,7 +16,7 @@ import {
   duplicateAndAssignRecipeAction,
   removeRecipeAssignmentAction,
   updateRecipeAssignmentAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   entry: AssignedRecipe;
@@ -226,7 +227,7 @@ export const RecipeAssignmentItem = ({ entry, today }: Props) => {
     <li className="border-border flex flex-col gap-2 rounded-lg border p-4">
       <div className="flex flex-wrap items-center gap-2">
         <NextLink
-          href={`/recipes/${recipe.id}`}
+          href={practiceHref(`/recipes/${recipe.id}`)}
           className="focus-visible:ring-ring rounded-sm focus-visible:outline-none focus-visible:ring-[3px]"
         >
           <Typography as="h4" size="sm" weight="medium">
@@ -247,7 +248,7 @@ export const RecipeAssignmentItem = ({ entry, today }: Props) => {
         <Typography size="sm" tone="muted">
           variante de{" "}
           <NextLink
-            href={`/recipes/${origin.id}`}
+            href={practiceHref(`/recipes/${origin.id}`)}
             className="hover:text-foreground underline underline-offset-2"
           >
             {origin.title}

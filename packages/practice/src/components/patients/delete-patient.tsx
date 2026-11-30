@@ -17,7 +17,7 @@ import { Typography } from "@remi/ui/server";
 import {
   deletePatientAction,
   type DeletePatientState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

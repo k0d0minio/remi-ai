@@ -1,6 +1,6 @@
 import { mealSlots, type MealSlot } from "@remi/services/shared";
 import { ChoiceChip, Typography } from "@remi/ui/server";
-import { mealSlotLabels } from "@/components/patients/vocabulary";
+import { mealSlotLabels } from "./vocabulary";
 
 type Props = {
   /** Unique per form on the page — two journals would otherwise share a group. */

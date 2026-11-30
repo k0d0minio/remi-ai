@@ -11,16 +11,16 @@ import type {
 } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { saveRecommendationSectionAction } from "@/lib/patients/actions";
-import { CopyFromPatient } from "@/components/patients/copy-from-patient";
-import { SectionEditFrame } from "@/components/patients/section-edit-frame";
-import { SectionRowControls } from "@/components/patients/section-row-controls";
-import { TemplateControls } from "@/components/patients/template-controls";
-import { useSectionRows } from "@/components/patients/use-section-rows";
+import { saveRecommendationSectionAction } from "../../lib/patients/actions";
+import { CopyFromPatient } from "./copy-from-patient";
+import { SectionEditFrame } from "./section-edit-frame";
+import { SectionRowControls } from "./section-row-controls";
+import { TemplateControls } from "./template-controls";
+import { useSectionRows } from "./use-section-rows";
 import {
   addableRecommendationCategories,
   categoryLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 type Row = {
   id: string;

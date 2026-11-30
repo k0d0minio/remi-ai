@@ -1,8 +1,9 @@
+import { practiceHref } from "@remi/practice/routes";
 import NextLink from "next/link";
 import { formatDate, type Recipe } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
-import { ArchiveRecipe } from "@/components/recipes/archive-recipe";
-import { VerifiedBadge } from "@/components/recipes/verified-badge";
+import { ArchiveRecipe } from "./archive-recipe";
+import { VerifiedBadge } from "./verified-badge";
 
 type Props = {
   recipes: readonly Recipe[];
@@ -22,7 +23,7 @@ export const RecipeRows = ({ recipes }: Props) => (
       >
         <div className="flex flex-wrap items-center gap-2">
           <NextLink
-            href={`/recipes/${recipe.id}`}
+            href={practiceHref(`/recipes/${recipe.id}`)}
             className="focus-visible:ring-ring rounded-sm focus-visible:outline-none focus-visible:ring-[3px]"
           >
             <Typography as="h3" size="sm" weight="medium">

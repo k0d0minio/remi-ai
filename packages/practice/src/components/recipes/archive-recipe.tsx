@@ -1,7 +1,7 @@
 import { ArchiveRestore, ArchiveX } from "lucide-react";
 import type { Recipe } from "@remi/services/shared";
 import { Button } from "@remi/ui";
-import { archiveRecipeAction } from "@/lib/recipes/actions";
+import { archiveRecipeAction } from "../../lib/recipes/actions";
 
 type Props = {
   recipe: Recipe;

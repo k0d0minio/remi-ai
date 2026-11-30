@@ -7,7 +7,7 @@ import { Input, Typography } from "@remi/ui/server";
 import {
   setConsultationDateAction,
   type ConsultationDateFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

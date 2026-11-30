@@ -1,12 +1,16 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { sendActivationEmail } from "@remi/services/server";
 import { userMessage } from "@remi/services/shared";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
-import { mailerReady } from "@/lib/mailer";
-import { activationEmailInput } from "@/lib/patients/activation-email-input";
+import {
+  ensureDatabase,
+  mailerReady,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
+import { activationEmailInput } from "./activation-email-input";
 
 export type ResendActivationEmailState = { error: string | null };
 
@@ -37,7 +41,7 @@ export const resendActivationEmailAction = async (
     { id: operator.id, email: operator.email, name: operator.name },
     activationEmailInput("resend"),
   );
-  revalidatePath(`/patients/${id}`);
+  revalidatePath(practiceHref(`/patients/${id}`));
   if (!result.ok) {
     console.error("[care-activation] the activation e-mail was not sent again", {
       patient: id,

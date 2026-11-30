@@ -7,7 +7,7 @@ import { Typography } from "@remi/ui/server";
 import {
   resendActivationEmailAction,
   type ResendActivationEmailState,
-} from "@/lib/patients/activation-email";
+} from "../../../lib/patients/activation-email";
 
 type Props = {
   patientId: string;

@@ -1,11 +1,15 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { activateCare, sendActivationEmail } from "@remi/services/server";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
-import { mailerReady } from "@/lib/mailer";
-import { activationEmailInput } from "@/lib/patients/activation-email-input";
+import {
+  ensureDatabase,
+  mailerReady,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
+import { activationEmailInput } from "./activation-email-input";
 
 export type ActivateCareState = { error: string | null };
 
@@ -46,7 +50,7 @@ export const activateCareAction = async (
       error: result.error,
       message: result.message,
     });
-    revalidatePath(`/patients/${id}`);
+    revalidatePath(practiceHref(`/patients/${id}`));
     return {
       error:
         result.error === "conflict"
@@ -81,7 +85,7 @@ export const activateCareAction = async (
       });
     }
   }
-  revalidatePath(`/patients/${id}`);
-  revalidatePath("/patients");
+  revalidatePath(practiceHref(`/patients/${id}`));
+  revalidatePath(practiceHref("/patients"));
   return { error: null };
 };

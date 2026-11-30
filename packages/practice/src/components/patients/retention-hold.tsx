@@ -2,7 +2,7 @@ import { ShieldCheck } from "lucide-react";
 import { formatDate } from "@remi/services/shared";
 import { Button } from "@remi/ui";
 import { Typography } from "@remi/ui/server";
-import { setRetentionHoldAction } from "@/lib/patients/retention-hold";
+import { setRetentionHoldAction } from "../../lib/patients/retention-hold";
 
 type Props = {
   patientId: string;

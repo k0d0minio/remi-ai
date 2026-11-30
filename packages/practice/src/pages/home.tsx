@@ -1,3 +1,4 @@
+import { consolePages, practiceHref } from "@remi/practice/routes";
 import type { Metadata } from "next";
 import { Plus } from "lucide-react";
 import NextLink from "next/link";
@@ -24,16 +25,13 @@ import {
 import {
   patientStatusIntents,
   patientStatusLabels,
-} from "@/components/patients/vocabulary";
-import { requireActor } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+} from "../components/patients/vocabulary";
+import { ensureDatabase, requireActor } from "@remi/practice/host";
 
 export const metadata: Metadata = {
   title: "Accueil",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 /** How many rows each list shows before it stops being a glance. */
 const PREVIEW = 5;
@@ -90,10 +88,16 @@ const Accueil = async () => {
             {ciqual ? (
               <>
                 {formatNumber(ciqual.foodCount)} aliments importés —{" "}
-                {ciqual.edition} (ANSES) ·{" "}
-                <NextLink href="/aliments" className="underline">
-                  consulter la table
-                </NextLink>
+                {ciqual.edition} (ANSES)
+                {consolePages ? (
+                  <>
+                    {" "}
+                    ·{" "}
+                    <NextLink href="/aliments" className="underline">
+                      consulter la table
+                    </NextLink>
+                  </>
+                ) : null}
               </>
             ) : (
               "Table CIQUAL non importée — aucune composition d'aliment disponible."
@@ -102,7 +106,7 @@ const Accueil = async () => {
         </div>
 
         <Button asChild>
-          <NextLink href="/patients/new">
+          <NextLink href={practiceHref("/patients/new")}>
             <Plus aria-hidden="true" />
             Nouveau patient
           </NextLink>
@@ -238,7 +242,7 @@ const PatientLinks = ({
       {rows.map((row) => (
         <li key={row.id}>
           <NextLink
-            href={`/patients/${row.id}`}
+            href={practiceHref(`/patients/${row.id}`)}
             className="hover:bg-accent focus-visible:ring-ring flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1.5 transition-colors duration-[--duration-fast] focus-visible:outline-none focus-visible:ring-[3px]"
           >
             <Typography as="span" size="sm" weight="medium">
@@ -264,7 +268,7 @@ const PatientLinks = ({
     {remaining > 0 ? (
       <Typography size="xs" tone="muted">
         et {remaining} de plus —{" "}
-        <NextLink href="/patients" className="underline">
+        <NextLink href={practiceHref("/patients")} className="underline">
           voir tous les profils
         </NextLink>
       </Typography>

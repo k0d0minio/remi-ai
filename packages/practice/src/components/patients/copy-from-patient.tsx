@@ -12,7 +12,7 @@ import {
   type CopyRow,
   type CopySource,
   type TakenRows,
-} from "@/lib/patients/reuse";
+} from "../../lib/patients/reuse";
 
 type Props = {
   /** The patient being edited — never offered as a source of her own rows. */

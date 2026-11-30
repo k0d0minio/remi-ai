@@ -1,8 +1,8 @@
 import type { PatientRecommendation } from "@remi/services/shared";
 import { recommendationCategories } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { RecommendationItem } from "@/components/patients/recommendation-item";
-import { categoryLabels } from "@/components/patients/vocabulary";
+import { RecommendationItem } from "./recommendation-item";
+import { categoryLabels } from "./vocabulary";
 
 type Props = {
   /** Already ordered by the service: category, then rank within it. */

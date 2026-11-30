@@ -4,7 +4,7 @@ import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 import { Typography } from "@remi/ui/server";
 import { cn } from "@remi/ui/utils";
-import { navSections } from "@/components/shell/nav-sections";
+import { navSections, practiceHref } from "@remi/practice/routes";
 
 type Props = {
   canManageOperators: boolean;
@@ -15,8 +15,8 @@ type Props = {
 // Accueil owns the root, so it matches exactly; every other link owns its
 // subtree.
 const matches = (href: string, pathname: string) =>
-  href === "/"
-    ? pathname === "/"
+  href === practiceHref("/")
+    ? pathname === href
     : pathname === href || pathname.startsWith(`${href}/`);
 
 /**

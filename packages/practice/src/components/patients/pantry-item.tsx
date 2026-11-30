@@ -16,7 +16,7 @@ import {
   deletePantryEssentialAction,
   movePantryEssentialAction,
   updatePantryEssentialAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   essential: PantryEssential;

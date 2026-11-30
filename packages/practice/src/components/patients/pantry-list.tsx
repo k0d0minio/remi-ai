@@ -1,5 +1,5 @@
 import type { PantryEssential } from "@remi/services/shared";
-import { PantryItem } from "@/components/patients/pantry-item";
+import { PantryItem } from "./pantry-item";
 
 type Props = {
   /** Already ordered by the service — her order, not insertion order. */

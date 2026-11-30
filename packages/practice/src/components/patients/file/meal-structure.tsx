@@ -19,7 +19,7 @@ import {
   RadioCard,
   Typography,
 } from "@remi/ui/server";
-import { NOT_ENTERED } from "@/components/patients/file/value";
+import { NOT_ENTERED } from "./value";
 import {
   mealFastingDescriptions,
   mealFastingLabels,
@@ -27,8 +27,8 @@ import {
   mealOrientationLabels,
   mealSlotLabels,
   mealSlotStateLabels,
-} from "@/components/patients/meal-configuration-labels";
-import { updateMealConfigurationAction } from "@/lib/patients/meal-configuration";
+} from "../meal-configuration-labels";
+import { updateMealConfigurationAction } from "../../../lib/patients/meal-configuration";
 
 type Props = {
   patientId: string;

@@ -13,14 +13,14 @@ import {
   SelectValue,
 } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { ChallengeStatus } from "@/components/patients/challenge-status";
-import { challengeOutcomeLabels } from "@/components/patients/vocabulary";
+import { ChallengeStatus } from "./challenge-status";
+import { challengeOutcomeLabels } from "./vocabulary";
 import {
   closeChallengeAction,
   startChallengeAction,
   updateChallengeAction,
   type ChallengeFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

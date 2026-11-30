@@ -1,3 +1,4 @@
+import { practiceHref } from "@remi/practice/routes";
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import type {
@@ -19,11 +20,11 @@ import {
   ActivationEmail,
   ActivationRecapBlock,
   CareActivated,
-} from "@/components/patients/file/activation";
-import { countLabel } from "@/components/patients/file/count-label";
-import { MissingInformation } from "@/components/patients/file/missing-information";
-import { PatientChangesBlock } from "@/components/patients/file/patient-changes";
-import { ProtocolValidation } from "@/components/patients/protocol-validation";
+} from "./activation";
+import { countLabel } from "./count-label";
+import { MissingInformation } from "./missing-information";
+import { PatientChangesBlock } from "./patient-changes";
+import { ProtocolValidation } from "../protocol-validation";
 
 /** What the validation will hold, one line for each topic. */
 export type ProtocolCounts = {
@@ -193,7 +194,7 @@ export const NextStepCard = ({
             <>
               {preparation}
               <Button asChild className="w-full sm:w-fit">
-                <NextLink href={`/patients/${patient.id}/consultation`}>
+                <NextLink href={practiceHref(`/patients/${patient.id}/consultation`)}>
                   Nouvelle consultation
                 </NextLink>
               </Button>

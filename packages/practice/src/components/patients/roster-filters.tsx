@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
@@ -18,8 +19,8 @@ import {
   SelectValue,
 } from "@remi/ui";
 import { Input, VisuallyHidden } from "@remi/ui/server";
-import { patientStatusLabels } from "@/components/patients/vocabulary";
-import { setPatientListSortAction } from "@/lib/patients/list-actions";
+import { patientStatusLabels } from "./vocabulary";
+import { setPatientListSortAction } from "../../lib/patients/list-actions";
 
 /** What has been typed into the search box, and the URL it was typed against. */
 type Typed = { value: string; from: string };
@@ -64,7 +65,9 @@ const rosterHref = (q: string, status: string, all: boolean) => {
     params.set("status", status);
   }
   const queryString = params.toString();
-  return queryString ? `/patients?${queryString}` : "/patients";
+  return practiceHref(
+    queryString ? `/patients?${queryString}` : "/patients",
+  );
 };
 
 /**

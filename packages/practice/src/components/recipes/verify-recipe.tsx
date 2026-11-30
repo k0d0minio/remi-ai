@@ -8,7 +8,7 @@ import { Typography } from "@remi/ui/server";
 import {
   setRecipeVerifiedAction,
   type VerifyRecipeState,
-} from "@/lib/recipes/actions";
+} from "../../lib/recipes/actions";
 
 const initial: VerifyRecipeState = { error: null };
 

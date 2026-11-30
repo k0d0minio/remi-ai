@@ -1,9 +1,9 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { setOperatorPatientListSort } from "@remi/services/server";
-import { requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import { ensureDatabase, requireOperator } from "@remi/practice/host";
 
 /**
  * Remembers the patient list's order for the signed-in practitioner (story 5).
@@ -14,5 +14,5 @@ export const setPatientListSortAction = async (sort: string): Promise<void> => {
   const operator = await requireOperator();
   ensureDatabase();
   await setOperatorPatientListSort(operator.id, sort);
-  revalidatePath("/patients");
+  revalidatePath(practiceHref("/patients"));
 };

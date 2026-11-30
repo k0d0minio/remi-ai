@@ -11,7 +11,7 @@ import {
   questionnaireSections,
   type QuestionnaireSection,
 } from "@remi/services/shared";
-import { allergenNames } from "@/lib/patients/questionnaire-form";
+import { allergenNames } from "./questionnaire-form";
 
 /** The groups after the questionnaire's six. */
 export const consoleGroups = ["dossier", "suivi"] as const;

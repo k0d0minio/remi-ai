@@ -14,17 +14,15 @@ import {
   EmptyState,
   Typography,
 } from "@remi/ui/server";
-import { LibraryFilters } from "@/components/recipes/library-filters";
-import { RecipeForm } from "@/components/recipes/recipe-form";
-import { RecipeRows } from "@/components/recipes/recipe-rows";
-import { ensureDatabase } from "@/lib/database";
+import { LibraryFilters } from "../components/recipes/library-filters";
+import { RecipeForm } from "../components/recipes/recipe-form";
+import { RecipeRows } from "../components/recipes/recipe-rows";
+import { ensureDatabase } from "@remi/practice/host";
 
 export const metadata: Metadata = {
   title: "Recettes",
 };
 
-/** Reads the database on every hit — never prerendered. */
-export const dynamic = "force-dynamic";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

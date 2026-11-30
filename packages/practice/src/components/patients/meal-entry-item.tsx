@@ -9,14 +9,14 @@ import {
 } from "@remi/services/shared";
 import { Badge, Field, Input, Textarea, Typography } from "@remi/ui/server";
 import { Button } from "@remi/ui";
-import { MealSlotField } from "@/components/patients/meal-slot-field";
-import { mealSlotLabels } from "@/components/patients/vocabulary";
+import { MealSlotField } from "./meal-slot-field";
+import { mealSlotLabels } from "./vocabulary";
 import {
   archiveMealEntryAction,
   deleteMealEntryAction,
   updateMealEntryAction,
   writeMealFeedbackAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   entry: MealEntry;

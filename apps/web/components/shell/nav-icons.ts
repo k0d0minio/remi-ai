@@ -3,11 +3,8 @@ import {
   CircleUser,
   Footprints,
   House,
-  LayoutDashboard,
   NotebookPen,
-  Stethoscope,
   Sun,
-  Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
 
@@ -17,12 +14,9 @@ import type { ComponentType } from "react";
  * every icon in both bundles. The shell resolves the name here.
  *
  * The vocabulary follows the marketing site's: `NotebookPen` for plan authoring,
- * `Footprints` for small steps, `Stethoscope` for the practitioner's authority.
+ * `Footprints` for small steps.
  */
 export const navIcons: Record<string, ComponentType<{ className?: string }>> = {
-  practice: LayoutDashboard,
-  clients: Users,
-  frame: Stethoscope,
   today: Sun,
   steps: Footprints,
   plan: NotebookPen,

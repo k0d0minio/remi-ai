@@ -8,11 +8,11 @@ import { Field, Textarea, Typography } from "@remi/ui/server";
 import {
   setSummaryAction,
   type SummaryFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 import {
   summaryChecklistHint,
   summaryVisibilityNote,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 const initial: SummaryFormState = { error: null, saved: false };
 

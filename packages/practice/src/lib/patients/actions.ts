@@ -1,5 +1,6 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -112,16 +113,19 @@ import {
   type PatientStatus,
   type RecommendationCategory,
 } from "@remi/services/shared";
-import { audit } from "@/lib/audit";
-import { authProviderReady } from "@/lib/auth/provider";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { fileStoreReady } from "@/lib/files";
+import {
+  audit,
+  authProviderReady,
+  fileStoreReady,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 import {
   allergenAnswerFrom,
   postsGenotype,
   questionnaireInputFrom,
   type AllergenAnswer,
-} from "@/lib/patients/questionnaire-form";
+} from "./questionnaire-form";
 
 /**
  * Every action re-asserts the operator session before touching anything: the
@@ -310,9 +314,9 @@ const patientInputFrom = (formData: FormData): PatientInput => {
 };
 
 const revalidatePatient = (id: string) => {
-  revalidatePath("/patients");
-  revalidatePath(`/patients/${id}`);
-  revalidatePath("/");
+  revalidatePath(practiceHref("/patients"));
+  revalidatePath(practiceHref(`/patients/${id}`));
+  revalidatePath(practiceHref("/"));
 };
 
 /** The audit actor of the signed-in practitioner. */
@@ -458,7 +462,7 @@ export const savePatientAction = async (
   if (!id) {
     // A known e-mail opens that file. No second file is created.
     if (sameEmail) {
-      redirect(`/patients/${sameEmail.id}?exists=1`);
+      redirect(practiceHref(`/patients/${sameEmail.id}?exists=1`));
     }
     // The new file belongs to the practitioner who creates it (D-27).
     const created = await createPatient(actor, {
@@ -485,12 +489,12 @@ export const savePatientAction = async (
     });
     if (failed) {
       // The file exists: the practitioner finishes it from its page.
-      redirect(`/patients/${created.data.id}`);
+      redirect(practiceHref(`/patients/${created.data.id}`));
     }
     await markReadyWhenComplete(actor, created.data.id, actorOf(operator));
-    revalidatePath("/patients");
-    revalidatePath("/");
-    redirect(`/patients/${created.data.id}`);
+    revalidatePath(practiceHref("/patients"));
+    revalidatePath(practiceHref("/"));
+    redirect(practiceHref(`/patients/${created.data.id}`));
   }
 
   if (sameEmail && sameEmail.id !== id) {
@@ -538,7 +542,7 @@ export const savePatientAction = async (
   const fileStatus = await markReadyWhenComplete(actor, id, actorOf(operator));
   revalidatePatient(id);
   if (fileStatus.ok && fileStatus.data !== updated.data.fileStatus) {
-    revalidatePath("/patients");
+    revalidatePath(practiceHref("/patients"));
   }
   return { error: null, saved: true };
 };
@@ -573,9 +577,9 @@ export const deletePatientAction = async (
       label: existing.ok ? existing.data.pseudonym : "",
     });
   }
-  revalidatePath("/patients");
-  revalidatePath("/");
-  redirect("/patients");
+  revalidatePath(practiceHref("/patients"));
+  revalidatePath(practiceHref("/"));
+  redirect(practiceHref("/patients"));
 };
 
 export const addRecommendationAction = async (
@@ -1818,7 +1822,7 @@ export const createAndAssignRecipeAction = async (
     label: await recipeAudited(actor, patientId, result.data.recipe.title),
   });
   revalidatePatient(patientId);
-  revalidatePath("/recipes");
+  revalidatePath(practiceHref("/recipes"));
   return { error: null };
 };
 
@@ -1855,7 +1859,7 @@ export const duplicateAndAssignRecipeAction = async (
     detail: `variante de ${field(formData, "originTitle")}`,
   });
   revalidatePatient(patientId);
-  revalidatePath("/recipes");
+  revalidatePath(practiceHref("/recipes"));
   return { error: null };
 };
 

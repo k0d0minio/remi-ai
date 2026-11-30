@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { MessageThread } from "@/components/patients/message-thread";
-import { messagesAwaitingLabel } from "@/components/patients/vocabulary";
+import { MessageThread } from "../message-thread";
+import { messagesAwaitingLabel } from "../vocabulary";
 
 type Props = {
   patientId: string;

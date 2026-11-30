@@ -9,7 +9,7 @@ import {
   updateAccountNameAction,
   updateQuestionnaireQuestionAction,
   type AccountFormState,
-} from "@/lib/operators/actions";
+} from "../../lib/account/actions";
 
 const initial: AccountFormState = { error: null, saved: false };
 

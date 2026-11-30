@@ -24,7 +24,7 @@ import {
   deleteSupplementAction,
   moveSupplementAction,
   updateSupplementAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   supplement: PatientSupplement;

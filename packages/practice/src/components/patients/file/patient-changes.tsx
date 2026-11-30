@@ -11,9 +11,9 @@ import {
 } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
 import { cn } from "@remi/ui/utils";
-import { AcknowledgeChangesButton } from "@/components/patients/file/acknowledge-changes-button";
-import { NOT_ENTERED } from "@/components/patients/file/value";
-import { requireActor } from "@/lib/auth/session";
+import { AcknowledgeChangesButton } from "./acknowledge-changes-button";
+import { NOT_ENTERED } from "./value";
+import { requireActor } from "@remi/practice/host";
 
 /** The anchor of the block. The patient list links to it. */
 export const PATIENT_CHANGES_ANCHOR = "patient-changes";

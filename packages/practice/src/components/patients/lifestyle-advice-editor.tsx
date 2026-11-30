@@ -16,13 +16,13 @@ import {
   Textarea,
   Typography,
 } from "@remi/ui/server";
-import { lifestyleAdviceLabels } from "@/components/patients/lifestyle-advice-labels";
+import { lifestyleAdviceLabels } from "./lifestyle-advice-labels";
 import {
   deleteLifestyleAdviceAction,
   saveLifestyleAdviceAction,
   setLifestyleAdviceDisabledAction,
   type LifestyleAdviceState,
-} from "@/lib/patients/lifestyle-advice";
+} from "../../lib/patients/lifestyle-advice";
 
 const DETAILS_LABEL = "Fréquence, moment de la journée, durée";
 

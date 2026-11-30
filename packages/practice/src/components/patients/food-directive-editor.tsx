@@ -28,9 +28,9 @@ import {
   foodDirectiveFaultReason,
   foodDirectiveKindLabels,
   foodLimitLevelLabels,
-} from "@/components/patients/food-directive-labels";
-import { SectionEditFrame } from "@/components/patients/section-edit-frame";
-import { saveFoodDirectivesAction } from "@/lib/patients/food-directives";
+} from "./food-directive-labels";
+import { SectionEditFrame } from "./section-edit-frame";
+import { saveFoodDirectivesAction } from "../../lib/patients/food-directives";
 
 type Props = {
   patientId: string;

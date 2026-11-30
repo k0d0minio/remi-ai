@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import { ShieldAlert } from "lucide-react";
 import NextLink from "next/link";
 import { useActionState } from "react";
@@ -8,7 +9,7 @@ import { Field, Input, Typography } from "@remi/ui/server";
 import {
   openPatientFileAction,
   type AdminOpenState,
-} from "@/lib/patients/admin-open";
+} from "../../lib/patients/admin-open";
 
 const initial: AdminOpenState = { error: null };
 
@@ -65,7 +66,7 @@ export const AdminOpenForm = ({ patientId, pseudonym }: Props) => {
             {pending ? "Ouverture…" : "Ouvrir en lecture seule"}
           </Button>
           <Button asChild size="sm" variant="ghost">
-            <NextLink href="/patients?scope=all">Annuler</NextLink>
+            <NextLink href={practiceHref("/patients?scope=all")}>Annuler</NextLink>
           </Button>
           {state.error ? (
             <Typography size="sm" className="text-error-text" role="alert">

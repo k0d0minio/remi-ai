@@ -6,7 +6,7 @@ import { Field, Input, Typography } from "@remi/ui/server";
 import {
   acceptInvitationAction,
   type AcceptFormState,
-} from "@/lib/operators/actions";
+} from "../../lib/account/actions";
 
 const initial: AcceptFormState = { error: null };
 

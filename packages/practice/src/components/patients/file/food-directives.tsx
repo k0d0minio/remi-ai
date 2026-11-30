@@ -4,15 +4,15 @@ import {
   type PatientFoodDirective,
 } from "@remi/services/shared";
 import { Badge, Typography } from "@remi/ui/server";
-import { FoodDirectiveEditor } from "@/components/patients/food-directive-editor";
+import { FoodDirectiveEditor } from "../food-directive-editor";
 import {
   LIMIT_LEVEL_NOT_SET,
   TERM_NOT_RECOGNISED,
   evictionPeriodLabel,
   foodDirectiveKindLabels,
   foodLimitLevelLabels,
-} from "@/components/patients/food-directive-labels";
-import { SectionFold } from "@/components/patients/section-fold";
+} from "../food-directive-labels";
+import { SectionFold } from "../section-fold";
 
 type Props = {
   patientId: string;

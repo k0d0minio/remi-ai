@@ -7,7 +7,7 @@ import { Typography } from "@remi/ui/server";
 import {
   acknowledgePatientChangesAction,
   type AcknowledgeChangesState,
-} from "@/lib/patients/patient-changes";
+} from "../../../lib/patients/patient-changes";
 
 type Props = {
   patientId: string;

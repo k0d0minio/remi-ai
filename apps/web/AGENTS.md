@@ -24,13 +24,20 @@ app/[locale]/       `fr` only (Jamie, 2026-11-20); `[locale]/layout.tsx` IS the
   page.tsx          the entry screen — the only route outside the auth boundary
   (app)/            signed-in routes on the development session only — the route
                     group carries that session's boundary
-    (practitioner)/ the console: clients, practice, therapeutic frame
     (patient)/      the prototype's daily surface: today, steps, plan
   (patient)/        the patient's shell after activation: the greeting, the tab
                     bar, and the tabs accueil/, recettes/, profil/. Its layout
                     is the patient session's boundary
+  praticien/        the practitioner's space (REM-217): the pages of
+                    `@remi/practice`, the same as the console's. `(espace)/` is
+                    the operator boundary (`lib/practice/session.ts`, its own
+                    cookie). `invitation/[token]` accepts a practitioner's
+                    invitation. `lib/practice/host.ts` and `routes.ts` answer
+                    the package (packages/practice/AGENTS.md)
   inscription/      the patient's sign-up from the practitioner's link
-  connexion/        the patient's sign-in, the reset pages, the magic link's landing
+  connexion/        the sign-in of both accounts: a console account goes to
+                    `praticien/`, any other e-mail is a patient's. The reset
+                    pages, the magic link's landing
   questionnaire/    behind the patient session: the page before activation
   attente/          behind the patient session: the waiting screen, from a
                     complete questionnaire to the activation

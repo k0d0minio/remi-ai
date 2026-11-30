@@ -1,3 +1,4 @@
+import { consolePages } from "@remi/practice/routes";
 import NextLink from "next/link";
 import {
   formatNumber,
@@ -11,7 +12,7 @@ import { Link, Typography } from "@remi/ui/server";
 import {
   mealOrientationLabels,
   mealSlotLabels,
-} from "@/components/patients/meal-configuration-labels";
+} from "../meal-configuration-labels";
 
 type Props = {
   /** Null: the practitioner has entered no value. */
@@ -67,9 +68,14 @@ export const MealTargetsBlock = ({ configuration, day, table }: Props) => {
         <Typography size="sm" tone="muted">
           REMI répartit les objectifs validés de la journée entre les repas
           actifs, selon la table{" "}
-          <Link as={NextLink} href="/meal-shares">
-            Parts des repas
-          </Link>. Un repas désactivé
+          {consolePages ? (
+            <Link as={NextLink} href="/meal-shares">
+              Parts des repas
+            </Link>
+          ) : (
+            "Parts des repas"
+          )}
+          . Un repas désactivé
           ou supprimé par le jeûne intermittent reçoit zéro, et sa part passe
           aux autres repas. Ces valeurs sont une estimation, pas un quota
           strict.

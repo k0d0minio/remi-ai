@@ -7,14 +7,14 @@ import {
   type PatientProfile,
 } from "@remi/services/shared";
 import { Badge, StepPath, Typography } from "@remi/ui/server";
-import { PatientChangesCount } from "@/components/patients/file/patient-changes-count";
-import { SafetyStrip } from "@/components/patients/file/safety-strip";
-import { NOT_ENTERED } from "@/components/patients/file/value";
-import type { QuestionnaireView } from "@/components/patients/questionnaire-answers";
+import { PatientChangesCount } from "./patient-changes-count";
+import { SafetyStrip } from "./safety-strip";
+import { NOT_ENTERED } from "./value";
+import type { QuestionnaireView } from "../questionnaire-answers";
 import {
   patientStatusIntents,
   patientStatusLabels,
-} from "@/components/patients/vocabulary";
+} from "../vocabulary";
 
 type Props = {
   patient: Pick<

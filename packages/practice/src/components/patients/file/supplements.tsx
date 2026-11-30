@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { SectionFold } from "@/components/patients/section-fold";
-import { SupplementAddForm } from "@/components/patients/supplement-add-form";
-import { SupplementProtocol } from "@/components/patients/supplement-protocol";
-import { SupplementSection } from "@/components/patients/supplement-section";
+import { SectionFold } from "../section-fold";
+import { SupplementAddForm } from "../supplement-add-form";
+import { SupplementProtocol } from "../supplement-protocol";
+import { SupplementSection } from "../supplement-section";
 
 type Rows = ComponentProps<typeof SupplementSection>["supplements"];
 

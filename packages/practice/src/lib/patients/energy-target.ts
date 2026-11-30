@@ -1,11 +1,15 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { validateEnergyTarget } from "@remi/services/server";
 import { userMessage } from "@remi/services/shared";
-import type { CalculationDetailState } from "@/components/patients/calculation-detail";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import type { CalculationDetailState } from "../../components/patients/calculation-detail";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 /** A list that has no choice yet posts this value. It reads as null. */
 const UNSET = "unset";
@@ -62,6 +66,6 @@ export const validateEnergyTargetAction = async (
     });
     return { error: userMessage(result) };
   }
-  revalidatePath(`/patients/${id}`);
+  revalidatePath(practiceHref(`/patients/${id}`));
   return { error: null };
 };

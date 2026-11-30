@@ -2,8 +2,8 @@ import type { LifestyleAdvice } from "@remi/services/shared";
 import {
   DisabledLifestyleAdvices,
   LifestyleAdviceEditor,
-} from "@/components/patients/lifestyle-advice-editor";
-import { SectionFold } from "@/components/patients/section-fold";
+} from "../lifestyle-advice-editor";
+import { SectionFold } from "../section-fold";
 
 type Props = {
   patientId: string;

@@ -41,7 +41,7 @@ import {
   roleDescriptions,
   roleIntents,
   roleLabels,
-} from "@/components/operators/vocabulary";
+} from "@remi/practice/vocabulary";
 
 const initial: OperatorActionState = { error: null };
 

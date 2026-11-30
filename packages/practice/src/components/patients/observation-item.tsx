@@ -9,7 +9,7 @@ import {
   archiveObservationAction,
   deleteObservationAction,
   updateObservationAction,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 type Props = {
   observation: PatientObservation;

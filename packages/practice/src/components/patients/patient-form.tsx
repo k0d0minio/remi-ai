@@ -1,5 +1,6 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import NextLink from "next/link";
 import {
   useCallback,
@@ -39,29 +40,29 @@ import {
 import {
   savePatientAction,
   type PatientFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 import {
   changedGroups,
   formGroupTitles,
   snapshotOf,
   type FormGroupKey,
   type FormSnapshot,
-} from "@/lib/patients/form-groups";
-import { completenessFrom } from "@/lib/patients/questionnaire-form";
+} from "../../lib/patients/form-groups";
+import { completenessFrom } from "../../lib/patients/questionnaire-form";
 import {
   ChoiceCards,
   FormChangeContext,
-} from "@/components/patients/choice-cards";
+} from "./choice-cards";
 import {
   FormGroup,
   FormIndex,
   MandatoryLabel,
   type GroupStates,
-} from "@/components/patients/form-groups";
+} from "./form-groups";
 import {
   EMPTY,
   QuestionnaireFields,
-} from "@/components/patients/questionnaire-fields";
+} from "./questionnaire-fields";
 import {
   consentChannelLabels,
   cookingAffinityLabels,
@@ -69,7 +70,7 @@ import {
   foodBudgetLabels,
   patientSexLabels,
   patientStatusLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 
 const initial: PatientFormState = { error: null, saved: false };
 
@@ -505,7 +506,7 @@ export const PatientForm = ({
                       <>
                         {" "}
                         <NextLink
-                          href={`/patients/${outcome.existingId}`}
+                          href={practiceHref(`/patients/${outcome.existingId}`)}
                           className="underline underline-offset-2"
                         >
                           Ouvrir ce dossier

@@ -16,7 +16,7 @@ import {
   cookingTimeLabels,
   foodBudgetLabels,
   patientSexLabels,
-} from "@/components/patients/vocabulary";
+} from "../../components/patients/vocabulary";
 
 type Source = {
   patient: PatientProfile;

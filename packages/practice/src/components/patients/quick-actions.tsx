@@ -1,10 +1,11 @@
 "use client";
 
+import { practiceHref } from "@remi/practice/routes";
 import NextLink from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@remi/ui";
-import type { PatientSegment } from "@/components/patients/vocabulary";
-import { scrollTo } from "@/components/patients/patient-navigation";
+import type { PatientSegment } from "./vocabulary";
+import { scrollTo } from "./patient-navigation";
 
 type Action = {
   label: string;
@@ -76,7 +77,7 @@ export const QuickActions = ({ patientId, withConsultation }: Props) => {
     <div className="flex flex-wrap gap-2">
       {withConsultation ? (
         <Button size="sm" variant="outline" asChild>
-          <NextLink href={`/patients/${patientId}/consultation`}>
+          <NextLink href={practiceHref(`/patients/${patientId}/consultation`)}>
             Nouvelle consultation
           </NextLink>
         </Button>

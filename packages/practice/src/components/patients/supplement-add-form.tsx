@@ -7,7 +7,7 @@ import { Field, Input, Textarea, Typography } from "@remi/ui/server";
 import {
   addSupplementAction,
   type SupplementFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 const initial: SupplementFormState = { error: null };
 

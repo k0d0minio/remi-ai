@@ -22,14 +22,14 @@ import { Badge, Field, Input, Typography } from "@remi/ui/server";
 import {
   documentKindLabels,
   documentTagLabels,
-} from "@/components/patients/vocabulary";
+} from "./vocabulary";
 import {
   addDocumentFileAction,
   addDocumentLinkAction,
   removeDocumentAction,
   updateDocumentAction,
   type DocumentFormState,
-} from "@/lib/patients/actions";
+} from "../../lib/patients/actions";
 
 /** One entry of the attachment picker: `goal:<id>`, `recipe:<id>`. */
 export type AttachmentOption = { value: string; label: string };

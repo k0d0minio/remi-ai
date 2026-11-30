@@ -1,10 +1,11 @@
 import { initials } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
-import { MobileNav } from "@/components/shell/mobile-nav";
-import { OperatorMenu } from "@/components/shell/operator-menu";
+import { shell } from "@remi/practice/routes";
+import { MobileNav } from "./mobile-nav";
+import { OperatorMenu } from "./operator-menu";
 
 type Props = {
-  /** From the session the `(admin)` layout resolved — strings, never the record. */
+  /** From the session the layout resolved — strings, never the record. */
   operatorName: string;
   operatorEmail: string;
   operatorRoleLabel: string;
@@ -12,7 +13,7 @@ type Props = {
 };
 
 /** Sticky, so the way out of a long patient page is always one reach away. */
-export const AdminHeader = ({
+export const PracticeHeader = ({
   operatorName,
   operatorEmail,
   operatorRoleLabel,
@@ -22,7 +23,7 @@ export const AdminHeader = ({
     <MobileNav canManageOperators={canManageOperators} />
 
     <Typography as="span" size="sm" tone="muted" className="hidden sm:inline">
-      Console REMI
+      {shell.title}
     </Typography>
 
     <div className="ml-auto flex items-center gap-3">

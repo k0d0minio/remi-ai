@@ -4,8 +4,8 @@ import { ChevronDown, Plus } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@remi/ui";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { MealSlotField } from "@/components/patients/meal-slot-field";
-import { addMealEntryAction, type MealFormState } from "@/lib/patients/actions";
+import { MealSlotField } from "./meal-slot-field";
+import { addMealEntryAction, type MealFormState } from "../../lib/patients/actions";
 
 const initial: MealFormState = { error: null };
 

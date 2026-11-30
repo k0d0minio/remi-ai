@@ -21,15 +21,15 @@ import {
   sexForCalculationLabels,
 } from "@remi/services/shared";
 import { Field, Input, Textarea, Typography } from "@remi/ui/server";
-import { AllergenField } from "@/components/patients/allergen-field";
+import { AllergenField } from "./allergen-field";
 import {
   ChoiceCards,
   type ChoiceOption,
-} from "@/components/patients/choice-cards";
+} from "./choice-cards";
 import {
   FormGroup,
   MandatoryLabel,
-} from "@/components/patients/form-groups";
+} from "./form-groups";
 
 /** `""` reads « Non renseigné » in an empty text field (story 6). */
 export const EMPTY = "Non renseigné";

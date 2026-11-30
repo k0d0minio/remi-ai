@@ -9,8 +9,8 @@ import {
   assignRecipesAction,
   createAndAssignRecipeAction,
   type AssignmentFormState,
-} from "@/lib/patients/actions";
-import { CopyFromPatient } from "@/components/patients/copy-from-patient";
+} from "../../lib/patients/actions";
+import { CopyFromPatient } from "./copy-from-patient";
 
 const initial: AssignmentFormState = { error: null };
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import {
@@ -21,9 +22,7 @@ import {
   userMessage,
   type IngredientFood,
 } from "@remi/services/shared";
-import { audit } from "@/lib/audit";
-import { requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import { audit, ensureDatabase, requireOperator } from "@remi/practice/host";
 
 /**
  * The library's writes. Same shape as the patient actions next door: the
@@ -107,12 +106,12 @@ export const searchIngredientFoodsAction = async (
 };
 
 const revalidateLibrary = (id?: string) => {
-  revalidatePath("/recipes");
+  revalidatePath(practiceHref("/recipes"));
   if (id) {
-    revalidatePath(`/recipes/${id}`);
+    revalidatePath(practiceHref(`/recipes/${id}`));
   }
   // A recipe's title and body render inside every patient card holding it.
-  revalidatePath("/patients", "layout");
+  revalidatePath(practiceHref("/patients"), "layout");
 };
 
 /** Lands on the new recipe's own page: the next thing she does is assign it. */
@@ -135,7 +134,7 @@ export const createRecipeAction = async (
     label: result.data.title,
   });
   revalidateLibrary(result.data.id);
-  redirect(`/recipes/${result.data.id}`);
+  redirect(practiceHref(`/recipes/${result.data.id}`));
 };
 
 export const updateRecipeAction = async (
@@ -215,7 +214,7 @@ export const duplicateRecipeAction = async (formData: FormData) => {
     detail: `variante de ${field(formData, "title")}`,
   });
   revalidateLibrary(result.data.id);
-  redirect(`/recipes/${result.data.id}`);
+  redirect(practiceHref(`/recipes/${result.data.id}`));
 };
 
 export type VerifyRecipeState = { error: string | null };

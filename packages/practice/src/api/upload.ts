@@ -1,7 +1,10 @@
 import { answerUploadRequest, patientOf } from "@remi/services/server";
 import { isPatientFileKey } from "@remi/services/shared";
-import { actorOf, getOperatorSession } from "@/lib/auth/session";
-import { fileStoreReady } from "@/lib/files";
+import {
+  actorOf,
+  fileStoreReady,
+  getOperatorSession,
+} from "@remi/practice/host";
 
 /**
  * The browser uploader's grant endpoint. A trust boundary on its own: it is

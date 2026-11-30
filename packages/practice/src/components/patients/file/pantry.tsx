@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 import { Typography } from "@remi/ui/server";
-import { PantryAddForm } from "@/components/patients/pantry-add-form";
-import { PantryList } from "@/components/patients/pantry-list";
-import { PantrySection } from "@/components/patients/pantry-section";
-import { SectionFold } from "@/components/patients/section-fold";
+import { PantryAddForm } from "../pantry-add-form";
+import { PantryList } from "../pantry-list";
+import { PantrySection } from "../pantry-section";
+import { SectionFold } from "../section-fold";
 
 type Rows = ComponentProps<typeof PantrySection>["essentials"];
 

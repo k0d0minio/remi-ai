@@ -17,7 +17,7 @@ import { Typography } from "@remi/ui/server";
 import {
   activateCareAction,
   type ActivateCareState,
-} from "@/lib/patients/care-activation";
+} from "../../../lib/patients/care-activation";
 
 type Props = {
   patientId: string;

@@ -1,5 +1,6 @@
 "use server";
 
+import { practiceHref } from "@remi/practice/routes";
 import { revalidatePath } from "next/cache";
 import { patientOf, savePatientFoodDirectives } from "@remi/services/server";
 import {
@@ -10,9 +11,12 @@ import {
   type FoodDirectiveDraft,
   type FoodLimitLevel,
 } from "@remi/services/shared";
-import { foodDirectiveFaultMessage } from "@/components/patients/food-directive-labels";
-import { requireActor, requireOperator } from "@/lib/auth/session";
-import { ensureDatabase } from "@/lib/database";
+import { foodDirectiveFaultMessage } from "../../components/patients/food-directive-labels";
+import {
+  ensureDatabase,
+  requireActor,
+  requireOperator,
+} from "@remi/practice/host";
 
 export type FoodDirectivesSaveState = {
   error: string | null;
@@ -143,7 +147,7 @@ export const saveFoodDirectivesAction = async (
       saved: false,
     };
   }
-  revalidatePath("/patients");
-  revalidatePath(`/patients/${patientId}`);
+  revalidatePath(practiceHref("/patients"));
+  revalidatePath(practiceHref(`/patients/${patientId}`));
   return { error: null, saved: true };
 };

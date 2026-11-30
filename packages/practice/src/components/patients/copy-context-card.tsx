@@ -13,7 +13,7 @@ import {
 } from "@remi/services/shared";
 import { Checkbox, CopyButton } from "@remi/ui";
 import { Field, Textarea, Typography } from "@remi/ui/server";
-import { recordContextExportAction } from "@/lib/patients/actions";
+import { recordContextExportAction } from "../../lib/patients/actions";
 
 type Props = {
   patientId: string;

@@ -18,9 +18,9 @@ import {
   deleteGoalAction,
   moveGoalAction,
   updateGoalAction,
-} from "@/lib/patients/actions";
-import { GoalCheckInForm } from "@/components/patients/goal-check-in-form";
-import { GoalTrail } from "@/components/patients/goal-trail";
+} from "../../lib/patients/actions";
+import { GoalCheckInForm } from "./goal-check-in-form";
+import { GoalTrail } from "./goal-trail";
 
 type Props = {
   goal: PatientGoal;
