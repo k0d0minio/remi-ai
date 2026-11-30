@@ -682,7 +682,7 @@ export const buildMealSuggestion = async (
       },
       () => {
         const log = createCheckLog();
-        const answer = checkedAnswer(reply, {
+        const verdict = checkedAnswer(reply, {
           safety,
           today,
           alerts,
@@ -692,11 +692,11 @@ export const buildMealSuggestion = async (
           refused: input.refused ?? null,
           log,
         });
-        checked.answer = answer;
+        checked.answer = verdict;
         return {
-          output: controlOutputOf(answer),
+          output: controlOutputOf(verdict),
           checks: log.results(),
-          kept: answerSummary(answer),
+          kept: answerSummary(verdict),
         };
       },
     );
