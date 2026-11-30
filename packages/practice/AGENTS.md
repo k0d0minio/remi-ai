@@ -73,6 +73,9 @@ src/
   questionnaire/ the patient's questionnaire as a journey of steps (REM-156), for both sides
 ```
 
+There is no build step: each app compiles the source (`transpilePackages`), like the other
+packages of the repo, and each app's `globals.css` scans `src/` for Tailwind classes.
+
 ## The questionnaire
 
 `src/questionnaire/` is the patient's questionnaire (story 4). The patient's page in `apps/web`
@@ -90,9 +93,6 @@ The rules of each answer live once, in `writes.ts`. Both sides call it, so an an
 wherever it is typed. Only the patient gives the genetic consent and answers the practitioner's own
 question: the practitioner's page leaves both out. The step header and the actions under a step are
 `StepHeader` and `StepActions` of `@remi/ui`.
-
-There is no build step: each app compiles the source (`transpilePackages`), like the other
-packages of the repo, and each app's `globals.css` scans `src/` for Tailwind classes.
 
 ## Language
 
