@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-216/site-marketing-offre-remi-analyse-genetique-consultation-avec-un
 - branch: contact/rem-216-site-marketing-offre-remi-analyse-genetique
 - lane: tweak
-- pr: pending
+- pr: #262
 - started: 2026-11-30
