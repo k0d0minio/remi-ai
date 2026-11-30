@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(.icm/_system/scripts/merge.sh *)",
-      "Bash(.icm/_system/scripts/release.sh *)"
+      "Bash(.icm/_system/scripts/release.sh *)",
+      "Bash(~/baxter_live/system/bin/baxter_tool run linear *)"
     ],
     "deny": [
       "Read(**/.env*)",

@@ -362,7 +362,7 @@ describe("the sign-up", () => {
     const consents = await consentsOf(systemActor, result.data.patientId);
     expect(consents.cgv).toMatchObject({
       decision: "given",
-      textVersion: "1",
+      textVersion: cgv().version,
       textLocale: "fr-BE",
       textHash: currentConsentText("cgv", "fr-BE").hash,
       channel: "app",
@@ -374,7 +374,7 @@ describe("the sign-up", () => {
     });
     expect(events.map((event) => event.detail).sort()).toEqual([
       `care v${care().version} fr-BE`,
-      "cgv v1 fr-BE",
+      `cgv v${cgv().version} fr-BE`,
     ]);
   });
 

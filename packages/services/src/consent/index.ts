@@ -9,6 +9,7 @@ import care1FrBe from "./texts/care/1.fr-BE.md";
 import care2FrBe from "./texts/care/2.fr-BE.md";
 import care3FrBe from "./texts/care/3.fr-BE.md";
 import cgv1FrBe from "./texts/cgv/1.fr-BE.md";
+import cgv2FrBe from "./texts/cgv/2.fr-BE.md";
 import genetic1FrBe from "./texts/genetic/1.fr-BE.md";
 import genetic2FrBe from "./texts/genetic/2.fr-BE.md";
 
@@ -90,13 +91,23 @@ const files: readonly Omit<ConsentText, "hash">[] = [
   // The pilot's sales terms (CGV), one link of the sign-up box beside the
   // privacy policy (REM-9). The public site's CGV of 2 November 2026, with
   // its draft banner, word for word (Jamie, 2026-11-23). The box records a
-  // `cgv` row since REM-207. The text the lawyer validates is version 2.
+  // `cgv` row since REM-207. The text the lawyer validates is the next version.
   {
     key: "cgv",
     version: "1",
     locale: "fr-BE",
     date: "2026-11-02",
     body: cgv1FrBe,
+  },
+  // Version 1 with the genetic offer of the pilot (REM-216, Jamie,
+  // 2026-11-30): the consultation with the doctor who specialises in genotype
+  // comes before the test, with no duration. The draft banner stays.
+  {
+    key: "cgv",
+    version: "2",
+    locale: "fr-BE",
+    date: "2026-11-30",
+    body: cgv2FrBe,
   },
 ];
 
