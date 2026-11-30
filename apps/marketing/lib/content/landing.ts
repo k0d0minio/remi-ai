@@ -97,8 +97,8 @@ export const OFFERS: Offer[] = [
     price: 349,
     commercialPrice: 399,
     includes: [
+      "Consultation avec un médecin spécialisé en génotype",
       "Test ADN ciblé",
-      "Consultation d’une heure avec un médecin spécialisé",
       "Interprétation et recommandations nutritionnelles personnalisées",
       "8 semaines d’utilisation de REMI",
     ],
@@ -170,12 +170,12 @@ export const GENETIC = {
   stepsTitle: "Du test à votre assiette",
   steps: [
     {
-      title: "Un test ADN ciblé",
-      text: "Quelques variantes, pas tout votre ADN.",
+      title: "Une consultation avec un médecin spécialisé en génotype",
+      text: "Avant le test, il fait le point avec vous. Ensuite, il interprète vos résultats et définit vos recommandations.",
     },
     {
-      title: "Une consultation d’une heure",
-      text: "Un médecin spécialisé interprète vos résultats et définit vos recommandations.",
+      title: "Un test ADN ciblé",
+      text: "Quelques variantes, pas tout votre ADN.",
     },
     {
       title: "REMI au quotidien",
@@ -189,7 +189,7 @@ export const GENETIC = {
   value: {
     titleBefore: "Pourquoi ",
     titleAfter: " ?",
-    text: "Ce package réunit en un seul parcours un test ADN ciblé, une consultation d’une heure avec un médecin spécialisé, l’interprétation avec des recommandations personnalisées, et 8 semaines pour les appliquer avec REMI.",
+    text: "Ce package réunit en un seul parcours une consultation avec un médecin spécialisé en génotype, un test ADN ciblé, l’interprétation avec des recommandations personnalisées, et 8 semaines pour les appliquer avec REMI.",
     cta: "Je suis intéressé(e) · ",
   },
   caution:
