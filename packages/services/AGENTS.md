@@ -28,6 +28,8 @@ definition the checked-in migrations under `src/db/migrations/` are generated fr
 (`pnpm db:generate`); `pnpm db:migrate` applies them and `pnpm db:verify` checks the result. The
 admin app's `uat` and preview builds run both first (`db.sh build`), CI runs both on an empty
 Postgres, and `promote.yml` runs both against production (`.icm/_system/features/database.md`).
+Both try again after a connection failure, and only then: `scripts/connection-retry.mjs` has the
+rule and the list of the error texts.
 Never change the live schema any other way. Services under `src/db/services/` still speak only to
 the seam — the tests run them against an in-memory client (`src/db/test-helpers.ts`), which is the
 proof.

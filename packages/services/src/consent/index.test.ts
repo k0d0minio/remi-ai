@@ -30,6 +30,8 @@ const publishedHashes: Record<string, string> = {
     "c22213ee66e298c34fc91ba77cbede7078746eb7183fc96bd9061e747bae0d5a",
   "cgv/1/fr-BE":
     "5e17d3c76f0c744b91e46fca55269e08a7f4567a92297e06232284f75741db42",
+  "cgv/2/fr-BE":
+    "f1c0043fab1dcd53bb0970f52d35d82b7d6de94959449fbfc69cd56b2fc3bbd4",
 };
 
 const idOf = (text: { key: string; version: string; locale: string }) =>
@@ -84,11 +86,19 @@ describe("consent texts", () => {
 });
 
 describe("the sales terms (REM-9, REM-207)", () => {
-  it("shows version 1, the public site's CGV with its draft banner", () => {
+  it("shows version 2, the public site's CGV with its draft banner", () => {
     const terms = currentConsentText("cgv", "fr-BE");
-    expect(terms.version).toBe("1");
+    expect(terms.version).toBe("2");
     expect(terms.body).toContain("# Conditions Générales de Vente");
     expect(terms.body).toContain("à faire valider par un juriste");
+  });
+
+  it("puts the genotype consultation before the test, with no duration (REM-216)", () => {
+    const terms = currentConsentText("cgv", "fr-BE");
+    expect(terms.body).toContain(
+      "Consultation avec un médecin spécialisé en génotype ; Test ADN ciblé",
+    );
+    expect(terms.body).not.toContain("d’une heure avec un médecin");
   });
 
   it("falls back to fr-BE when the language has no text yet", () => {
