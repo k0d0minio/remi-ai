@@ -7,8 +7,14 @@ import {
 } from "../../../shared/care-activation";
 import { celiacToConfirm } from "../../../shared/celiac-mention";
 import { initialFileStatus } from "../../../shared/file-status";
+import { todayAtPractice } from "../../../shared/format";
+import { patientSafetyData } from "../../../shared/patient-safety-data";
 import { err, ok, type Result } from "../../../shared/result";
 import { safetyList } from "../../../shared/safety-highlights";
+import {
+  findContradictions,
+  resolveProtocol,
+} from "../../../server/remi/protocol";
 import type { Id } from "../../../types";
 import { getDatabase, type DatabaseClient } from "../../client";
 import type { AuditEvent } from "../../models/audit-event";
@@ -30,6 +36,10 @@ import { listActivationDirectives } from "./directives";
  * console. `activateCare` builds it again on the server, refuses when one
  * blocker is present, then moves the file to « Accompagnement actif » and
  * dates the patient's account.
+ *
+ * The recap lists the contradictions of the validated protocol (REM-212). One
+ * of them blocks the activation: a food to favour that is also a total
+ * eviction (Jamie, 2026-11-30, Q5).
  *
  * The callers have their actor checked by `byPatient`, so the reads and the
  * writes in the bodies use the system actor.
@@ -55,6 +65,20 @@ const recapOf = async (patientId: Id): Promise<Result<ActivationRecap>> => {
     return questionnaire;
   }
   const { answers, allergens } = questionnaire.data;
+  // The contradictions of the validated protocol (REM-212). They are read from
+  // the resolved protocol, the one reader of the protocol, with the live
+  // declaration of the patient. With no validated version there is nothing to
+  // contradict: « no_validated_version » is the blocker.
+  const contradictions = validated.data
+    ? findContradictions(
+        resolveProtocol({
+          date: todayAtPractice(),
+          validated: validated.data,
+          safety: patientSafetyData(answers, allergens, []),
+          dietNote: answers.dietNote,
+        }),
+      )
+    : [];
   return ok(
     activationRecap({
       validated: validated.data,
@@ -80,6 +104,7 @@ const recapOf = async (patientId: Id): Promise<Result<ActivationRecap>> => {
         .map((row) => row.kind),
       evictions: directives.evictions,
       unrecognised: directives.unrecognised,
+      contradictions,
     }),
   );
 };

@@ -161,6 +161,7 @@ export type {
   ActivationEmailTrigger,
 } from "./activation-email";
 export type { ActivationBlocker, ActivationRecap } from "./care-activation";
+export type { Contradiction, ContradictionId } from "@remi/agent";
 export type {
   PatientChangeValue,
   WatchedPatientField,

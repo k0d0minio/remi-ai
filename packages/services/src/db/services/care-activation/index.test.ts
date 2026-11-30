@@ -18,6 +18,7 @@ import {
   markCalculationsForRevalidation,
   validateCalculation,
 } from "../patient-calculations";
+import { savePatientFoodDirectives } from "../patient-food-directives";
 import { addPatientRecommendation } from "../patient-recommendations";
 import { createPatient } from "../patients";
 import { validateProtocol } from "../protocol-versions";
@@ -336,5 +337,91 @@ describe("a coeliac disease that the patient names (REM-165)", () => {
     if (recap.ok) {
       expect(recap.data.blockers).toEqual([]);
     }
+  });
+});
+
+describe("the contradictions of the protocol in the recap (REM-212)", () => {
+  const directive = (
+    kind: "favour" | "limit" | "exclude",
+    term: string,
+  ) => ({
+    kind,
+    term,
+    limitLevel: null,
+    startsOn: null,
+    endsOn: null,
+    durable: kind === "exclude",
+  });
+
+  it("blocks the activation on a food to favour that is also a total eviction (Q5)", async () => {
+    const patientId = await newPatient("Fanny", safe);
+    // « fromage » is a food of the family « produits laitiers »: the save
+    // accepts the two terms, the contradiction is found in the recap.
+    const saved = await savePatientFoodDirectives(holder, patientId, practitioner, [
+      directive("favour", "fromage"),
+      directive("exclude", "produits laitiers"),
+    ]);
+    expect(saved.ok).toBe(true);
+    await validate(patientId);
+
+    const recap = await getActivationRecap(holder, patientId);
+
+    expect(recap.ok).toBe(true);
+    if (recap.ok) {
+      expect(recap.data.blockers).toEqual([
+        { kind: "contradiction", id: "favour-and-eviction", subjects: ["fromage"] },
+      ]);
+      expect(recap.data.contradictions.map((entry) => entry.id)).toContain(
+        "favour-and-eviction",
+      );
+    }
+    const refused = await activateCare(holder, patientId, practitioner);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok) {
+      expect(refused.error).toBe("conflict");
+    }
+    expect((await profiles().findById(patientId))?.fileStatus).toBe("to_validate");
+    expect(await statusEvents(patientId)).toHaveLength(0);
+  });
+
+  it("lets the practitioner activate once the food is no longer in the two fields", async () => {
+    const patientId = await newPatient("Gaston", safe);
+    await savePatientFoodDirectives(holder, patientId, practitioner, [
+      directive("exclude", "produits laitiers"),
+    ]);
+    await validate(patientId);
+
+    const recap = await getActivationRecap(holder, patientId);
+
+    expect(recap.ok && recap.data.blockers).toEqual([]);
+    const activated = await activateCare(holder, patientId, practitioner);
+    expect(activated.ok).toBe(true);
+  });
+
+  it("lists the calorie target that is missing, and does not block the activation (Q6)", async () => {
+    const patientId = await newPatient("Hélène", safe);
+    await validate(patientId);
+
+    const recap = await getActivationRecap(holder, patientId);
+
+    expect(recap.ok).toBe(true);
+    if (recap.ok) {
+      expect(recap.data.contradictions).toEqual([
+        expect.objectContaining({
+          id: "calorie-target-missing",
+          severity: "blocking",
+          blocks: ["generation"],
+        }),
+      ]);
+      expect(recap.data.blockers).toEqual([]);
+    }
+  });
+
+  it("shows no contradiction when no version is validated", async () => {
+    const patientId = await newPatient("Igor", safe);
+
+    const recap = await getActivationRecap(holder, patientId);
+
+    expect(recap.ok && recap.data.contradictions).toEqual([]);
   });
 });

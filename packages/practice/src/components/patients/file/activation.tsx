@@ -13,6 +13,8 @@ import {
   type ActivationEmailFailure,
   type ActivationRecap,
   type CalculationKind,
+  type Contradiction,
+  type ContradictionId,
   type PatientProfile,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
@@ -50,6 +52,38 @@ const periodOf = (eviction: RecapEviction) => {
   }
   return eviction.durable ? "durable" : "sans période ni statut durable";
 };
+
+/**
+ * The contradictions of the validated protocol, in plain words (REM-212).
+ * REMI changes no value: each line says what is in conflict and who decides.
+ * `subjects` are the terms or the values that the contradiction concerns.
+ */
+const contradictionText: Record<
+  ContradictionId,
+  (subjects: string) => string
+> = {
+  "protein-vs-split": (subjects) =>
+    `Les protéines en grammes par jour et le pourcentage de protéines de la répartition ne s'accordent pas (${subjects}). REMI ne change aucune valeur : vérifiez les deux.`,
+  "split-incoherent": (subjects) =>
+    `La répartition des macronutriments est incohérente (${subjects}). REMI ne change aucune valeur : corrigez la répartition.`,
+  "orientation-vs-diet": (subjects) =>
+    `L'orientation d'un repas ne va pas avec le régime (${subjects}). REMI adapte ce repas au régime.`,
+  "favour-and-eviction": (subjects) =>
+    `Un aliment est à favoriser et aussi en éviction totale : ${subjects}. Retirez-le d'un des deux champs, puis validez de nouveau les recommandations.`,
+  "preference-vs-allergy": (subjects) =>
+    `Une préférence de la personne contredit une allergie, une intolérance ou une éviction (${subjects}). REMI ignore cette préférence.`,
+  "targets-infeasible": (subjects) =>
+    `Les objectifs ne tiennent pas avec les repas actifs (${subjects}). REMI ne change aucune valeur : vérifiez les objectifs et les repas.`,
+  "calorie-target-missing": () =>
+    "Aucun objectif calorique n'est validé. REMI ne peut pas générer de recettes sans lui. Les suggestions de repas restent possibles.",
+  "risk-profile-without-review": (subjects) =>
+    `Un profil à risque n'a pas de relecture choisie (${subjects}). REMI ne peut pas générer de recettes sans elle.`,
+};
+
+const contradictionLine = (contradiction: Pick<Contradiction, "id" | "subjects">) =>
+  contradictionText[contradiction.id](
+    contradiction.subjects.map((subject) => subject.label).join(", "),
+  );
 
 /** Each blocker in plain words, with the fix that it needs. */
 const blockerLine = (blocker: ActivationBlocker): ReactNode => {
@@ -90,6 +124,8 @@ const blockerLine = (blocker: ActivationBlocker): ReactNode => {
       return `Le calcul « ${calculationKindLabels[blocker.calculation].fr} » est une estimation à revalider : une donnée a changé depuis sa validation. Dans « Calculs », vérifiez la valeur, puis validez-la de nouveau.`;
     case "eviction_without_period":
       return `L'éviction « ${blocker.label} » n'a ni période ni statut durable. Donnez-lui une période, ou le statut durable.`;
+    case "contradiction":
+      return contradictionText[blocker.id](blocker.subjects.join(", "));
   }
 };
 
@@ -105,6 +141,8 @@ const blockerKey = (blocker: ActivationBlocker) => {
       return `${blocker.kind}-${blocker.calculation}`;
     case "eviction_without_period":
       return `${blocker.kind}-${blocker.label}`;
+    case "contradiction":
+      return `${blocker.kind}-${blocker.id}`;
   }
 };
 
@@ -187,6 +225,14 @@ export const ActivationRecapBlock = async ({ patient, readOnly }: Props) => {
   }
   const recap = read.data;
   const { values, evictions, unrecognised, blockers } = recap;
+  // The contradictions that block the activation are in the blockers below.
+  const otherContradictions = recap.contradictions.filter(
+    (contradiction) =>
+      !(
+        contradiction.severity === "blocking" &&
+        contradiction.blocks.includes("activation")
+      ),
+  );
   const versionLine = values
     ? `La version ${values.versionNumber}, validée le ${formatDate(values.validatedAt)},`
     : "";
@@ -241,6 +287,24 @@ export const ActivationRecapBlock = async ({ patient, readOnly }: Props) => {
           <Quiet>Aucun élément non reconnu.</Quiet>
         )}
       </Part>
+
+      {values ? (
+        <Part
+          title={`Contradictions du protocole · ${otherContradictions.length}`}
+        >
+          {otherContradictions.length > 0 ? (
+            <ul className="flex flex-col gap-1">
+              {otherContradictions.map((contradiction) => (
+                <Line key={contradiction.id}>
+                  {contradictionLine(contradiction)}
+                </Line>
+              ))}
+            </ul>
+          ) : (
+            <Quiet>Aucune autre contradiction.</Quiet>
+          )}
+        </Part>
+      ) : null}
 
       {blockers.length > 0 ? (
         <Part title={`Ce qui bloque l'activation · ${blockers.length}`}>
