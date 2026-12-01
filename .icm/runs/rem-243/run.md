@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-243/les-epices-des-profils-de-saveur-sont-des-aliments-ciqual-confirmes
 - branch: contact/rem-243-les-epices-des-profils-de-saveur-sont-des
 - lane: spine
-- pr: pending
+- pr: #277
 - started: 2026-12-01
