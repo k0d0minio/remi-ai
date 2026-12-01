@@ -33,6 +33,10 @@ const sentences: Readonly<Record<string, string>> = {
   "only an admin reads or changes the model of an AI role":
     "Seul un compte d'administration peut modifier les modèles d'IA.",
   "this AI role does not exist": "Ce rôle d'IA n'existe pas.",
+  // the diagnostic view of REMI (`server/remi/diagnostic`)
+  "only the REMI team reads the diagnostic view":
+    "Seule l'équipe REMI peut ouvrir le diagnostic.",
+  "no such run": "Cette exécution est introuvable.",
   "a model id is required": "Indiquez l'identifiant d'un modèle.",
   "the model list is not available":
     "La liste des modèles n'est pas disponible. L'enregistrement est refusé tant que la passerelle ne répond pas.",

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { registerDatabase } from "../../client";
 import { createMemoryDatabase } from "../../test-helpers";
@@ -17,8 +17,10 @@ import {
 
 const PATIENT = "11111111-1111-4111-8111-111111111111";
 const OTHER_PATIENT = "22222222-2222-4222-8222-222222222222";
+const THIRD_PATIENT = "33333333-3333-4333-8333-333333333333";
 
-beforeEach(() => {
+// One database for the file. Each test uses its own patient or its own run.
+beforeAll(() => {
   registerDatabase(createMemoryDatabase());
 });
 
@@ -73,11 +75,14 @@ describe("the runs", () => {
   });
 
   it("lists the runs of one patient, and the recent runs of all", async () => {
-    await start(PATIENT);
-    await start(OTHER_PATIENT);
+    const mine = await start(THIRD_PATIENT);
+    const other = await start(OTHER_PATIENT);
 
-    expect(await listRemiRunsOfPatient(PATIENT)).toHaveLength(1);
-    expect(await listRecentRemiRuns()).toHaveLength(2);
+    const ofPatient = await listRemiRunsOfPatient(THIRD_PATIENT);
+    expect(ofPatient.map((run) => run.id)).toEqual([mine.id]);
+    expect((await listRecentRemiRuns()).map((run) => run.id)).toEqual(
+      expect.arrayContaining([mine.id, other.id]),
+    );
   });
 });
 
