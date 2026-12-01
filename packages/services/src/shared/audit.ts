@@ -153,6 +153,13 @@ export const auditActions = [
    */
   "recipe.verified",
   "recipe.verification_removed",
+  /**
+   * A practitioner marked a dish skeleton « vérifié », or removed the mark
+   * (REM-193, D-34, D-32). The target is the key of the skeleton. The detail
+   * of a removal is the state before: `verified` or `changed`.
+   */
+  "recipe_skeleton.verified",
+  "recipe_skeleton.verification_removed",
   "recipe.assigned_bulk",
   "recipe.assignment_updated",
   "recipe.assignment_archived",

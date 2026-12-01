@@ -445,6 +445,33 @@ export type {
   RecipeUnit,
   StructuredRecipe,
 } from "./structured-recipe";
+export {
+  flavourProfiles,
+  generationEnvironmentOf,
+  isSkeletonSound,
+  skeletonDataProblems,
+  skeletonLevels,
+  skeletonOf,
+  skeletonProblems,
+  skeletonUse,
+  skeletons,
+  stepSlotKeys,
+  techniques,
+  variantEquipment,
+  variantTechniqueLevel,
+} from "./recipe-skeletons";
+export type {
+  FlavourProfile,
+  GenerationEnvironment,
+  Skeleton,
+  SkeletonProblem,
+  SkeletonRatio,
+  SkeletonSlot,
+  SkeletonStep,
+  SkeletonUse,
+  SkeletonVariant,
+  Technique,
+} from "./recipe-skeletons";
 export { recipeStepDetails, recipeSummaryOf } from "./recipe-card";
 export type {
   PatientRecipeCard,

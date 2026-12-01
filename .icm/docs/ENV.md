@@ -129,7 +129,7 @@ environment. `DATABASE_URL` remains the whole of the storage configuration.
 | `DATABASE_URL`          | Neon connection string (pooled) — the **admin**, **web** and **marketing** projects. Production: production's project. Preview and `uat`: the UAT project's base | Vercel    | no      |
 | `DATABASE_URL_UNPOOLED` | Direct connection string of the same database. `db.sh build` gives it to `db:migrate` and `db:verify`. The app does not read it                                  | Vercel    | no      |
 | `MIGRATE_AT_BUILD`      | `1` forces a migration on a Vercel target other than `uat` and `preview`. Nothing sets it. Never by hand                                                         | Vercel    | no      |
-| `VERCEL_TARGET_ENV`     | The deployment's environment: `production`, `uat` or `preview`. Set by Vercel. The `uat` build migrates                                                          | Vercel    | no      |
+| `VERCEL_TARGET_ENV`     | The deployment's environment: `production`, `uat` or `preview`. Set by Vercel. The `uat` build migrates. `env()` reads it for the dish skeletons (REM-193)       | Vercel    | no      |
 
 With `DATABASE_URL` unset nothing is registered and any screen that needs the database fails loudly
 with "no database adapter registered" — a deploy without a database never quietly renders nothing.

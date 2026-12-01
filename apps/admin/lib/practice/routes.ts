@@ -3,6 +3,7 @@ import {
   BookOpen,
   Carrot,
   ChefHat,
+  ClipboardCheck,
   Cpu,
   Home,
   Inbox,
@@ -60,6 +61,9 @@ export const navSections: PracticeRoutes["navSections"] = [
       // The part of the day that each meal carries (REM-197). It belongs to
       // no patient: one table for each file.
       { href: "/meal-shares", label: "Parts des repas", icon: Scale },
+      // The dish skeletons that REMI generates from (REM-193). They belong
+      // to no patient: each console account reads one and verifies it.
+      { href: "/skeletons", label: "Canevas", icon: ClipboardCheck },
       // Beside them for the same reason: the nutrition corpus belongs to no
       // patient either. It is what REMI knows, not what anyone was told.
       { href: "/knowledge", label: "Connaissances", icon: BookOpen },
