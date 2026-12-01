@@ -14,3 +14,4 @@
 - "cru", "crue" and "fumé" are filler words of the gate. "lait cru" reads as "lait" (all dairy). "saumon fumé" reads as "saumon". The gate cannot tell raw from cooked.
 - A test "the gate reads each term" passes, but the result is wrong. Build stopped: the spec needs `revise`.
 - filed: no, a spec gap, in the stop report.
+- resolved: 2026-12-01, spec revised on Jamie's "Yes, revise".
