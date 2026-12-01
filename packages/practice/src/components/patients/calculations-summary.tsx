@@ -433,7 +433,8 @@ const EnergyFormula = ({
  * the datum. A validated target still shows.
  *
  * « Modifier » opens the detail: the goal, the special situation, the target
- * or the difference, and « Voir le détail du calcul ». A read-only open gets
+ * in kcal/jour with its gap from the estimate, and « Voir le détail du
+ * calcul » (REM-211). The detail has no « Annuler ». A read-only open gets
  * no « Modifier ». With no estimate the detail says so and offers no field.
  */
 const EnergyValue = ({
@@ -529,7 +530,7 @@ const EnergyValue = ({
           ) : null}
           {estimateMoved && shown && target.estimatedNeed !== null ? (
             <Typography size="xs" role="status">
-              {`L'estimation a changé depuis la validation : ${kcalPerDay(target.estimatedNeed)}, puis ${kcalPerDay(shown.value)}. L'objectif calorique validé reste ${kcalPerDay(validated)} tant que vous ne validez pas de nouveau.`}
+              {`Les besoins estimés ont changé depuis la validation : ${kcalPerDay(target.estimatedNeed)}, puis ${kcalPerDay(shown.value)}. L'objectif calorique validé reste ${kcalPerDay(validated)}. Une réévaluation de l'objectif calorique peut être nécessaire.`}
             </Typography>
           ) : null}
         </>
@@ -545,6 +546,8 @@ const EnergyValue = ({
           patientId={patientId}
           editLabel="Modifier l'objectif calorique"
           action={validateEnergyTargetAction}
+          cancel={false}
+          savedMessage="L'objectif calorique est enregistré."
           unavailable={
             shown
               ? null
@@ -554,10 +557,10 @@ const EnergyValue = ({
           {shown ? (
             <>
               <EnergyTargetFields
-                defaults={energyTargetDefaults(row ?? null)}
+                defaults={energyTargetDefaults(row ?? null, shown.value)}
                 estimateKcalPerDay={shown.value}
+                formula={formula}
               />
-              {formula}
             </>
           ) : null}
         </CalculationDetail>

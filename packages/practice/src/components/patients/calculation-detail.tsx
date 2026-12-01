@@ -27,6 +27,10 @@ type Props = {
   unavailable?: string | null;
   /** The fields of the calculation, as ordinary form fields. */
   children: ReactNode;
+  /** False: the form has no « Annuler » (the calorie target, REM-211). */
+  cancel?: boolean;
+  /** Shown after « Valider » writes, while the detail is closed. */
+  savedMessage?: string | null;
 };
 
 const initial: CalculationDetailState = { error: null };
@@ -49,13 +53,17 @@ export const CalculationDetail = ({
   action,
   unavailable = null,
   children,
+  cancel = true,
+  savedMessage = null,
 }: Props) => {
   const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
   const [state, formAction, pending] = useActionState(
     async (previous: CalculationDetailState, formData: FormData) => {
       const next = await action(previous, formData);
       if (next.error === null) {
         setOpen(false);
+        setSaved(true);
       }
       return next;
     },
@@ -64,16 +72,26 @@ export const CalculationDetail = ({
 
   if (!open) {
     return (
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        aria-label={editLabel}
-        onClick={() => setOpen(true)}
-      >
-        <Pencil aria-hidden="true" />
-        Modifier
-      </Button>
+      <>
+        {saved && savedMessage !== null ? (
+          <Alert variant="success" role="status">
+            <AlertDescription>{savedMessage}</AlertDescription>
+          </Alert>
+        ) : null}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-label={editLabel}
+          onClick={() => {
+            setSaved(false);
+            setOpen(true);
+          }}
+        >
+          <Pencil aria-hidden="true" />
+          Modifier
+        </Button>
+      </>
     );
   }
 
@@ -110,15 +128,17 @@ export const CalculationDetail = ({
           <BadgeCheck aria-hidden="true" />
           {pending ? "Validation…" : "Valider"}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => setOpen(false)}
-          disabled={pending}
-        >
-          Annuler
-        </Button>
+        {cancel ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setOpen(false)}
+            disabled={pending}
+          >
+            Annuler
+          </Button>
+        ) : null}
       </div>
     </form>
   );
