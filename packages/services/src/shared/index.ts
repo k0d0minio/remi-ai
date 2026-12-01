@@ -512,6 +512,14 @@ export type {
   SkeletonVariant,
   Technique,
 } from "./recipe-skeletons";
+export { assembleRecipe, SPICE_NOTE } from "./recipe-assembly";
+export type {
+  AssembledRecipe,
+  AssemblyFood,
+  AssemblyInput,
+  AssemblyRefusal,
+  MealPortionTargets,
+} from "./recipe-assembly";
 export { recipeStepDetails, recipeSummaryOf } from "./recipe-card";
 export type {
   PatientRecipeCard,
