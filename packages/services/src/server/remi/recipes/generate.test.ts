@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MockInstance } from "vitest";
 import type { RecipeCheck } from "@remi/agent";
 
@@ -183,10 +183,22 @@ const generate = async () => {
   return result;
 };
 
+// A database registers once for each process. The journal rows of a test are
+// the rows that it adds.
+beforeAll(() => {
+  registerDatabase(createMemoryDatabase());
+});
+
+const stageRows = async () =>
+  (
+    await getDatabase()
+      .collection<{ id: string; stage: string; kind: string }>("remi_stage_records")
+      .findMany({}, { limit: 500 })
+  ).items;
+
 beforeEach(() => {
   info = vi.spyOn(console, "info").mockImplementation(() => {});
   error = vi.spyOn(console, "error").mockImplementation(() => {});
-  registerDatabase(createMemoryDatabase());
   vi.mocked(loadProtocolSources).mockResolvedValue({
     ok: true,
     data: {
@@ -267,18 +279,17 @@ describe("generatePatientRecipe", () => {
     registerTextProvider(provider(seen));
     vi.mocked(checkGeneratedRecipes).mockReturnValue(accepted);
 
+    const before = new Set((await stageRows()).map((row) => row.id));
     await generate();
 
     expect(seen).toHaveLength(2);
     expect(lines(info, "ai.generation")).toHaveLength(2);
-    const rows = await getDatabase()
-      .collection<{ id: string; stage: string; kind: string }>("remi_stage_records")
-      .findMany({}, { limit: 50 });
-    expect(rows.items.filter((row) => row.kind === "model").map((row) => row.stage).sort()).toEqual([
+    const added = (await stageRows()).filter((row) => !before.has(row.id));
+    expect(added.filter((row) => row.kind === "model").map((row) => row.stage).sort()).toEqual([
       "generation/02-choisir",
       "generation/04-rediger",
     ]);
-    expect(rows.items.map((row) => row.stage)).toEqual(
+    expect(added.map((row) => row.stage)).toEqual(
       expect.arrayContaining([
         "generation/01-aliments-permis",
         "generation/03-controle-choix",
