@@ -99,13 +99,21 @@ describe("the migration of the journal", () => {
     );
   });
 
-  it("is the last entry of the journal, after every other migration", () => {
-    const last = journal.entries.at(-1);
-    const before = journal.entries.slice(0, -1);
+  it("is entry 48 of the journal, after every migration before it", () => {
+    const entry = journal.entries.find(
+      (candidate) => candidate.tag === "0048_remi_journal",
+    );
+    const before = journal.entries.filter(
+      (candidate) => candidate.idx < (entry?.idx ?? 0),
+    );
+    const after = journal.entries.filter(
+      (candidate) => candidate.idx > (entry?.idx ?? 0),
+    );
 
-    expect(last?.tag).toBe("0048_remi_journal");
-    expect(last?.idx).toBe(48);
-    expect(before.every((entry) => entry.when < (last?.when ?? 0))).toBe(true);
+    expect(entry?.idx).toBe(48);
+    expect(before.every((other) => other.when < (entry?.when ?? 0))).toBe(true);
+    // A later migration (REM-239 adds 0049) comes after it.
+    expect(after.every((other) => other.when > (entry?.when ?? 0))).toBe(true);
   });
 
   it("has a snapshot that holds the two tables", () => {
