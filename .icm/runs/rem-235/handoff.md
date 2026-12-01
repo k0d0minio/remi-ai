@@ -2,9 +2,8 @@
 
 ## Next action
 
-L'opérateur répond à Q1, Q2 et Q3 sur la carte du HUD, puis dit `new REM-235`. La session lance
-`questions.sh REM-235`, met les réponses dans `spec.md` et rafraîchit le corps de la pull request.
-Ensuite l'opérateur coche **Spec approved** et dit `build REM-235`.
+Q1, Q2 et Q3 ont leur réponse (Jamie, 2026-12-01, dans le chat), écrite dans `spec.md`.
+L'opérateur coche **Spec approved** sur la pull request #271, puis dit `build REM-235`.
 
 ## How to test
 
@@ -13,7 +12,7 @@ montre la couverture sous le total. Sous le seuil, le nutriment reste « Non cal
 
 ## Blockers
 
-- Q1, Q2 et Q3 attendent une réponse (corps de la pull request #271).
+- none
 
 ## Do not touch
 

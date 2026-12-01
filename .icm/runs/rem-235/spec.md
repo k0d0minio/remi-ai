@@ -22,15 +22,20 @@ Les règles du calcul (annexe B de la recherche, règle 3, et `moteur-nutritionn
 
 - Une valeur mesurée compte telle quelle.
 - « traces » compte 0. Le poids de l'aliment est couvert. Le total porte le signal « traces ».
-- « < x » suit la réponse à Q1. Le total porte le signal « inférieur à ».
+- « < x » compte x / 2. Le poids de l'aliment est couvert. Le total porte le signal « inférieur à »
+  (Q1, Jamie, 2026-12-01).
 - Une valeur manquante ne compte jamais 0. Le poids de l'aliment n'est pas couvert.
 - Un ingrédient sans code CIQUAL, ou avec un code inconnu, n'est pas couvert.
 - Un ingrédient sans poids en grammes rend le nutriment « Non calculé » : le poids total est
   inconnu, donc la couverture aussi.
 
-Un contrôle compare la couverture au seuil (Q2). Sous le seuil, le contrôle refuse le total : le
+Un contrôle compare la couverture au seuil : 95 % du poids, pour les cinq nutriments (Q2, Jamie,
+2026-12-01). Sous le seuil, le contrôle refuse le total : le
 nutriment est « Non calculé ». Au seuil ou au-dessus, le total est rendu avec sa couverture. Le
 contrôle est une fonction pure. L'étape `controle` du moteur (REM-195) l'appellera.
+
+Sur la page d'une recette, quand la couverture d'un nutriment est sous 100 %, une ligne sous le
+tableau dit : « Données CIQUAL pour 97 % du poids des ingrédients » (Q3, Jamie, 2026-12-01).
 
 ## Acceptance criteria
 
