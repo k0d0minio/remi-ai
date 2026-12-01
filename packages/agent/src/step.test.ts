@@ -152,7 +152,10 @@ describe("defineCodeStep (REM-212)", () => {
   });
 
   it("refuses a contract of the kind model: it needs a prompt", () => {
-    const contract = CODE_CONTRACT.replace("`code`", "`model`");
+    const contract = CODE_CONTRACT.replace("`code`", "`model`").replace(
+      "## Rules",
+      "## Model\n\n- Role: `fast`.\n- Maximum of output tokens: `256`.\n\n## Rules",
+    );
 
     expect(() => defineCodeStep({ ...code, contract })).toThrow(
       "needs a prompt",
