@@ -22,7 +22,8 @@ import { isSkeletonVerified, skeletonUseFor } from "../recipe-skeletons";
  * answers as a missing file.
  *
  * The rules of a write, and no caller can go around them:
- * - A recipe starts from a verified template of the library (D-34).
+ * - A recipe starts from a verified template of the library (D-34), or from
+ *   a dish skeleton that the rule of REM-193 permits (REM-198).
  * - A recipe that the compatibility gate did not confirm is not stored
  *   (D-30). The caller runs the gate and gives its status.
  * - A patient has one recipe at most for one day and one meal. A write for a
@@ -45,7 +46,9 @@ const daySchema = z
   );
 
 const inputSchema = z.object({
-  templateId: z.uuid("a generated recipe starts from a verified template"),
+  templateId: z
+    .uuid("a generated recipe starts from a verified template")
+    .nullable(),
   title: z.string().trim().min(1, "a title is required").max(140),
   content: structuredRecipeSchema,
   plannedOn: daySchema,
@@ -54,8 +57,11 @@ const inputSchema = z.object({
 
 /** One recipe to store. `content` is read with `structuredRecipeSchema`. */
 export type GeneratedRecipeInput = {
-  /** The verified template that the recipe started from. */
-  templateId: Id;
+  /**
+   * The verified template that the recipe started from. Null for a recipe
+   * that starts from a dish skeleton: `content.skeleton` names it.
+   */
+  templateId: Id | null;
   title: string;
   content: unknown;
   /** The day in Europe/Brussels, `YYYY-MM-DD`. */
@@ -82,7 +88,7 @@ const readable = (row: GeneratedRecipe): GeneratedRecipe[] => {
  * 1. Each recipe is checked: the title, the content, the day and the meal.
  * 2. A recipe with a gate status other than `compatible` refuses the write.
  * 3. A template that is not a verified, active recipe of the library refuses
- *    the write.
+ *    the write. A recipe with no template must name a dish skeleton.
  * 4. Two recipes for the same day and meal in one call refuse the write.
  * 5. A recipe that names a dish skeleton (REM-193): the skeleton must be one
  *    that `skeletonUse` gives for the meal. In production that is a verified
@@ -128,7 +134,13 @@ const unscopedWriteGeneratedRecipes = async (
   const templateIds = new Set(
     (await listVerifiedTemplates()).map((template) => template.id),
   );
-  if (rows.some((row) => !templateIds.has(row.templateId))) {
+  if (
+    rows.some((row) =>
+      row.templateId === null
+        ? row.content.skeleton === undefined
+        : !templateIds.has(row.templateId),
+    )
+  ) {
     return err(
       "invalid_input",
       "a generated recipe starts from a verified template",

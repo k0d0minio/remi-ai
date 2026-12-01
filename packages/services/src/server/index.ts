@@ -735,6 +735,15 @@ export {
 export { getAllowedFoods } from "./remi/foods";
 
 /*
+ * One recipe for the next meal of a patient (REM-198): the model chooses from
+ * the allowed foods and writes the title and the steps, the code assembles and
+ * checks. A failure is `upstream_failed`: the screen shows the message of
+ * excuse. The read checks the actor (D-26, D-27).
+ */
+export { generatePatientRecipe } from "./remi/recipes";
+export type { GenerateRecipeOptions } from "./remi/recipes";
+
+/*
  * The diagnostic view of the engine (REM-212): the runs of REMI, the resolved
  * protocol that each one received, and the result of each check. For the REMI
  * team only: each function checks that the caller is an admin.

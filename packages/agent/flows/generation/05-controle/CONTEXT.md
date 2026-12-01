@@ -1,4 +1,4 @@
-# generation/02-controle — one function checks the generated recipes of a day
+# generation/05-controle — one function checks the generated recipes of a day
 
 The checks that D-16 asks for after the generation of the recipes (REM-195, design
 `moteur-nutritionnel.md` §7). The function reads the generated recipes of one patient for one
@@ -6,8 +6,9 @@ day. It gives « accepted », or the list of the reasons of the refusal, for eac
 the day. A reason is a code. It never holds a text of the patient or of the model.
 The code of the step is `packages/services/src/server/remi/recipes/`.
 
-The number of the step changes when the steps of the choice, the assembly and the writing
-(REM-194, REM-198) are added before it. The tree accepts no gap in the numbers.
+The steps of the choice (`02-choisir`, `03-controle-choix`) and of the writing (`04-rediger`)
+come before it (REM-198). The assembler (REM-194) is a function of the caller between `03` and
+`04`, not a step.
 
 ## Kind
 
@@ -65,7 +66,9 @@ A call gives these inputs and no other.
 ## On failure
 
 `retry-once` — the caller makes a refused recipe again one time (REM-198). A second refusal is
-final. This step repairs nothing.
+final. This step repairs nothing. For one recipe of one meal, the caller reads the verdict of the
+recipe only: the day is judged when all the recipes of the day are made (REM-91, Jamie,
+2026-12-01).
 
 ## Rules
 

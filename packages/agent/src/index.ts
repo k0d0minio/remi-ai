@@ -42,17 +42,51 @@ export {
 export type { AllowedFoods } from "../flows/generation/01-aliments-permis/step";
 
 export {
+  optionMarks,
+  recipeChoice,
+  recipeChoiceSchemaFor,
+} from "../flows/generation/02-choisir/step";
+export type {
+  RecipeChoiceInputs,
+  RecipeChoiceOption,
+  RecipeChoiceProfile,
+  RecipeChoiceReply,
+  RecipeChoiceSlot,
+} from "../flows/generation/02-choisir/step";
+
+export {
+  choiceCheckIds,
+  choiceCheckSchema,
+  choiceCheckStep,
+  choiceRefusalCodes,
+} from "../flows/generation/03-controle-choix/step";
+export type {
+  ChoiceCheck,
+  ChoiceCheckId,
+} from "../flows/generation/03-controle-choix/step";
+
+export {
+  recipeWriting,
+  recipeWritingSchemaFor,
+  writingStepKey,
+} from "../flows/generation/04-rediger/step";
+export type {
+  RecipeWritingInputs,
+  RecipeWritingReply,
+} from "../flows/generation/04-rediger/step";
+
+export {
   recipeCheckIds,
   recipeCheckSchema,
   recipeCheckStep,
   recipeRefusalCodes,
-} from "../flows/generation/02-controle/step";
+} from "../flows/generation/05-controle/step";
 export type {
   RecipeCheck,
   RecipeCheckId,
   RecipeRefusal,
   RecipeRefusalCode,
-} from "../flows/generation/02-controle/step";
+} from "../flows/generation/05-controle/step";
 
 export { mealControl } from "../flows/meal/02-control/step";
 export type { MealControlOutput } from "../flows/meal/02-control/step";

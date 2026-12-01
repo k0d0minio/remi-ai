@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { listPatientRecipeCards, patientActor } from "@remi/services/server";
 import { recipeSummaryOf } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
+import { GenerateRecipe } from "@/components/patient-recipes/generate-recipe";
 import { RecipeLinks } from "@/components/patient-recipes/recipe-links";
 import { getContent } from "@/lib/content";
 import { fill } from "@/lib/content/fill";
@@ -18,7 +19,8 @@ export const generateMetadata = async ({
 };
 
 /**
- * The « Recettes » tab. Until `recipe-space/patient-recipes-today` (REM-92)
+ * The « Recettes » tab. « Propose-moi une recette » makes one recipe for
+ * the next meal (REM-198). Until `recipe-space/patient-recipes-today` (REM-92)
  * replaces it, it lists the recipes of the patient that the compatibility
  * gate confirms for them now (REM-94): each one opens its page.
  *
@@ -48,6 +50,7 @@ const PatientRecipesPage = async ({
       <Typography as="h1" size="2xl" weight="semibold">
         {content.title}
       </Typography>
+      <GenerateRecipe locale={locale} content={content.generate} />
       {recipes.length > 0 ? (
         <RecipeLinks recipes={recipes} locale={locale} content={texts} />
       ) : null}

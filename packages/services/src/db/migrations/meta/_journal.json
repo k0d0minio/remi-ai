@@ -365,6 +365,13 @@
       "when": 1796134965872,
       "tag": "0051_cooking_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1796139173874,
+      "tag": "0052_patient_recipe_from_skeleton",
+      "breakpoints": true
     }
   ]
 }
