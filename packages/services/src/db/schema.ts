@@ -44,6 +44,7 @@ import type {
   RemiStageVersions,
 } from "./models/remi-run";
 import type { StructuredRecipe } from "../shared/structured-recipe";
+import type { NormalizedItem, UnderstoodItem } from "@remi/agent";
 
 /**
  * The Drizzle schema — the single definition the checked-in migrations under
@@ -1928,5 +1929,57 @@ export const remiStageRecords = pgTable(
       "remi_stage_records_outcome_check",
       sql`${table.outcome} in ('pass', 'fail', 'retry', 'waiting')`,
     ),
+  ],
+);
+
+/**
+ * The reading of a meal that the patient typed — REM-234, the flow `saisie`.
+ * `items` is the meal as REMI understood it, with the alternatives of each
+ * item. `confirmed` is the meal that the patient confirmed with « C'est bien
+ * ça », and the suggestion reads only that. Both hold the words of the
+ * patient, as `patient_meal_entries.description` does, and go with the meal
+ * and with the file of the patient (cascade).
+ */
+export const patientMealReadings = pgTable(
+  "patient_meal_readings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    mealId: uuid("meal_id")
+      .notNull()
+      .references(() => patientMealEntries.id, { onDelete: "cascade" }),
+    patientId: uuid("patient_id")
+      .notNull()
+      .references(() => patientProfiles.id, { onDelete: "cascade" }),
+    items: jsonb("items").$type<UnderstoodItem[]>().notNull(),
+    confirmed: jsonb("confirmed").$type<NormalizedItem[]>(),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true, mode: "date" }),
+    ...timestamps,
+  },
+  (table) => [uniqueIndex("patient_meal_readings_meal_idx").on(table.mealId)],
+);
+
+/**
+ * The words that REMI could not link to a food — REM-234 (Jamie, 2026-12-01,
+ * Q1). The operator reads the list in the console. No column names a patient
+ * or a meal: the word, an example as written, a count and two dates.
+ */
+export const unknownFoodTerms = pgTable(
+  "unknown_food_terms",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    term: text("term").notNull(),
+    example: text("example").notNull().default(""),
+    count: integer("count").notNull().default(1),
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    lastSeenAt: timestamp("last_seen_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("unknown_food_terms_term_idx").on(table.term),
+    check("unknown_food_terms_count_check", sql`${table.count} >= 1`),
   ],
 );

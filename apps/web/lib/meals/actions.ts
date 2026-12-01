@@ -3,10 +3,12 @@
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import {
+  confirmPatientMeal,
   isSessionReadError,
   issueMealRetryTicket,
   patientActor,
   planPatientMeal,
+  readPatientMeal,
   suggestAnotherMeal,
   suggestPlannedMeal,
   type PatientAccount,
@@ -27,6 +29,7 @@ import {
 } from "@/lib/patient-auth/session";
 import type {
   AnotherSuggestionState,
+  ConfirmMealState,
   PlanMealError,
   PlanMealState,
 } from "./state";
@@ -39,6 +42,11 @@ import type {
  *
  * REMI's answer follows the save (REM-102). The meal is recorded first: a
  * failed answer never removes it.
+ *
+ * Since REM-234, REMI reads the meal first and the page shows « J'ai compris :
+ * … ». The suggestion comes after « C'est bien ça » (`confirmMealAction`).
+ * When the model gives no reading, the page shows the alerts of the gate on
+ * the text and no answer, as before: the gate needs no model.
  */
 
 const failed = (error: PlanMealError): PlanMealState => ({
@@ -107,6 +115,32 @@ const suggestionFor = async (
   return null;
 };
 
+/**
+ * REMI's reading of the saved meal (REM-234), or null when it failed. The text
+ * comes from the meal's row: the service reads it.
+ */
+const readingFor = async (patientId: string, mealId: string) => {
+  try {
+    aiReady();
+    const read = await readPatientMeal(
+      patientActor(patientId),
+      patientId,
+      mealId,
+      { keepAlive: keepJournalAlive },
+    );
+    if (read.ok) {
+      return read.data.status === "unavailable" ? null : read.data;
+    }
+    console.error("[meals] no reading", { error: read.error });
+  } catch (error) {
+    // The name only: a message can quote the meal.
+    console.error("[meals] the reading failed", {
+      name: error instanceof Error ? error.name : "UnknownError",
+    });
+  }
+  return null;
+};
+
 export const planMealAction = async (
   _previous: PlanMealState,
   formData: FormData,
@@ -149,13 +183,77 @@ export const planMealAction = async (
     return failed("unavailable");
   }
 
+  const meal = { id: result.data.id, description: result.data.description };
+  const reading = await readingFor(patientId, result.data.id);
+  if (reading?.status === "understood") {
+    return { status: "understood", meal, items: reading.items };
+  }
+  if (reading?.status === "unclear") {
+    return { status: "unclear", meal };
+  }
+  // No reading: the gate reads the text, and the page says that REMI has no
+  // answer. The alerts need no model (D-30).
   const suggestion = await suggestionFor(patientId, result.data.description);
   return {
     status: "saved",
-    meal: { id: result.data.id, description: result.data.description },
+    meal,
     suggestion,
     retry: suggestion ? issueMealRetryTicket(result.data, suggestion) : null,
   };
+};
+
+/**
+ * « C'est bien ça » (REM-234, `saisie/05-relire`). A public endpoint: the meal
+ * id and the answer are caller input. The service reads the meal and its
+ * reading from the rows of the patient of the session, and refuses an answer
+ * that the page did not offer.
+ */
+export const confirmMealAction = async (
+  locale: unknown,
+  mealId: unknown,
+  answer: unknown,
+): Promise<ConfirmMealState> => {
+  if (typeof locale !== "string" || !isLocale(locale) || typeof mealId !== "string") {
+    return { status: "error" };
+  }
+  const account = await patientOrUnavailable(locale);
+  if (!account || (await patientLanding(account)) !== "home") {
+    return { status: "error" };
+  }
+  // No suggestion without the care consent (REM-43). The next page of the
+  // space sends the patient to the consent screen.
+  if (!(await careConsentHeld(account))) {
+    return { status: "error" };
+  }
+  const patientId = account.patientProfileId;
+  try {
+    aiReady();
+    const confirmed = await confirmPatientMeal(
+      patientActor(patientId),
+      patientId,
+      mealId,
+      answer,
+      undefined,
+      { keepAlive: keepJournalAlive },
+    );
+    if (confirmed.ok) {
+      const { entry, suggestion } = confirmed.data;
+      return {
+        status: "saved",
+        suggestion,
+        retry: issueMealRetryTicket(entry, suggestion),
+      };
+    }
+    // The code only: a message can quote the meal.
+    console.error("[meals] the meal was not confirmed", {
+      error: confirmed.error,
+    });
+  } catch (error) {
+    console.error("[meals] the confirmation failed", {
+      name: error instanceof Error ? error.name : "UnknownError",
+    });
+  }
+  return { status: "error" };
 };
 
 /**

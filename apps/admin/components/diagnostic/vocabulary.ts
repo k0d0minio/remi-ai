@@ -14,6 +14,7 @@ import type { Intent } from "@remi/ui/server";
 
 export const flowLabels: Record<string, string> = {
   meal: "Suggestion d'un repas",
+  saisie: "Lecture d'un repas",
 };
 
 export const triggerLabels: Record<RemiRunTrigger, string> = {
@@ -43,6 +44,11 @@ export const stageLabels: Record<string, string> = {
   "protocole/02-contradictions": "Contradictions du protocole",
   "meal/01-suggest": "Appel du modèle",
   "meal/02-control": "Contrôles du code",
+  "saisie/01-extraire": "Le modèle liste les aliments du texte",
+  "saisie/02-relier": "Liaison aux aliments de la base",
+  "saisie/03-choisir": "Le modèle choisit parmi les candidats",
+  "saisie/04-verifier": "Contrôle des choix",
+  "saisie/05-relire": "« J'ai compris » confirmé par la personne",
 };
 
 export const stageKindLabels: Record<RemiStageKind, string> = {
@@ -90,11 +96,21 @@ export const checkLabels: Record<string, string> = {
   "improvement-passes-gate": "L'aliment proposé passe la porte de compatibilité",
   "explanation-adds-no-exclusion": "La phrase ne nomme aucune autre exclusion",
   "improvement-is-new": "L'amélioration est différente de celle refusée",
+  // saisie (REM-234)
+  "items-in-text": "Chaque aliment extrait est dans le texte de la personne",
+  "candidates-from-base": "Chaque candidat est un aliment de la base",
+  "choice-in-candidates": "Chaque choix du modèle est dans la liste de son aliment",
+  "each-item-decided": "Chaque aliment ambigu a un choix",
+  "unknowns-queued": "Chaque mot inconnu est dans la liste à relire",
+  "choices-offered": "Chaque correction est une proposition de la page",
+  "patient-confirmed": "La personne a confirmé son repas",
 };
 
 /** The reason codes that the code writes. A code that is not here is shown as is. */
 export const reasonLabels: Record<string, string> = {
   not_applicable: "non applicable à cette exécution",
+  no_reply: "le modèle n'a pas répondu",
+  queue_error: "la liste des mots inconnus n'a pas été écrite",
   snapshot_invalid: "la version stockée n'est pas un instantané valide",
   breakdown_without_decision: "une répartition sans décision a été gardée",
   content_without_version: "du contenu sans version validée",
