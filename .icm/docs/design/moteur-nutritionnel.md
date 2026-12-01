@@ -406,8 +406,8 @@ patient sur les vraies données (REM-92), revérification au changement de profi
   contrôle 10 (titre répété en trois semaines) reste au plan de sept jours (REM-91). Une raison est un
   code d'une liste fermée, une place et un index : jamais un texte.
 - **Valeurs par défaut.** Sans niveau en cuisine : le niveau 1. Sans équipement : les plaques seulement
-  (Q2). REM-199 donne « plaques et four » par défaut dans son lecteur : quand il rend toujours une
-  valeur, la valeur par défaut du contrôle ne s'applique plus.
+  (Q2). Jamie, 2026-12-01 : « Hob only stays ». Le lecteur des réglages (REM-199) donne la même
+  valeur par défaut : les plaques seulement.
 - **Mots refusés** pour un antécédent de trouble alimentaire : une liste fixe dans le code (Q3), relue
   par Morgane plus tard.
 - **Lecture du mot « cru ».** Un nom CIQUAL dit « cru » d'un aliment que la recette cuit (« Saumon, cru,

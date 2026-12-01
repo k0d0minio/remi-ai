@@ -8,3 +8,4 @@ REM-199 (spec) donne « plaques et four » à un patient sans réponse. Q2 de RE
 
 ## F3. Les noms d'ingrédients et la porte
 La porte lit le nom de chaque ingrédient. Un nom CIQUAL complet (« Courgette, pulpe et peau, crue ») contient des mots que le lexique ne connaît pas : la porte rend `uncertain`, et le contrôle refuse. REM-194 doit écrire un nom court que le lexique lit (« courgette »).
+- decision: Jamie, 2026-12-01, in the chat: "Hob only stays". The default equipment of a patient with no answer is the hob only. REM-199 changes its reader default to match.
