@@ -88,6 +88,7 @@ export {
   foodDirectiveKinds,
   foodDirectiveTermKey,
   foodLimitLevels,
+  isIsoDay,
   joinFoodDirectiveTerms,
   splitFoodDirectiveTerms,
 } from "./food-directives";
@@ -185,6 +186,9 @@ export type {
 } from "./activation-email";
 export type { ActivationBlocker, ActivationRecap } from "./care-activation";
 export type { Contradiction, ContradictionId } from "@remi/agent";
+
+/** The foods that REMI can use for a patient on a day (REM-196). */
+export type { AllowedFoods } from "@remi/agent";
 export type {
   PatientChangeValue,
   WatchedPatientField,

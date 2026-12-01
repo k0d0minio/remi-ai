@@ -34,6 +34,13 @@ export type {
   ContradictionId,
 } from "../flows/protocole/02-contradictions/step";
 
+export {
+  allowedFoodsSchema,
+  allowedFoodsStep,
+  summariseAllowedFoods,
+} from "../flows/generation/01-aliments-permis/step";
+export type { AllowedFoods } from "../flows/generation/01-aliments-permis/step";
+
 export { mealControl } from "../flows/meal/02-control/step";
 export type { MealControlOutput } from "../flows/meal/02-control/step";
 

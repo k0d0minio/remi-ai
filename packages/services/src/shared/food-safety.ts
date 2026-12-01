@@ -15,7 +15,7 @@
  * gives the rule.
  *
  * The food names are names that the compatibility gate (REM-57) knows. A food
- * that the gate does not know (« requin », « marlin », « tartare ») needs no
+ * that the gate does not know (« requin », « marlin », « sushi ») needs no
  * entry: the gate never reads an unknown food as safe (D-30). The test proves
  * both facts.
  *
@@ -350,6 +350,9 @@ export const pregnancyExclusions = [
       "gibier",
       "viande",
       "viande hachée",
+      // The gate knows it since REM-234 (« américain », « steak tartare »).
+      // It is raw each time: « tartare » is a raw word too (REM-242).
+      "tartare",
     ],
     when: "raw",
     belgianSource: true,
@@ -446,7 +449,6 @@ export const pregnancyFoodsUnknownToTheGate = [
   "requin",
   "marlin",
   "rillettes",
-  "tartare",
   "sushi",
   "carpaccio",
   "gravlax",

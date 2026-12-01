@@ -220,6 +220,14 @@ describe("the pregnancy exclusions (Q5)", () => {
     }
   });
 
+  it("excludes a tartare as raw meat, now that the gate knows it (REM-242)", () => {
+    const rawMeat = pregnancyExclusions.find(
+      (exclusion) => exclusion.id === "viande-crue",
+    );
+    expect(rawMeat?.foods).toContain("tartare");
+    expect(pregnancyFoodsUnknownToTheGate).not.toContain("tartare");
+  });
+
   it("lists as unknown only foods that the gate never shows", () => {
     for (const food of pregnancyFoodsUnknownToTheGate) {
       expect(gateKnows(food), food).toBe(false);
