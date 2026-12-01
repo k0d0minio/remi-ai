@@ -10,7 +10,7 @@ Sign in as a patient, open Profil, then « Mes réglages en cuisine ». Answer �
 
 ## Acceptance criteria
 
-- Met (CI): the reader gives level 1, the basic equipment (plaques et four) and no cuisine with no answer.
+- Met (CI): the reader gives level 1, the basic equipment (plaques seules) and no cuisine with no answer.
 - Met (CI): the count of « Oui » gives the level, for 0, 1, 2 and 3.
 - Met (CI): the reader gives the ticked equipment, and the basic equipment when none is ticked.
 - Met (CI): the context block has « Niveau en cuisine », « Équipement » and « Cuisines préférées ».
@@ -19,7 +19,7 @@ Sign in as a patient, open Profil, then « Mes réglages en cuisine ». Answer �
 
 ## Decisions
 
-- Q1 to Q4: Jamie, chat, 2026-12-01, each default.
+- Q1 to Q4: Jamie, chat, 2026-12-01, each default. Q3 then changed to « Plaques seules » (Jamie, chat, 2026-12-01), the default of the REM-195 check.
 - `getPatientCookingProfileForGeneration` is in the service module and not in the server barrel. Recipe generation (REM-198, REM-91) imports it in the services package, or calls `resolveCookingProfile`.
 
 ## Blockers

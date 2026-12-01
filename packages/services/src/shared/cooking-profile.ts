@@ -61,13 +61,11 @@ export const kitchenEquipmentLabels: Record<KitchenEquipment, string> = {
 };
 
 /**
- * The equipment that REMI assumes when the patient ticked none: hob and oven
- * (Jamie, 2026-12-01, REM-199 Q3).
+ * The equipment that REMI assumes when the patient ticked none: the hob only
+ * (Jamie, 2026-12-01, REM-199 Q3: "Hob only stays"). The recipe check of
+ * REM-195 uses the same default.
  */
-export const basicKitchenEquipment: readonly KitchenEquipment[] = [
-  "oven",
-  "hob",
-];
+export const basicKitchenEquipment: readonly KitchenEquipment[] = ["hob"];
 
 export const cuisineStyles = [
   "everyday",

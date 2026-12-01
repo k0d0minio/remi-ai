@@ -646,7 +646,7 @@ renseigné ».
 - `equipment`: a short closed list. Oven, hob, microwave, blender, steamer.
 
 Decided for REM-199 (Jamie, 2026-12-01): the level is the number of « Oui » (0 or 1 gives
-level 1, 2 gives level 2, 3 gives level 3). The basic equipment is hob and oven. The cuisines
+level 1, 2 gives level 2, 3 gives level 3). The basic equipment is the hob only, as in the check of REM-195. The cuisines
 are a closed list. The one reader is `resolveCookingProfile` of
 `packages/services/src/shared/cooking-profile.ts`.
 

@@ -53,7 +53,7 @@ describe("the cooking profile of a patient", () => {
     expect(read.ok && read.data).toEqual({
       level: 1,
       levelIsDefault: true,
-      equipment: ["oven", "hob"],
+      equipment: ["hob"],
       equipmentIsDefault: true,
       cuisines: [],
     });
@@ -97,7 +97,7 @@ describe("the cooking profile of a patient", () => {
       systemActor,
       patientId,
     );
-    expect(resolved.ok && resolved.data.equipment).toEqual(["oven", "hob"]);
+    expect(resolved.ok && resolved.data.equipment).toEqual(["hob"]);
     expect(resolved.ok && resolved.data.equipmentIsDefault).toBe(true);
   });
 

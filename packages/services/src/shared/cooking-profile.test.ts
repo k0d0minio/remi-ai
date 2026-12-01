@@ -44,7 +44,7 @@ describe("the reader of generation", () => {
     ).toEqual({
       level: 1,
       levelIsDefault: true,
-      equipment: ["oven", "hob"],
+      equipment: ["hob"],
       equipmentIsDefault: true,
       cuisines: [],
     });

@@ -16,8 +16,8 @@
 - type: single
 - options: Plaques seules | Plaques et four | Plaques, four et micro-ondes
 - default: Plaques et four
-- answer: Plaques et four
-- note: answered in the chat
+- answer: Plaques seules
+- note: Changed from « Plaques et four » to match the REM-195 check (Jamie, 2026-12-01)
 
 ### Q4. Comment le patient indique-t-il ses cuisines préférées ?
 - type: single
