@@ -48,6 +48,19 @@ export type Technique = z.infer<typeof techniqueSchema>;
 
 const wordsSchema = z.array(frenchText(60)).max(12);
 
+/**
+ * One spice of a profile (REM-243): the word that the patient reads, and the
+ * CIQUAL code of its food. The assembler writes the code on the spice line, so
+ * the check and the gate read the spice as they read each other ingredient.
+ */
+export const profileSpiceSchema = z.object({
+  name: frenchText(60),
+  /** CIQUAL's `alim_code`. A test proves it exists in the CIQUAL table. */
+  foodCode: z.string().regex(/^[0-9]+$/, "a CIQUAL code is digits"),
+});
+
+export type ProfileSpice = z.infer<typeof profileSpiceSchema>;
+
 export const flavourProfileSchema = z.object({
   key: keySchema,
   title: frenchText(80),
@@ -55,7 +68,7 @@ export const flavourProfileSchema = z.object({
   description: frenchText(240),
   aromatics: wordsSchema,
   herbs: wordsSchema,
-  spices: wordsSchema,
+  spices: z.array(profileSpiceSchema).max(12),
   acids: wordsSchema.min(1),
   fats: wordsSchema.min(1),
 });

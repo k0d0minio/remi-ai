@@ -506,9 +506,11 @@ export type {
   StructuredRecipe,
 } from "./structured-recipe";
 export {
+  allowedProfilesOf,
   flavourProfiles,
   generationEnvironmentOf,
   isSkeletonSound,
+  profileSpicesAllowed,
   skeletonDataProblems,
   skeletonLevels,
   skeletonOf,
@@ -523,6 +525,7 @@ export {
 export type {
   FlavourProfile,
   GenerationEnvironment,
+  ProfileSpice,
   Skeleton,
   SkeletonProblem,
   SkeletonRatio,

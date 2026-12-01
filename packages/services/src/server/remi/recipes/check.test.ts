@@ -247,6 +247,72 @@ describe("checkGeneratedRecipes", () => {
     expect(recipeCheckSchema.parse(result)).toEqual(result);
   });
 
+  describe("the spices of the profile (REM-243)", () => {
+    const SPICES = [
+      ["11049", "paprika doux"],
+      ["11015", "poivre"],
+    ] as const;
+    const spiceFoods = new Map([
+      ...foods,
+      ...SPICES.map(([code, name]) => [code, record(code, name)] as const),
+    ]);
+    const allowedWith = (codes: readonly string[]): AllowedFoods => {
+      const base = allowedOf(ALL_CODES);
+      return {
+        ...base,
+        allowed: [
+          ...base.allowed,
+          ...SPICES.filter(([code]) => codes.includes(code)).map(
+            ([code, name]) => ({
+              code,
+              name,
+              marks: { favour: null, limit: null, season: true, guideline: null },
+            }),
+          ),
+        ],
+      };
+    };
+    const withSpices = (): GeneratedRecipe =>
+      changed((generated) => {
+        for (const [code, name] of SPICES) {
+          generated.recipe.ingredients.push({
+            quantity: null,
+            unit: null,
+            name,
+            note: "selon le goût",
+            foodCode: code,
+          });
+          generated.slots = [...generated.slots, null];
+        }
+        const last = stepOf(generated, 3);
+        last.text = "Ajouter le paprika doux et le poivre, mélanger et servir.";
+        last.uses = [0, 1, 2, 3, 4, 5, 6];
+      });
+
+    it("accepts a recipe whose spices are confirmed and allowed", () => {
+      const input = inputOf([withSpices()], {
+        foods: spiceFoods,
+        allowed: allowedWith(["11049", "11015"]),
+      });
+
+      expect(checkGeneratedRecipes(input).recipes[0]).toEqual({
+        status: "accepted",
+        reasons: [],
+      });
+    });
+
+    it("refuses the same recipe when a spice is not allowed", () => {
+      const input = inputOf([withSpices()], {
+        foods: spiceFoods,
+        allowed: allowedWith(["11049"]),
+      });
+
+      expect(reasonsOf(input)).toContainEqual(
+        reason("ingredients-allowed", "not-allowed", "ingredient", 6),
+      );
+    });
+  });
+
   it("refuses a food that is not in the list of the day", () => {
     const input = inputOf(undefined, {
       allowed: allowedOf(ALL_CODES.filter((code) => code !== "300")),

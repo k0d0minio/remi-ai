@@ -2,7 +2,7 @@
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { parseCiqualExport } from "../dist/db/index.js";
-import { nutrientComponents } from "../dist/shared/index.js";
+import { flavourProfiles, nutrientComponents } from "../dist/shared/index.js";
 import { readCiqualSource } from "./ciqual-source.mjs";
 
 /**
@@ -17,6 +17,9 @@ import { readCiqualSource } from "./ciqual-source.mjs";
  * group is represented, and within a group the foods chosen are the ones with
  * the most of the mapped components actually measured, so a ranking test has
  * something to rank.
+ *
+ * Each food that a flavour profile names (a spice, REM-243) is in the subset
+ * too, so a test proves that the code of the profile is a CIQUAL food.
  *
  * Deterministic means re-running it on the same export rewrites the same
  * bytes. Nothing about the output is hand-edited; to change it, change the
@@ -77,17 +80,34 @@ for (const food of foods) {
   }
 }
 
+/** The CIQUAL codes that the flavour profiles name: always in the subset. */
+const named = new Set(
+  flavourProfiles.flatMap((profile) =>
+    profile.spices.map((spice) => spice.foodCode),
+  ),
+);
+const missing = [...named].filter(
+  (code) => !foods.some((food) => food.code === code),
+);
+if (missing.length > 0) {
+  console.error(`[ciqual] a profile names a code that CIQUAL does not have: ${missing.join(", ")}`);
+  process.exit(1);
+}
+
 const chosen = [...groups.keys()]
   .sort()
-  .flatMap((groupCode) =>
-    [...groups.get(groupCode)]
-      .sort(
-        (a, b) =>
-          informativeness(b.code) - informativeness(a.code) ||
-          a.code.localeCompare(b.code),
-      )
-      .slice(0, perGroup),
-  );
+  .flatMap((groupCode) => {
+    const ranked = [...groups.get(groupCode)].sort(
+      (a, b) =>
+        informativeness(b.code) - informativeness(a.code) ||
+        a.code.localeCompare(b.code),
+    );
+    const top = ranked.slice(0, perGroup);
+    const kept = new Set(top.map((food) => food.code));
+    return ranked.filter(
+      (food) => kept.has(food.code) || named.has(food.code),
+    );
+  });
 
 /**
  * The nutrient rows are stored as `[value, marker, confidence, rawValue]`

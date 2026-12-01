@@ -75,13 +75,40 @@ const gate = (code: string, name: string, lexicon: string): GateFood => ({
   lexiconId: lexiconIdOfFoodName(lexicon),
 });
 
-/** One food for each required slot of the poêlée, and no liquid. */
+/**
+ * One food for each required slot of the poêlée, no liquid, and the spices of
+ * the profiles `mediterraneen` and `mexique_doux` (REM-243). The spices of
+ * `inde_doux` are not confirmed, so that profile is not offered.
+ */
+const SPICES = [
+  { gateFood: gate("11049", "Paprika, poudre", "paprika"), role: "herb_spice" },
+  { gateFood: gate("11015", "Poivre noir, poudre", "poivre"), role: "herb_spice" },
+  { gateFood: gate("11042", "Cumin, graine", "cumin"), role: "herb_spice" },
+] as const;
+
 const FOODS = [
   { gateFood: gate("20532", "Pois chiche, appertisé, égoutté", "pois chiche"), role: "protein" },
   { gateFood: gate("9100", "Riz blanc, cuit", "riz"), role: "starch" },
   { gateFood: gate("20009", "Poireau, cru", "poireau"), role: "vegetable" },
   { gateFood: gate("17270", "Huile d'olive vierge extra", "huile d'olive"), role: "fat" },
+  ...SPICES,
 ] as const;
+
+const SPICE_CODES = new Set<string>(SPICES.map((entry) => entry.gateFood.code));
+
+type ConfirmedFoods = Awaited<ReturnType<typeof listConfirmedCookableFoods>>;
+
+const confirmedOf = (
+  entries: readonly { gateFood: GateFood; role: string }[],
+): ConfirmedFoods =>
+  entries.map((entry) => ({
+    food: { subGroupNameFr: "" },
+    role: entry.role,
+    gateFood: entry.gateFood,
+    kitchenUnits: null,
+    confirmedAt: new Date("2026-11-01T00:00:00Z"),
+    confirmedByName: "Morgane",
+  })) as unknown as ConfirmedFoods;
 
 const CHOICE = {
   foods: {
@@ -220,16 +247,7 @@ beforeEach(() => {
       cuisines: [],
     },
   });
-  vi.mocked(listConfirmedCookableFoods).mockResolvedValue(
-    FOODS.map((entry) => ({
-      food: { subGroupNameFr: "" },
-      role: entry.role,
-      gateFood: entry.gateFood,
-      kitchenUnits: null,
-      confirmedAt: new Date("2026-11-01T00:00:00Z"),
-      confirmedByName: "Morgane",
-    })) as unknown as Awaited<ReturnType<typeof listConfirmedCookableFoods>>,
-  );
+  vi.mocked(listConfirmedCookableFoods).mockResolvedValue(confirmedOf(FOODS));
   vi.mocked(getFoodNutrients).mockResolvedValue([
     { componentCode: "328", value: 150, marker: "exact" },
     { componentCode: "25000", value: 7, marker: "exact" },
@@ -268,9 +286,13 @@ describe("generatePatientRecipe", () => {
     expect(row?.title).toBe("Poêlée de poireaux et pois chiches");
     const content = row?.content as { skeleton: string; ingredients: { name: string; foodCode: string | null }[]; steps: { text: string }[] };
     expect(content.skeleton).toBe(poelee.key);
-    const named = content.ingredients.filter((ingredient) => ingredient.foodCode !== null);
+    const named = content.ingredients.filter(
+      (ingredient) => ingredient.foodCode !== null && !SPICE_CODES.has(ingredient.foodCode),
+    );
     expect(named.map((ingredient) => ingredient.name).sort()).toEqual(
-      FOODS.map((entry) => entry.gateFood.name).sort(),
+      FOODS.filter((entry) => entry.role !== "herb_spice")
+        .map((entry) => entry.gateFood.name)
+        .sort(),
     );
     expect(content.steps.every((step) => step.text.startsWith("Fais revenir"))).toBe(true);
   });
@@ -350,6 +372,48 @@ describe("generatePatientRecipe", () => {
     const seen: ProviderRequest[] = [];
     registerTextProvider(provider(seen));
     vi.mocked(listConfirmedCookableFoods).mockResolvedValue([]);
+
+    const result = await generate();
+
+    expect(result).toMatchObject({ ok: false, error: "upstream_failed" });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("offers the model only the profiles whose spices are allowed (REM-243)", async () => {
+    const seen: ProviderRequest[] = [];
+    registerTextProvider(provider(seen));
+
+    await generate();
+
+    const choice = seen.find((request) =>
+      request.prompt.includes("Emplacements et options"),
+    );
+    expect(choice?.prompt).toContain("- mediterraneen :");
+    expect(choice?.prompt).toContain("- mexique_doux :");
+    expect(choice?.prompt).not.toContain("- inde_doux :");
+  });
+
+  it("writes the CIQUAL code of each spice on its line (REM-243)", async () => {
+    registerTextProvider(provider([]));
+    vi.mocked(checkGeneratedRecipes).mockReturnValue(accepted);
+
+    await generate();
+
+    const rows = vi.mocked(writeGeneratedRecipes).mock.calls[0]?.[2] ?? [];
+    const ingredients = rows.flatMap((row) =>
+      (row as { content: { ingredients: { name: string; foodCode: string | null }[] } })
+        .content.ingredients,
+    );
+    expect(ingredients.length).toBeGreaterThan(0);
+    expect(ingredients.filter(({ foodCode }) => foodCode === null)).toEqual([]);
+  });
+
+  it("makes nothing when no profile of the skeleton is allowed (REM-243, Q6)", async () => {
+    const seen: ProviderRequest[] = [];
+    registerTextProvider(provider(seen));
+    vi.mocked(listConfirmedCookableFoods).mockResolvedValue(
+      confirmedOf(FOODS.filter((entry) => entry.role !== "herb_spice")),
+    );
 
     const result = await generate();
 

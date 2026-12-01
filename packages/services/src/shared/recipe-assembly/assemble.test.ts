@@ -324,11 +324,26 @@ describe("assembleRecipe: the steps", () => {
     for (const spice of spices) {
       expect(spice.quantity).toBeNull();
       expect(spice.unit).toBeNull();
-      expect(spice.foodCode).toBeNull();
+      expect(spice.grams).toBeUndefined();
     }
+    // The CIQUAL code of each spice (REM-243).
+    expect(spices.map(({ foodCode }) => foodCode)).toEqual(["11048", "11015"]);
     expect(recipe.steps.map(({ text }) => text)).toContain(
       "Ajouter persil et les épices (noix de muscade et poivre), goûter et servir.",
     );
+  });
+
+  it("writes a code on each line, for each profile of each skeleton (REM-243)", () => {
+    for (const key of Object.keys(FOODS)) {
+      for (const profile of skeletonOf(key).profiles) {
+        for (const level of skeletonLevels(skeletonOf(key))) {
+          const { recipe } = assembled(inputOf(key, level, { profile }));
+          expect(
+            recipe.ingredients.filter(({ foodCode }) => foodCode === null),
+          ).toEqual([]);
+        }
+      }
+    }
   });
 
   it("adds no spice line when the steps never name the profile spices", () => {
