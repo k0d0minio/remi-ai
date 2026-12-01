@@ -212,6 +212,18 @@ export type {
   SpecialSituation,
 } from "./calculations";
 export {
+  enteredRiskFlags,
+  riskAgeKnown,
+  riskFlagLabel,
+  riskFlagLabels,
+  riskFlagsOf,
+} from "./risk-profile";
+export type {
+  EnteredRiskFlag,
+  RiskFlag,
+  RiskProfileEntry,
+} from "./risk-profile";
+export {
   energyEstimateParameters,
   energyGoalLabels,
   energyGoals,

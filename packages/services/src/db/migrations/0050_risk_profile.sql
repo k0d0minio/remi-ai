@@ -1,0 +1,2 @@
+ALTER TABLE "patient_profiles" ADD COLUMN "risk_eating_disorder" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+ALTER TABLE "patient_profiles" ADD COLUMN "risk_renal" boolean DEFAULT false NOT NULL;

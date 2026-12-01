@@ -301,6 +301,15 @@ export const patientProfiles = pgTable("patient_profiles", {
   specialSituation: text("special_situation"),
   /** The note behind the `other` situation. */
   specialSituationNote: text("special_situation_note"),
+  /**
+   * The two boxes of the risk profile that the practitioner ticks (REM-239):
+   * « Antécédent de trouble alimentaire » and « Maladie rénale ». A box never
+   * ticked and a box cleared are the same « non »: the profile has no « not
+   * entered » state. The pregnancy and the age flags are derived
+   * (`shared/risk-profile.ts`). Only an operator writes them.
+   */
+  riskEatingDisorder: boolean("risk_eating_disorder").notNull().default(false),
+  riskRenal: boolean("risk_renal").notNull().default(false),
   ...timestamps,
 });
 

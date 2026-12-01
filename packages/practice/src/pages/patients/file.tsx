@@ -12,6 +12,7 @@ import {
   getPatientInstruction,
   getPatientMealConfiguration,
   getPatientQuestionnaire,
+  getPatientRiskProfile,
   getPatientSummary,
   listArchivedMealEntries,
   listArchivedPantryEssentials,
@@ -55,6 +56,8 @@ import {
   missingOptionalFields,
   isIsoDay,
   patientFileLayout,
+  riskAgeKnown,
+  riskFlagsOf,
   todayAtPractice,
   type CalculationInput,
   type CalculationKind,
@@ -113,6 +116,7 @@ import {
 import { QuestionnaireFile } from "../../components/patients/questionnaire-file";
 import { QuickActions } from "../../components/patients/quick-actions";
 import { SafetyBlock } from "../../components/patients/safety-block";
+import { RiskProfileBlock } from "../../components/patients/file/risk-profile";
 import { SummaryBlock } from "../../components/patients/summary-block";
 import {
   consentChannelLabels,
@@ -397,6 +401,13 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
     actor,
     patient.id,
   );
+  // The risk profile (REM-239): the practitioner's two boxes, and the
+  // pregnancy and the age that the file derives, on the practice's today.
+  const riskProfile = await getPatientRiskProfile(actor, patient.id);
+  if (!riskProfile.ok) {
+    notFound();
+  }
+  const riskFlags = riskFlagsOf(riskProfile.data, today);
   // The target of each meal (REM-197): from the validated values only. A
   // value that needs a new validation is not a target (D-30).
   const validatedValueOf = (kind: "energy" | "protein") =>
@@ -427,10 +438,24 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
       }),
       empty: false,
       lead: (
-        <SafetyBlock
-          questionnaire={questionnaire.data}
-          medications={patient.medications}
-        />
+        <div className="flex flex-col gap-4">
+          <SafetyBlock
+            questionnaire={questionnaire.data}
+            medications={patient.medications}
+          />
+          <RiskProfileBlock
+            patientId={patient.id}
+            eatingDisorder={riskProfile.data.eatingDisorder}
+            renal={riskProfile.data.renal}
+            pregnancy={riskFlags.includes("grossesse")}
+            aged={
+              riskAgeKnown(riskProfile.data, today)
+                ? riskFlags.includes("75-ans-et-plus")
+                : null
+            }
+            readOnly={readOnly}
+          />
+        </div>
       ),
       body: (
         <QuestionnaireFile

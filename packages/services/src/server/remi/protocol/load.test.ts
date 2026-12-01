@@ -5,6 +5,7 @@ import type {
   PatientAllergen,
   PatientQuestionnaire,
 } from "../../../db/models/patient-questionnaire";
+import type { PatientCalculation } from "../../../db/models/patient-calculation";
 import type { PatientProfile } from "../../../db/models/patient-profile";
 import {
   createMemoryDatabase,
@@ -13,6 +14,7 @@ import {
 } from "../../../db/test-helpers";
 import { systemActor } from "../../../db/services/access";
 import { savePatientFoodDirectives } from "../../../db/services/patient-food-directives";
+import { setPatientRiskFlag } from "../../../db/services/patient-risk-profile";
 import { addPatientRecommendation } from "../../../db/services/patient-recommendations";
 import { createPatient } from "../../../db/services/patients";
 import { validateProtocol } from "../../../db/services/protocol-versions";
@@ -54,6 +56,27 @@ const draft = (
   durable: false,
   ...rest,
 });
+
+/** A validated calorie target with its « situation particulière » (REM-211). */
+const validateEnergyWithSituation = async (
+  patientId: string,
+  specialSituation: string,
+) => {
+  await getDatabase()
+    .collection<PatientCalculation>("patient_calculations")
+    .insert({
+      patientId,
+      kind: "energy",
+      estimatedValue: 2000,
+      estimateParameters: null,
+      estimatedAt: null,
+      validatedValue: 2200,
+      validationParameters: { specialSituation },
+      validatedAt: new Date(),
+      validatedBy: null,
+      needsRevalidation: false,
+    });
+};
 
 let patientId: string;
 
@@ -205,6 +228,39 @@ describe("the resolved protocol of a patient, read from the database", () => {
     ]);
     // The declaration of the patient stayed.
     expect(after.frame.diet.key).toBe("vegan");
+  });
+
+  it("has the risk profile of the file, with no new validation (REM-239)", async () => {
+    expect((await resolvedNow()).safety.riskProfile.flags).toEqual([]);
+    const version = (await resolvedNow()).protocolVersion?.number;
+
+    await setPatientRiskFlag(
+      holder,
+      patientId,
+      practitioner,
+      "trouble-alimentaire",
+      true,
+    );
+    await setPatientRiskFlag(holder, patientId, practitioner, "renal", true);
+    await getDatabase()
+      .collection<ProfileRow & { birthDate: string }>("patient_profiles")
+      // 76 years old on TODAY.
+      .update(patientId, { birthDate: "1950-06-15" });
+    await validateEnergyWithSituation(patientId, "pregnancy_1");
+
+    const all = await resolvedNow();
+    expect(all.protocolVersion?.number).toBe(version);
+    expect(all.safety.riskProfile.flags).toEqual([
+      "grossesse",
+      "trouble-alimentaire",
+      "renal",
+      "75-ans-et-plus",
+    ]);
+
+    await setPatientRiskFlag(holder, patientId, practitioner, "renal", false);
+    expect((await resolvedNow()).safety.riskProfile.flags).not.toContain(
+      "renal",
+    );
   });
 
   it("answers as a missing file for an actor who does not hold the file", async () => {

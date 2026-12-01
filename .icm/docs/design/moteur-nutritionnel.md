@@ -322,7 +322,8 @@ patient sur les vraies données (REM-92), revérification au changement de profi
   travail : l'ensemble le plus strict gagne (décision du 2026-12-01 transmise par le coordinateur, à
   enregistrer ; constat F3 de `.icm/runs/rem-212/findings.md`). Chaque éviction a sa source (`validated`
   ou `live`). Les contradictions lisent la version validée seulement. Le niveau 5 n'a pas encore de
-  source : `loadProtocolSources` donne des préférences vides, et le profil à risque (N6) aussi.
+  source : `loadProtocolSources` donne des préférences vides. Le profil à risque (N6) a sa source
+  depuis REM-239 (voir « 9 sexies »).
 - **Répartition.** `protocol_versions.snapshot.macroSplit` est une clé optionnelle du schéma. Aucun code
   ne l'écrit avant l'écran de la répartition (`genotype-macro-split/macro-split-proposal`). Une ligne
   `required` ou `practitioner` sans décision est absente du protocole résolu.
@@ -375,6 +376,22 @@ patient sur les vraies données (REM-92), revérification au changement de profi
   règle ne permet pas pour le repas. Le niveau du patient reste le contrôle du planificateur.
 - **Console.** « Canevas » (`/skeletons`) et la section « Recettes » du dossier (recettes générées,
   pour le praticien seulement, Q4).
+
+## 9 sexies. Le profil à risque (REM-239, 2026-12-01)
+
+- Le praticien coche deux cases sur le dossier : « Antécédent de trouble alimentaire » et « Maladie
+  rénale » (`patient_profiles.risk_eating_disorder`, `risk_renal`). Seul un compte praticien qui tient
+  le dossier les change. Le patient ne voit jamais le profil (Q4).
+- « Grossesse » vient de la situation particulière de l'objectif calorique validé (un trimestre de
+  grossesse, Q1). Rien n'écrit `patient_profiles.special_situation` : le profil ne lit pas cette colonne. « 75 ans ou plus »
+  vient de la date de naissance, à la date du protocole résolu (Q2). Sans date de naissance, pas de
+  drapeau, et le dossier montre « Date de naissance non renseignée ».
+- Le protocole résolu lit le profil en direct, comme une allergie : aucune nouvelle validation. Le
+  niveau 1 donne `safety.riskProfile.flags` : `grossesse`, `trouble-alimentaire`, `renal`,
+  `75-ans-et-plus`. Le choix de la relecture reste vide jusqu'à REM-202 (Q3) : un profil à risque bloque
+  donc la génération des recettes, pas la suggestion.
+- Chaque changement écrit `patient.risk_profile_changed`. L'événement nomme la case, jamais sa valeur :
+  le journal d'audit ne garde aucune donnée de santé (Jamie, 2026-12-01).
 
 ## 10. Ce que ce design ne fait pas
 
