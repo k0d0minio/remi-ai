@@ -209,14 +209,15 @@ export {
   energyTarget,
   energyTargetBounds,
   energyTargetDefaults,
-  energyTargetEntries,
+  energyTargetGap,
+  LARGE_DEFICIT_PCT,
   energyTargetParameters,
   restingMetabolismSexConstants,
 } from "./energy";
 export type {
   EnergyGoal,
+  EnergyTargetAlert,
   EnergyTargetDefaults,
-  EnergyTargetEntry,
 } from "./energy";
 export {
   defaultProteinCoefficient,
