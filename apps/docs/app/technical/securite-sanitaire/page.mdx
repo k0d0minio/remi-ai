@@ -1,0 +1,72 @@
+# Sécurité sanitaire
+
+Les règles de sécurité sanitaire de REMI vivent dans un seul fichier : `packages/services/src/shared/food-safety.ts`
+(REM-237). Chaque règle donne sa source officielle, l’adresse de la source et la date de lecture. Le contrôle des
+recettes (REM-195) et le plan de la semaine (REM-91) lisent ce fichier. Le fichier ne refuse aucune recette.
+
+Règle de source (Jamie, 2026-12-01) : la valeur officielle la plus stricte gagne. L’ordre de recherche est l’AFSCA,
+le Conseil Supérieur de la Santé et Sciensano, puis l’EFSA, l’ANSES et santé.fr, puis Santé Canada, l’USDA FSIS,
+le NHS et Food Standards Scotland. Aucun texte belge ne donne de température à cœur. Toutes les sources ont été lues
+le 2026-12-01.
+
+## Températures à cœur
+
+Une étape de cuisson d’une recette peut porter une température à cœur (`coreTemperatureC`, de 50 à 100 °C). Une
+recette de la bibliothèque n’en a pas.
+
+| Règle                                          | Minimum à cœur | Source       |
+| ---------------------------------------------- | -------------- | ------------ |
+| Volaille en morceaux ou hachée                 | 74 °C          | Santé Canada |
+| Volaille entière                               | 82 °C          | Santé Canada |
+| Viande hachée (bœuf, veau, agneau, porc)       | 71 °C          | Santé Canada |
+| Pièce entière de bœuf, de veau ou d’agneau     | 63 °C          | Santé Canada |
+| Pièce entière de porc                          | 71 °C          | Santé Canada |
+| Plat à base d’œufs                             | 74 °C          | Santé Canada |
+| Poisson                                        | 70 °C          | Santé Canada |
+| Crustacés et mollusques                        | 74 °C          | Santé Canada |
+| Restes réchauffés                              | 74 °C          | Santé Canada |
+
+**Grossesse** : toute viande est bien cuite, sans rose, à 70 °C au moins (santé.fr, ANSES). La règle relève une
+pièce de viande rouge de 63 °C à 70 °C. Elle ne s’applique qu’au profil grossesse, pas aux autres profils à risque.
+
+## Riz cuit
+
+Les spores de *Bacillus cereus* résistent à la cuisson (Food Standards Scotland). Le riz cuit est refroidi dans
+l’heure, mangé ou réchauffé dans les 24 heures, et réchauffé une seule fois. Le plan de la semaine applique la règle
+au riz cuit à l’avance.
+
+## Grossesse : aliments exclus
+
+| Exclusion                                          | Quand         | Sources                        |
+| -------------------------------------------------- | ------------- | ------------------------------ |
+| Lait cru et produits au lait cru                   | cru           | Sciensano, santé.fr, NHS       |
+| Fromage à pâte molle ou persillée, même pasteurisé | toujours      | Sciensano, santé.fr            |
+| Viande crue ou peu cuite                           | cru           | Sciensano, santé.fr, NHS       |
+| Charcuterie crue ou fumée                          | cru           | Sciensano, NHS                 |
+| Foie et produits de foie                           | toujours      | NHS                            |
+| Poisson fumé                                       | toujours      | Sciensano, santé.fr            |
+| Poisson cru                                        | cru           | Sciensano, NHS                 |
+| Fruits de mer et coquillages crus                  | cru           | santé.fr, NHS                  |
+| Œuf cru ou coulant                                 | cru           | Sciensano, santé.fr, NHS       |
+| Mayonnaise maison                                  | toujours      | Sciensano, santé.fr            |
+| Espadon, requin et marlin                          | toujours      | NHS                            |
+
+« Cru » veut dire : le nom ou la note de l’ingrédient contient un mot de cru (« cru », « tartare », « coulant »…),
+ou aucune étape de cuisson n’utilise l’aliment. La porte de compatibilité ignore « cru » : le contrôle des recettes
+lit ces mots lui-même.
+
+Chaque exclusion nomme des aliments que la porte de compatibilité connaît. Un aliment que la porte ne connaît pas
+(« requin », « marlin », « tartare ») n’a pas besoin d’entrée : la porte ne lit jamais un aliment inconnu comme sûr
+(D-30). Un test le prouve.
+
+Les limites par semaine de la grossesse (thon, poissons gras, caféine) ne sont pas dans ce fichier.
+
+## Sources
+
+- Santé Canada, [Températures de cuisson sécuritaires](https://www.canada.ca/fr/sante-canada/services/conseils-generaux-salubrite/temperatures-securitaires-cuisson-interne.html)
+- Food Standards Scotland, [Food storage — Rice](https://www.foodstandards.gov.scot/consumers/food-safety/at-home/rice)
+- NHS, [Foods to avoid in pregnancy](https://www.nhs.uk/pregnancy/keeping-well/foods-to-avoid/)
+- Santé publique France, [Quels aliments éviter quand on est enceinte ?](https://www.sante.fr/node/7070507)
+- Sciensano, [Fiche informative Listeria (MATRA), juillet 2016](https://matra.sciensano.be/fiches/Listeria.pdf)
+- ANSES, [Éviter les toxi-infections alimentaires](https://www.anses.fr/fr/content/eviter-les-toxi-infections-alimentaires-en-confinement-les-bonnes-pratiques) :
+  la page demande une vérification anti-robot, et la valeur de 70 °C vient du résumé du moteur de recherche.
