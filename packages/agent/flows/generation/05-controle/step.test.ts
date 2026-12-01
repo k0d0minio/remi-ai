@@ -21,7 +21,7 @@ const refused: RecipeCheck = {
   day: { status: "accepted", reasons: [] },
 };
 
-describe("generation/02-controle", () => {
+describe("generation/05-controle", () => {
   it("is a code step that the caller tries again one time", () => {
     expect(recipeCheckStep.contract.kind).toBe("code");
     expect(recipeCheckStep.contract.onFailure).toBe("retry-once");
