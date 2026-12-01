@@ -295,7 +295,9 @@ describe("assembleRecipe: the quantities", () => {
 
   it("writes each slot in grams with its CIQUAL code", () => {
     const { recipe } = assembled(inputOf("poelee_legumineuse_cereale", 2));
-    const weighed = recipe.ingredients.filter(({ foodCode }) => foodCode);
+    const weighed = recipe.ingredients.filter(
+      ({ note }) => note !== SPICE_NOTE,
+    );
     expect(weighed).toHaveLength(7);
     for (const line of weighed) {
       expect(line.unit).toBe("g");

@@ -9,10 +9,13 @@ import type { FlavourProfile } from "./schema";
  * REMI drafted these values. The practitioner reads them with each skeleton
  * that names them, and verifies them with it (Jamie, 2026-12-01, Q3).
  *
- * Each spice is a CIQUAL food (REM-243). The word is what the patient reads.
- * Two spices of the first draft have no CIQUAL food, so they name the nearest
- * one (REM-243, Q2): « garam masala doux » is « curry doux » (Curry, poudre),
- * and « paprika fumé doux » is « paprika doux » (Paprika, poudre).
+ * Each spice is a CIQUAL food (REM-243). The word is what the patient reads,
+ * and the compatibility gate reads it too, so it is a word of the gate's
+ * lexicon. Two spices of the first draft have no CIQUAL food, so they name
+ * the nearest one (REM-243, Q2): « garam masala doux » is « curry » (Curry,
+ * poudre), and « paprika fumé doux » is « paprika » (Paprika, poudre). « paprika
+ * doux » of the Mediterranean profile is « paprika »: « doux » is not a word
+ * of the lexicon, and the gate refuses a word that it does not know.
  */
 /** The CIQUAL code of each spice food (Ciqual 2025). */
 const SPICE = {
@@ -64,7 +67,7 @@ export const flavourProfiles: readonly FlavourProfile[] = [
     aromatics: ["ail", "oignon", "tomate"],
     herbs: ["basilic", "origan", "romarin", "persil"],
     spices: [
-      { name: "paprika doux", foodCode: SPICE.paprika },
+      { name: "paprika", foodCode: SPICE.paprika },
       { name: "poivre", foodCode: SPICE.poivre },
     ],
     acids: ["citron", "vinaigre balsamique"],
@@ -80,7 +83,7 @@ export const flavourProfiles: readonly FlavourProfile[] = [
     spices: [
       { name: "cumin", foodCode: SPICE.cumin },
       { name: "curcuma", foodCode: SPICE.curcuma },
-      { name: "curry doux", foodCode: SPICE.curry },
+      { name: "curry", foodCode: SPICE.curry },
     ],
     acids: ["citron vert"],
     fats: ["huile de colza"],
@@ -89,12 +92,12 @@ export const flavourProfiles: readonly FlavourProfile[] = [
     key: "mexique_doux",
     title: "Mexique, version douce",
     description:
-      "Les saveurs d'un chili sans piment fort : cumin, paprika doux, coriandre et citron vert.",
+      "Les saveurs d'un chili sans piment fort : cumin, paprika, coriandre et citron vert.",
     aromatics: ["oignon", "poivron", "ail"],
     herbs: ["coriandre", "origan"],
     spices: [
       { name: "cumin", foodCode: SPICE.cumin },
-      { name: "paprika doux", foodCode: SPICE.paprika },
+      { name: "paprika", foodCode: SPICE.paprika },
     ],
     acids: ["citron vert"],
     fats: ["huile de colza"],

@@ -249,7 +249,7 @@ describe("checkGeneratedRecipes", () => {
 
   describe("the spices of the profile (REM-243)", () => {
     const SPICES = [
-      ["11049", "paprika doux"],
+      ["11049", "paprika"],
       ["11015", "poivre"],
     ] as const;
     const spiceFoods = new Map([
@@ -285,7 +285,7 @@ describe("checkGeneratedRecipes", () => {
           generated.slots = [...generated.slots, null];
         }
         const last = stepOf(generated, 3);
-        last.text = "Ajouter le paprika doux et le poivre, mélanger et servir.";
+        last.text = "Ajouter le paprika et le poivre, mélanger et servir.";
         last.uses = [0, 1, 2, 3, 4, 5, 6];
       });
 

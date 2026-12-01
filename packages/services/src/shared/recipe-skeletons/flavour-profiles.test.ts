@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lexiconIdOfFoodName } from "../../ai/compatibility";
 import { ciqualFixture } from "../../db/fixtures/ciqual";
 import { flavourProfiles } from "./flavour-profiles";
 import { allowedProfilesOf, profileSpicesAllowed, skeletonOf } from "./index";
@@ -32,6 +33,12 @@ describe("the spices of the flavour profiles (REM-243)", () => {
         names.get(spice.foodCode),
         `${spice.profile}: ${spice.name}`,
       ).toBe(CIQUAL_NAMES[spice.foodCode]);
+    }
+  });
+
+  it("each spice word is a word of the gate's lexicon", () => {
+    for (const spice of spices) {
+      expect(lexiconIdOfFoodName(spice.name), `${spice.profile}: ${spice.name}`).not.toBeNull();
     }
   });
 
