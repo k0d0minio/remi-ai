@@ -87,6 +87,24 @@ export {
   splitFoodDirectiveTerms,
 } from "./food-directives";
 export {
+  cookedRiceRule,
+  coreTemperatureRules,
+  foodSafetySources,
+  minCoreTemperatureFor,
+  PREGNANCY_FLAG,
+  pregnancyExclusions,
+  pregnancyFoodsUnknownToTheGate,
+  pregnancyMeatRule,
+  RAW_WORDS,
+} from "./food-safety";
+export type {
+  CoreTemperatureRule,
+  CoreTemperatureRuleId,
+  FoodSafetySource,
+  PregnancyExclusion,
+  PregnancyExclusionWhen,
+} from "./food-safety";
+export {
   LIFESTYLE_ADVICE_DETAILS_MAX,
   LIFESTYLE_ADVICE_TEXT_MAX,
   isLifestyleAdviceKey,
