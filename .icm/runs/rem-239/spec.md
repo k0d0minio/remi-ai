@@ -23,7 +23,7 @@ sécurité. Elle montre quatre lignes :
 - **Maladie rénale** : une case que le praticien coche ou décoche.
 - **75 ans ou plus** : calculé depuis la date de naissance (Q2).
 
-Le praticien enregistre le changement. Chaque changement garde qui l'a fait et quand, dans le
+Le praticien enregistre le changement. Chaque changement garde qui l'a fait, quand et quelle ligne, dans le
 journal d'audit. Le changement s'applique tout de suite, comme une allergie : il n'attend pas
 une nouvelle validation du protocole (sécurité, niveau 1).
 
@@ -41,7 +41,7 @@ Le choix de la relecture reste vide (Q3). Le patient ne voit jamais son profil (
 - [ ] Le protocole résolu d'un patient avec les quatre lignes actives contient les quatre identifiants dans `safety.riskProfile.flags`. Sans ligne active, la liste est vide. Un test le prouve. (verify: CI)
 - [ ] Un changement du profil est visible dans le protocole résolu suivant, sans nouvelle validation du protocole. Un test le prouve. (verify: CI)
 - [ ] Une écriture du profil par un compte patient, ou par un praticien sans accès au patient, est refusée. Un test le prouve. (verify: CI)
-- [ ] Chaque changement enregistré écrit un événement d'audit avec l'auteur et les valeurs avant et après. Un test le prouve. (verify: CI)
+- [ ] Chaque changement enregistré écrit un événement d'audit avec l'auteur et le nom de chaque ligne changée, jamais sa valeur : le journal d'audit ne garde aucune donnée de santé. Un test le prouve. (verify: CI)
 - [ ] Aucune page du patient ne montre le profil à risque. (verify: agent)
 - [ ] La vue de diagnostic de la console montre les drapeaux du profil dans le protocole résolu d'une exécution. (verify: agent)
 
@@ -67,3 +67,4 @@ Jamie, 2026-12-01, in the chat. Each answer is the default of the spec.
 - Q2: « 75 ans ou plus » est calculé depuis la date de naissance.
 - Q3: le choix de la relecture reste à REM-202.
 - Q4: le patient ne voit jamais son profil à risque.
+- Audit (révision du 2026-12-01, Jamie, dans le chat : « Field names only ») : l'événement nomme la ligne changée, jamais sa valeur, comme la réponse « Maladie cœliaque confirmée ».
