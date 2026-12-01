@@ -23,7 +23,7 @@ du poids pour les cinq nutriments ; la couverture est dite sous le tableau.
 ## How to test
 
 Ouvrez une recette dont un petit ingrédient n'a pas d'aliment CIQUAL, par exemple 5 g de sel.
-Le tableau donne les totaux, et une ligne dessous dit « Données CIQUAL pour 98 % du poids des
+Le tableau donne les totaux, et une ligne dessous dit « Données CIQUAL pour … % du poids des
 ingrédients ». Ajoutez 100 g d'un ingrédient sans aliment CIQUAL : les totaux disent « Non
 calculé ».
 
