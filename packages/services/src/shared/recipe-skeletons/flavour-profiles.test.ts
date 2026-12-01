@@ -38,7 +38,10 @@ describe("the spices of the flavour profiles (REM-243)", () => {
 
   it("each spice word is a word of the gate's lexicon", () => {
     for (const spice of spices) {
-      expect(lexiconIdOfFoodName(spice.name), `${spice.profile}: ${spice.name}`).not.toBeNull();
+      expect(
+        lexiconIdOfFoodName(spice.name),
+        `${spice.profile}: ${spice.name}`,
+      ).not.toBeNull();
     }
   });
 

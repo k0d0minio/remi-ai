@@ -366,7 +366,7 @@ describe("assembleRecipe: the steps", () => {
     expect(recipe.steps.map(({ text }) => text)).toEqual([
       "Rincer et égoutter pois chiches en conserve.",
       "Chauffer huile d'olive dans une grande poêle. Ajouter courgette surgelés, puis cuire en remuant.",
-      "Ajouter pois chiches, riz complet précuite et les épices (paprika doux et poivre). Chauffer en remuant.",
+      "Ajouter pois chiches, riz complet précuite et les épices (paprika et poivre). Chauffer en remuant.",
     ]);
   });
 
