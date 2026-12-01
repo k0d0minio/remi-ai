@@ -9,3 +9,9 @@
 ## F2. The 0048 snapshot stored the default of `remi_stage_records.attempt` as a string (2026-12-01)
 
 - `drizzle-kit generate` added `ALTER COLUMN "attempt" SET DEFAULT 1` to 0049. The database already has that default (0048 creates it). The line is a no-op, so 0049 does not have it. The 0049 snapshot stores the default as a number, so the next migration does not repeat it.
+
+## F3. `ci-status.sh --watch` reported GREEN on a red commit (2026-12-01, blueprint fault)
+
+- `gh pr ready 269` made two `ci.yml` runs on d18504c: one `skipped` (the draft event) and one `failure`. `ci-status.sh 269 --watch` printed `RESULT: GREEN` with `code ok`.
+- Two tests of `@remi/services` failed on that commit. The build stop report said CI GREEN, and that was wrong. Jamie ticked Ready to merge after that report.
+- `.icm/_system/` belongs to the blueprint: this repo does not change it. The operator reports it to the blueprint.
