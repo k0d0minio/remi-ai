@@ -352,6 +352,8 @@ const sentences: Readonly<Record<string, string>> = {
     "Choisissez au moins un repas pour cette recette.",
   "the number of portions runs from 1 to 50":
     "Le nombre de portions va de 1 à 50.",
+  "the energy and protein targets must be above 0":
+    "Les objectifs d'énergie et de protéines du repas doivent être supérieurs à 0.",
   "a time runs from 0 to 1440 minutes":
     "Un temps s'écrit en minutes, de 0 à 1440.",
   "that quantity is not valid": "Cette quantité n'est pas valide.",
