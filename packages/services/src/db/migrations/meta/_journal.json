@@ -358,6 +358,13 @@
       "when": 1796092132534,
       "tag": "0050_risk_profile",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1796134965872,
+      "tag": "0051_cooking_profile",
+      "breakpoints": true
     }
   ]
 }
