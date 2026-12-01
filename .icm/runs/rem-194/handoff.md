@@ -2,16 +2,16 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+Jamie répond à Q1-Q4 sur la carte du HUD, coche **Spec approved** sur la pull request #275, puis dit `build REM-194`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+Rien à tester dans un navigateur : l'assemblage est une fonction sans écran. Lire le run `ci` : les tests des trois canevas, à chaque niveau, passent.
 
 ## Blockers
 
-- none
+- Q1-Q4 attendent une réponse (HUD). Spec approved n'est pas coché.
 
 ## Do not touch
 
-- none
+- Les types partagés (`structuredRecipeSchema`, le schéma des canevas, les nutriments) : REM-198 et REM-195 les lisent aussi.
