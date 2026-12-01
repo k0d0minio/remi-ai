@@ -52,6 +52,11 @@ export type {
   MealImprovementKind,
   MealSuggestion,
 } from "./meal-suggestion";
+export type {
+  MealItemAnswer,
+  MealReadingResult,
+  MealUnderstoodItem,
+} from "./meal-understanding";
 export { isWatchedPatientField, watchedPatientFields } from "./patient-changes";
 export {
   comparePatientChangesForReview,

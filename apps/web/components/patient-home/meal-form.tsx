@@ -9,6 +9,7 @@ import type { Content } from "@/lib/content/types";
 import { planMealAction } from "@/lib/meals/actions";
 import { initialPlanMealState, type PlanMealState } from "@/lib/meals/state";
 import { MealExchange } from "./meal-exchange";
+import { MealUnderstanding } from "./meal-understanding";
 
 type Props = {
   locale: Locale;
@@ -35,13 +36,42 @@ export const MealForm = ({ locale, labelledBy, content }: Props) => {
   const [state, formAction, pending] = useActionState(
     async (previous: PlanMealState, formData: FormData) => {
       const next = await planMealAction(previous, formData);
-      if (next.status === "saved") {
+      if (next.status === "saved" || next.status === "understood") {
         setText("");
       }
       return next;
     },
     initialPlanMealState,
   );
+
+  // « Modifier mon texte » (REM-234): the field opens again with the text.
+  const editText = (mealId: string, previous: string) => {
+    setText(previous);
+    setClosedMealId(mealId);
+  };
+
+  if (state.status === "understood" && state.meal.id !== closedMealId) {
+    return (
+      <div role="status" className="flex flex-col gap-4">
+        <MealUnderstanding
+          key={state.meal.id}
+          locale={locale}
+          meal={state.meal}
+          items={state.items}
+          content={content}
+          onEditText={(previous) => editText(state.meal.id, previous)}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={() => setClosedMealId(state.meal.id)}
+        >
+          {content.saved.another}
+        </Button>
+      </div>
+    );
+  }
 
   if (state.status === "saved" && state.meal.id !== closedMealId) {
     return (
@@ -66,7 +96,14 @@ export const MealForm = ({ locale, labelledBy, content }: Props) => {
     );
   }
 
-  const error = state.status === "error" ? content.errors[state.error] : null;
+  const unclear =
+    state.status === "unclear" && state.meal.id !== closedMealId;
+  const error =
+    state.status === "error"
+      ? content.errors[state.error]
+      : unclear
+        ? content.understanding.unclear
+        : null;
   const remaining = PLANNED_MEAL_MAX_LENGTH - text.length;
   const describedBy = [
     `${FIELD_ID}-hint`,

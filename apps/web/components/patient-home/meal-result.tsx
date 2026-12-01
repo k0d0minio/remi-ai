@@ -135,6 +135,8 @@ export const MealResult = ({
   const texts = content.suggestion;
   const alerts = suggestion?.alerts ?? [];
   const traces = suggestion?.traces ?? [];
+  // REM-234: an item that REMI could not check is never shown as safe.
+  const unchecked = suggestion?.unchecked ?? [];
   // With no answer on the safety data, REMI knows nothing: the advice shows.
   const checkIngredients = suggestion?.checkIngredients ?? true;
 
@@ -144,7 +146,7 @@ export const MealResult = ({
         <Typography as="h2" size="lg" weight="semibold">
           {content.title}
         </Typography>
-        {alerts.length > 0 || traces.length > 0 ? (
+        {alerts.length > 0 || traces.length > 0 || unchecked.length > 0 ? (
           <Alert variant="warning">
             <AlertTitle>{texts.alertTitle}</AlertTitle>
             <AlertDescription className="text-foreground">
@@ -155,6 +157,11 @@ export const MealResult = ({
               ))}
               {traces.map((food) => (
                 <p key={`trace:${food}`}>{fill(texts.trace, { food })}</p>
+              ))}
+              {unchecked.map((food) => (
+                <p key={`unchecked:${food}`}>
+                  {fill(texts.unchecked, { food })}
+                </p>
               ))}
             </AlertDescription>
           </Alert>
