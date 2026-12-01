@@ -1,5 +1,5 @@
 # Status rem-194
 
-- phase: define
-- blocked: no — waits for Spec approved
+- phase: build
+- blocked: no
 - updated: 2026-12-01
