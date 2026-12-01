@@ -246,6 +246,29 @@ describe("patientContextText", () => {
     expect(text).not.toContain("améliorer l'énergie");
   });
 
+  it("renders the cooking profile after the budget (REM-199)", () => {
+    const text = patientContextText({
+      ...full,
+      profile: {
+        ...full.profile,
+        cookingLevel: "Je me débrouille",
+        kitchenEquipment: "Four, Micro-ondes",
+        cuisinePreferences: "Méditerranéenne",
+      },
+    });
+
+    expect(text).toContain(
+      "- Budget : économique\n- Niveau en cuisine : Je me débrouille\n- Équipement : Four, Micro-ondes\n- Cuisines préférées : Méditerranéenne",
+    );
+  });
+
+  it("renders no cooking line when the profile has none", () => {
+    const text = patientContextText(full);
+
+    expect(text).not.toContain("Niveau en cuisine");
+    expect(text).not.toContain("Cuisines préférées");
+  });
+
   it("is pure — the same input twice gives the same text", () => {
     expect(patientContextText(full)).toBe(patientContextText(full));
   });

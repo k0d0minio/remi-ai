@@ -209,7 +209,6 @@ export {
 } from "../db/services/patient-meal-configuration";
 export {
   getPatientCookingProfile,
-  getPatientCookingProfileForGeneration,
   setPatientCookingProfile,
 } from "../db/services/patient-cooking-profile";
 export {

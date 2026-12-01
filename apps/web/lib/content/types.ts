@@ -314,6 +314,40 @@ export type Content = {
    * headings are Morgane's. The recommendations themselves are the
    * practitioner's text and are not in this dictionary.
    */
+  /**
+   * « Mes réglages en cuisine » at `/profil/cuisine` (REM-199): the three
+   * questions of the level, the equipment and the preferred cuisines. The
+   * questions and the options are the vocabulary of `@remi/services/shared`.
+   */
+  patientCooking: {
+    metaTitle: string;
+    title: string;
+    intro: string;
+    /** The entry on the Profil tab, and the line below it. */
+    profileEntry: string;
+    profileEntryHint: string;
+    backToProfile: string;
+    levelTitle: string;
+    yes: string;
+    no: string;
+    /** `{level}` is the level's name. */
+    levelResult: string;
+    /** Under the level when no question has an answer. */
+    levelDefault: string;
+    equipmentTitle: string;
+    /** `{list}` is the basic equipment. */
+    equipmentDefault: string;
+    cuisinesTitle: string;
+    cuisinesHint: string;
+    save: string;
+    saving: string;
+    saved: string;
+    unavailable: string;
+    errors: {
+      signed_out: string;
+      unavailable: string;
+    };
+  };
   patientRecommendations: {
     metaTitle: string;
     title: string;

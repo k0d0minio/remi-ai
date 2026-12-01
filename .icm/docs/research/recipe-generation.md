@@ -645,6 +645,11 @@ renseigné ».
   viande ou un poisson cru ? », « Sais-tu préparer une sauce ? ». The answers give the level.
 - `equipment`: a short closed list. Oven, hob, microwave, blender, steamer.
 
+Decided for REM-199 (Jamie, 2026-12-01): the level is the number of « Oui » (0 or 1 gives
+level 1, 2 gives level 2, 3 gives level 3). The basic equipment is hob and oven. The cuisines
+are a closed list. The one reader is `resolveCookingProfile` of
+`packages/services/src/shared/cooking-profile.ts`.
+
 With no answer, REMI uses level 1 and the basic equipment. This is the safe default: an easy
 recipe suits everyone, a hard one does not. `likesCooking` and `cookingTime` stay. They decide
 how long and how elaborate a recipe may be. Skill decides which techniques it may use.

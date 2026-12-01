@@ -228,11 +228,9 @@ export {
   cuisineStyles,
   kitchenEquipment,
   kitchenEquipmentLabels,
-  noCookingAnswers,
   resolveCookingProfile,
 } from "./cooking-profile";
 export type {
-  CookingLevel,
   CookingProfileEntry,
   CookingSkillAnswers,
   CookingSkillQuestion,

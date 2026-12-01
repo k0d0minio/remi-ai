@@ -466,6 +466,36 @@ export const fr: Content = {
     metaTitle: "Profil",
     title: "Profil",
   },
+  patientCooking: {
+    metaTitle: "Mes réglages en cuisine",
+    title: "Mes réglages en cuisine",
+    intro:
+      "REMI s'en sert pour te proposer des recettes à ta portée, avec le matériel que tu as.",
+    profileEntry: "Mes réglages en cuisine",
+    profileEntryHint: "Ton niveau, ton équipement et les cuisines que tu aimes.",
+    backToProfile: "Retour au profil",
+    levelTitle: "Mon niveau",
+    yes: "Oui",
+    no: "Non",
+    levelResult: "Ton niveau : {level}",
+    levelDefault:
+      "Tant que tu ne réponds pas, REMI te propose des recettes simples.",
+    equipmentTitle: "Mon équipement",
+    equipmentDefault:
+      "Si tu ne coches rien, REMI compte sur : {list}.",
+    cuisinesTitle: "Mes cuisines préférées",
+    cuisinesHint: "Facultatif. Coche celles que tu aimes.",
+    save: "Enregistrer",
+    saving: "Enregistrement…",
+    saved: "Tes réglages sont enregistrés.",
+    unavailable:
+      "Tes réglages ne peuvent pas s'afficher pour le moment. Réessaie dans un instant.",
+    errors: {
+      signed_out: "Ta session a expiré. Reconnecte-toi pour enregistrer.",
+      unavailable:
+        "L'enregistrement n'a pas abouti. Réessaie dans un instant.",
+    },
+  },
   patientRecommendations: {
     metaTitle: "Mes recommandations",
     title: "Mes recommandations",
