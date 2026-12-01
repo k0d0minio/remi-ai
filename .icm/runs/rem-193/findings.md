@@ -13,3 +13,5 @@
 - Correction proposée : remettre `core.hooksPath` à `.husky/_`, ou faire sortir le hook à 0
   sans `node_modules`.
 - filed: no, environnement local, pas un ticket produit. Signalé à Jamie dans le rapport.
+- resolved: 2026-12-01. Jamie : « Yes, fix all ». Le coordinateur a retiré `core.hooksPath` de
+  chaque worktree de remi-ai.
