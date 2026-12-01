@@ -2,18 +2,38 @@
 
 ## Next action
 
-Q1 à Q3 ont leurs réponses (Jamie, chat, 2026-12-01). Jamie coche Spec approved sur la pull
-request #268, puis dit `build REM-196`.
+Jamie teste la section « Aliments permis » sur la prévisualisation de la console, coche
+Ready to merge sur la pull request #268, puis dit `release REM-196`.
 
 ## How to test
 
-Dans la console, ouvrir la fiche d'un patient de test qui a une allergie et une éviction.
-Lire la section « Aliments permis » : aucun aliment exclu n'y figure, et les aliments à
-favoriser et à limiter portent leur marque.
+Dans la console, ouvrir la fiche d'un patient de test, segment Dossier, ligne « Aliments
+permis ». La liste montre les aliments permis avec leurs marques, et « Aliments retirés »
+replié avec la raison de chacun. Choisir un autre jour change la saison et les évictions.
+
+## Critères d'acceptation
+
+- CI (verte au commit 8d23e42) : liste sans aliment refusé par le contrôle (allergie,
+  intolérance, régime, éviction) ; éviction terminée, future, finie non terminée (Q1) ;
+  marques favoriser, limiter avec niveau, repère belge seulement là où le protocole ne dit
+  rien, saison ; « pas de liste » pour une intolérance sans table et pour une réponse
+  manquante ; aliment non confirmé jamais listé ; contrat `generation/01-aliments-permis`
+  relié à son code (`code-steps.test.ts`) ; lecture dans le périmètre (D-26, D-27) par
+  `loadProtocolSources`.
+- agent : la section dans la console — voir les images de `review-shots` sur la carte.
+
+## Écarts avec la spec
+
+- La section est dans `packages/practice/` (la fiche patient y vit depuis REM-217), pas
+  dans `apps/admin/app/(admin)/patients/[id]/`. La console et l'app produit la montrent.
+- Le contrôle de compatibilité lit les évictions de la version validée et de la copie de
+  travail : `gateSafetyOf` de `server/remi/protocol/resolve.ts` (même ensemble que le
+  protocole résolu).
+- La console appelle la fonction pure, sans écrire le journal (hors périmètre de la spec).
 
 ## Blockers
 
-- Spec approved n'est pas coché.
+- Ready to merge n'est pas coché.
 
 ## Do not touch
 
