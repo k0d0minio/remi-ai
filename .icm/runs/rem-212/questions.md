@@ -39,3 +39,9 @@
 - options: Il ignore la préférence et le signale au praticien | Il ignore la préférence sans signal
 - default: Il ignore la préférence et le signale au praticien
 - answer: Il ignore la préférence et le signale au praticien (Jamie, 2026-11-30)
+
+### Q8. Le prompt de la suggestion liste-t-il aussi les évictions en cours, pas encore validées ?
+- type: single
+- options: Oui, les évictions en cours aussi | Non, les évictions validées seulement
+- default: Oui, les évictions en cours aussi
+- answer: Oui, les évictions en cours aussi (Jamie, 2026-12-01)

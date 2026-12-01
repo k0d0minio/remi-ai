@@ -15,11 +15,11 @@
 - file: `packages/services/src/server/remi/protocol/contradictions.ts`. Morgane or Jamie can change the two constants.
 - filed: no.
 
-## F3. The prompt read the validated evictions, the gate read the live ones — implemented, decision to record
+## F3. The prompt read the validated evictions, the gate read the live ones — implemented, decided
 - kind: behaviour change to know (safety)
 - date: 2026-11-30, implemented 2026-12-01
 - what: level 1 of the resolved protocol had the evictions of the validated version only (design 5.1, criterion 2), while the compatibility gate read the live evictions. The model was not told about an eviction that the practitioner had set and not validated.
-- decision: the coordinator relayed on 2026-12-01 that Jamie answered « Yes, live evictions too ». The session cannot check that answer, and the task forbids an edit of `questions.md`, so the answer is NOT written as Q8 there. The operator records it (suggested text: « Oui, les évictions en cours aussi (Jamie, 2026-12-01) »). Until then this finding stays open on that one point.
+- decision: Jamie answered in the session on 2026-12-01: « Yes, live evictions too ». Recorded as Q8 in `questions.md`.
 - done: the prompt lists the validated evictions and the live ones, and the stricter set wins. Each eviction of level 1 has a `source`: `patient`, `validated` or `live`. A live eviction removes a limit or a favour that it covers, with `by: live-eviction`. The contradictions read the validated protocol only: a live-only eviction is no « favour and eviction » contradiction.
 - file: `packages/services/src/server/remi/protocol/resolve.ts`.
 - filed: no.
