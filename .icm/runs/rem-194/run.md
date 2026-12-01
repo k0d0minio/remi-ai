@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-194/le-code-assemble-une-recette-complete-a-partir-dun-canevas-et-des
 - branch: contact/rem-194-le-code-assemble-une-recette-complete-a
 - lane: spine
-- pr: pending
+- pr: #275
 - started: 2026-12-01
