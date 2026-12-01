@@ -36,7 +36,7 @@ export const getAllowedFoods = async (
   date: string,
 ): Promise<Result<AllowedFoods>> => {
   if (!isIsoDay(date)) {
-    return err("invalid_input", "The day is not a date YYYY-MM-DD.");
+    return err("invalid_input", "that date is not valid");
   }
   const sources = await loadProtocolSources(actor, patientId);
   if (!sources.ok) {
