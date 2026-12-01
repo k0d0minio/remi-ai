@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie répond à Q1-Q4 sur la carte du HUD, coche **Spec approved** sur la pull request #275, puis dit `build REM-194`.
+Jamie coche **Spec approved** sur la pull request #275, puis dit `build REM-194`.
 
 ## How to test
 
@@ -10,7 +10,7 @@ Rien à tester dans un navigateur : l'assemblage est une fonction sans écran. L
 
 ## Blockers
 
-- Q1-Q4 attendent une réponse (HUD). Spec approved n'est pas coché.
+- Spec approved n'est pas coché.
 
 ## Do not touch
 

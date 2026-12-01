@@ -69,5 +69,9 @@ pose (REM-193).
 
 ## Open questions
 
-- Q1 à Q4 attendent une réponse. Chaque défaut est écrit ci-dessus.
+- Q1 à Q4 ont leur réponse (Jamie, 2026-12-01, dans le chat). Chaque réponse est le défaut :
+  - Q1 : le niveau le plus haut sous le niveau demandé. Un niveau sous le niveau minimal du canevas est refusé.
+  - Q2 : chaque épice du profil devient un ingrédient sans quantité (« selon le goût »), nommé dans l'étape.
+  - Q3 : la mention d'un emplacement facultatif vide disparaît de la phrase. Une étape qui ne nomme plus aucun ingrédient disparaît.
+  - Q4 : le nombre de portions donné en entrée, une par défaut. Les grammes sont multipliés.
 - Le calcul des grammes est une recherche déterministe dans les fourchettes (pas de 5 g), sans solveur externe. Avec cinq à sept emplacements, le calcul reste petit.
