@@ -72,4 +72,7 @@ Règles de construction :
 
 ## Open questions
 
-- Q1 à Q3 sont dans le corps de la pull request. Chaque défaut est écrit ci-dessus.
+- Réponses de Jamie dans le chat, 2026-12-01 :
+  - Q1 : une liste à relire dans la console, pour l'opérateur. Une nouvelle table garde le mot, la date et le nombre d'occurrences, jamais le patient.
+  - Q2 : les deux. Toucher un aliment montre au plus trois autres propositions et « Retirer ». Le lien « Modifier mon texte » rouvre le champ.
+  - Q3 : oui, les quantités telles que le patient les a écrites. Aucune calorie et aucun gramme calculé.
