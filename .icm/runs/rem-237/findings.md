@@ -5,4 +5,5 @@
 - In a worktree with no `node_modules`, `git commit` fails with no message. `new-run.sh` stops with "the commit of the run failed: .".
 - Workaround of this run: `core.hooksPath=/dev/null` in the environment of each git command. The clone config is not changed.
 - Fix: a person does step 6 of `.icm/setup/remove-husky.md` (`git config --unset core.hooksPath` in the main clone).
-- filed: no, a local setup act for Jamie, not a ticket.
+- filed: no, a local setup act, not a ticket.
+- resolved: 2026-12-01, the coordinator session unset `core.hooksPath` in every worktree on Jamie's "Yes, fix all".
