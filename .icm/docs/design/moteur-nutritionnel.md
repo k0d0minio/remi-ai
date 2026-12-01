@@ -393,6 +393,32 @@ patient sur les vraies données (REM-92), revérification au changement de profi
 - Chaque changement écrit `patient.risk_profile_changed`. L'événement nomme la case, jamais sa valeur :
   le journal d'audit ne garde aucune donnée de santé (Jamie, 2026-12-01).
 
+## 9 septies. Le contrôle des recettes générées (REM-195, 2026-12-01)
+
+- **Une fonction pour la journée.** `checkGeneratedRecipes` (`packages/services/src/server/remi/recipes/`)
+  reçoit les recettes générées d'un jour et rend un verdict par recette et un verdict pour la journée
+  (Jamie, 2026-12-01, Q1). L'énergie et les protéines sont jugées sur la journée seulement : la journée
+  peut être refusée quand chaque recette est acceptée. REM-198, qui demande une recette seule, lit le
+  verdict de la recette.
+- **L'étape porte le numéro 02.** Le test de l'arbre refuse un trou dans les numéros. L'étape est donc
+  `generation/02-controle`. Elle prend le numéro suivant quand REM-194 et REM-198 ajoutent leurs étapes.
+- **Douze contrôles**, un identifiant chacun, la porte en dernier : les contrôles 1 à 9 et 11 du §7. Le
+  contrôle 10 (titre répété en trois semaines) reste au plan de sept jours (REM-91). Une raison est un
+  code d'une liste fermée, une place et un index : jamais un texte.
+- **Valeurs par défaut.** Sans niveau en cuisine : le niveau 1. Sans équipement : les plaques seulement
+  (Q2). REM-199 donne « plaques et four » par défaut dans son lecteur : quand il rend toujours une
+  valeur, la valeur par défaut du contrôle ne s'applique plus.
+- **Mots refusés** pour un antécédent de trouble alimentaire : une liste fixe dans le code (Q3), relue
+  par Morgane plus tard.
+- **Lecture du mot « cru ».** Un nom CIQUAL dit « cru » d'un aliment que la recette cuit (« Saumon, cru,
+  élevage »). Dans le nom, « cru » ne rend donc pas l'aliment cru : une étape de cuisson qui l'utilise
+  le cuit. Les autres mots de `RAW_WORDS` (tartare, mi-cuit…) et tout mot cru de la note comptent. Un
+  nom qui dit « cuit » (« Jambon cuit ») est un produit déjà cuit : pas de température à cœur demandée,
+  et il n'est pas cru. Pour le lait cru, seul un mot cru compte : un yaourt n'est pas cuit, et il n'est
+  pas au lait cru.
+- **Entrée.** Chaque recette donne l'emplacement du canevas de chaque ingrédient (`slots`). Un
+  ingrédient sans emplacement (une épice du profil) n'a pas de fourchette.
+
 ## 10. Ce que ce design ne fait pas
 
 - Aucun moteur de workflow externe (Temporal, Inngest, Vercel Workflow). Le journal en Postgres

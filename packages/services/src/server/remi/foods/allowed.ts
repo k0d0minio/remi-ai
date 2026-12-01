@@ -84,6 +84,21 @@ const termNamesFood = (term: string, food: GateFood): boolean =>
   gateOf(asEviction(term), food, ANY_DAY).status === "incompatible";
 
 /**
+ * True when the gate reads the term as a name of this ingredient, or of its
+ * family: its name, and its food record when it has one. The recipe check
+ * (REM-195) asks it for a food of a text and for a food of a safety rule.
+ */
+export const termNamesIngredient = (
+  term: string,
+  ingredient: { name: string; food?: GateFood },
+): boolean =>
+  checkCompatibility(
+    asEviction(term),
+    { kind: "recipe", ingredients: [ingredient] },
+    ANY_DAY,
+  ).status === "incompatible";
+
+/**
  * The reasons that stop each food of this patient: an exclusion that the gate
  * cannot read, or no answer on allergies or on intolerances. The gate gives
  * them for any item, so a probe with no food finds them.
