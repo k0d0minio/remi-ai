@@ -22,7 +22,7 @@ Sur la préversion admin, ouvre un dossier patient : sous « Sécurité », le b
 
 ## Blockers
 
-- none
+- `main` est rouge (REM-242, le tartare). Jamie lance le correctif. Après sa fusion : fusionner `main` dans la branche, puis `release REM-239`.
 
 ## Do not touch
 
