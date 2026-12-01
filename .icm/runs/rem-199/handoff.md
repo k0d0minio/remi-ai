@@ -2,16 +2,17 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+The operator answers Q1 to Q4 on the HUD card or in the pull request body. Then the operator ticks Spec approved on https://github.com/k0d0minio/remi-ai/pull/273 and says `build REM-199`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+Filled at the end of Build.
 
 ## Blockers
 
-- none
+- The questions Q1 to Q4 wait for the operator's answers.
+- The Spec approved box waits for the operator's tick.
 
 ## Do not touch
 
-- none
+- The migration number can change at the merge. Other sessions of wave 1 (REM-194, REM-195, REM-198) can add a migration too.
