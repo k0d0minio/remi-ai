@@ -2,9 +2,7 @@
 
 ## Next action
 
-1. Jamie répond aux questions Q1 à Q4 (carte du HUD ou corps de la pull request #269).
-2. Jamie dit `new REM-239`. La session lance `questions.sh REM-239`, met les réponses dans `spec.md`, pousse et lance `new-run.sh REM-239 --refresh-body`.
-3. Jamie coche Spec approved, puis dit `build REM-239`.
+Jamie coche Spec approved sur la pull request #269, puis dit `build REM-239`. Les réponses Q1 à Q4 sont dans `spec.md` (Decisions).
 
 ## How to test
 
@@ -12,7 +10,7 @@ Aucun test avant la construction. La spec dit ce que le praticien voit sur le do
 
 ## Blockers
 
-- Les réponses aux questions Q1 à Q4.
+- none
 
 ## Do not touch
 

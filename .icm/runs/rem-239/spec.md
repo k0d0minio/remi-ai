@@ -58,3 +58,12 @@ Le choix de la relecture reste vide (Q3). Le patient ne voit jamais son profil (
 
 - Les libellés « Antécédent de trouble alimentaire » et « Maladie rénale » sont des choix d'ingénierie. Morgane peut les changer au test UAT sans changer le comportement.
 - Une case jamais cochée et une case décochée donnent le même résultat : « non ». Le profil n'a pas d'état « non renseigné ». Une absence de profil n'est donc pas un manque d'information sur le dossier.
+
+## Decisions
+
+Jamie, 2026-12-01, in the chat. Each answer is the default of the spec.
+
+- Q1: « Grossesse » vient de la situation particulière déjà saisie.
+- Q2: « 75 ans ou plus » est calculé depuis la date de naissance.
+- Q3: le choix de la relecture reste à REM-202.
+- Q4: le patient ne voit jamais son profil à risque.
