@@ -10,9 +10,11 @@
  */
 
 import { MEAL_CONTROL_CHECKS } from "../meals/suggest";
+import { ALLOWED_FOODS_CHECKS } from "../remi/foods/allowed";
 import { PROTOCOL_STAGE_CHECKS } from "../remi/protocol/stages";
 
 export const codeStepChecks: Readonly<Record<string, readonly string[]>> = {
   ...PROTOCOL_STAGE_CHECKS,
   "meal/02-control": MEAL_CONTROL_CHECKS,
+  "generation/01-aliments-permis": ALLOWED_FOODS_CHECKS,
 };

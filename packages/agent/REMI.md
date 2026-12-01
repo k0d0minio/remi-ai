@@ -48,6 +48,7 @@ name of a step gives the order of the flow.
 | --- | --- | --- |
 | The answer to a planned meal | `flows/meal/` | `01-suggest` (model), `02-control` (code) |
 | The protocol that every flow reads (REM-212) | `flows/protocole/` | `01-resoudre` (code), `02-contradictions` (code) |
+| The recipes of a patient (REM-196 and next) | `flows/generation/` | `01-aliments-permis` (code) |
 
 Each step folder has these files:
 

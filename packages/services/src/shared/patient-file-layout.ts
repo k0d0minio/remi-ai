@@ -60,6 +60,7 @@ export const patientFileSections = [
   { id: "summary", group: "preparation" },
   { id: "anamnesis", group: "preparation" },
   { id: "copy-context", group: "preparation" },
+  { id: "allowed-foods", group: "preparation" },
   { id: "recipes", group: "resources" },
   { id: "documents", group: "resources" },
   { id: "profile", group: "profile" },
