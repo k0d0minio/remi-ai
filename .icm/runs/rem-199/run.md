@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-199/le-patient-indique-son-niveau-en-cuisine-son-equipement-et-ses-gouts
 - branch: contact/rem-199-le-patient-indique-son-niveau-en-cuisine-son
 - lane: spine
-- pr: pending
+- pr: #273
 - started: 2026-12-01
