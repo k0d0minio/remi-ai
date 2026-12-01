@@ -1,0 +1,1 @@
+ALTER TABLE "patient_recipes" ALTER COLUMN "template_id" DROP NOT NULL;

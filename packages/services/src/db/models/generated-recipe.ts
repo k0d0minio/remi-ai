@@ -14,8 +14,12 @@ import type { Entity, Id } from "../../types";
  */
 export type GeneratedRecipe = Entity & {
   patientId: Id;
-  /** The verified template of the library that the recipe started from (D-34). */
-  templateId: Id;
+  /**
+   * The verified template of the library that the recipe started from (D-34).
+   * Null for a recipe that starts from a dish skeleton (REM-198): `content`
+   * then names the skeleton.
+   */
+  templateId: Id | null;
   title: string;
   content: StructuredRecipe;
   /** The day the recipe is planned for, `YYYY-MM-DD` in Europe/Brussels. */

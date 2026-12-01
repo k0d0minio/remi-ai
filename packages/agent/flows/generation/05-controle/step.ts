@@ -1,5 +1,5 @@
 /**
- * The step `generation/02-controle`: one function checks the generated recipes
+ * The step `generation/05-controle`: one function checks the generated recipes
  * of a day and gives the list of the reasons — REM-195, design
  * `moteur-nutritionnel.md` §7. The contract is `CONTEXT.md`. This file has the
  * shape of the output. The function is in `@remi/services`
@@ -129,7 +129,7 @@ export type RecipeCheckInputs = {
 };
 
 export const recipeCheckStep = defineCodeStep<RecipeCheckInputs, RecipeCheck>({
-  id: "generation/02-controle",
+  id: "generation/05-controle",
   contract,
   schema: recipeCheckSchema,
 });

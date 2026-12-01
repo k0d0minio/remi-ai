@@ -304,6 +304,14 @@ export type Content = {
     metaTitle: string;
     title: string;
     comingSoon: string;
+    /** « Propose-moi une recette » (REM-198). */
+    generate: {
+      action: string;
+      pending: string;
+      pendingHint: string;
+      /** The one message of a failed generation (Jamie, 2026-11-20). */
+      apology: string;
+    };
   };
   patientProfile: {
     metaTitle: string;

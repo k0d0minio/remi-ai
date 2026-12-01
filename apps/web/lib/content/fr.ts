@@ -461,6 +461,12 @@ export const fr: Content = {
     title: "Recettes",
     comingSoon:
       "Tes propositions de recettes arrivent bientôt. Tu les trouveras ici, jour par jour.",
+    generate: {
+      action: "Propose-moi une recette",
+      pending: "REMI prépare ta recette…",
+      pendingHint: "Cela peut prendre quelques secondes.",
+      apology: "Désolé pour ce désagrément. Réessaie dans un petit moment.",
+    },
   },
   patientProfile: {
     metaTitle: "Profil",
