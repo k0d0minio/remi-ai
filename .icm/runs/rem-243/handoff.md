@@ -8,6 +8,12 @@ Jamie confirme les six fiches d'épices sur l'UAT après le merge, teste, puis c
 
 Sur la preview, ouvrir « Canevas » : chaque épice d'un profil montre son code CIQUAL. Après le merge, sur la page « Aliments » de l'UAT, faire proposer puis confirmer « cuisinable » les six aliments ci-dessous. Ensuite, en patient, cliquer « Propose-moi une recette » dans Recettes : la recette garde ses épices « selon le goût ».
 
+## Acceptance criteria
+
+- Met by green CI (c87a103): codes in CIQUAL, no line without a code, the check accepts and refuses, the profile filter.
+- Met (agent): the codes are in the PR comment https://github.com/k0d0minio/remi-ai/pull/277#issuecomment-7319188495.
+- Waits for the operator: a recipe with its spices on UAT, after the six records are confirmed.
+
 ## Spice foods to confirm (Ciqual 2025)
 
 | Code | CIQUAL name | Word in the profiles |
