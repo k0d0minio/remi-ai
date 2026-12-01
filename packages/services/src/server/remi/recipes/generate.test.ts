@@ -197,6 +197,7 @@ const stageRows = async () =>
   ).items;
 
 beforeEach(() => {
+  vi.clearAllMocks();
   info = vi.spyOn(console, "info").mockImplementation(() => {});
   error = vi.spyOn(console, "error").mockImplementation(() => {});
   vi.mocked(loadProtocolSources).mockResolvedValue({
