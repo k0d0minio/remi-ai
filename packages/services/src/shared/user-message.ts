@@ -69,6 +69,14 @@ const sentences: Readonly<Record<string, string>> = {
     "Chaque part est un nombre entier de 1 à 100.",
   "the meal share table is not complete":
     "La table est incomplète. Rechargez la page, puis réessayez.",
+  // the dish skeletons (`db/services/recipe-skeletons`, REM-193)
+  "only a console account reads or verifies the dish skeletons":
+    "Seul un compte de la console peut lire ou vérifier les canevas.",
+  "no such skeleton": "Ce canevas n'existe pas.",
+  "a skeleton with an integrity problem cannot be verified":
+    "Ce canevas a un problème de cohérence. Il ne peut pas être vérifié avant sa correction.",
+  "a generated recipe starts from a skeleton that the rule permits":
+    "Une recette générée part d'un canevas permis pour ce repas.",
   // conflict
   "a challenge is already running — pick its outcome to replace it":
     "Un challenge est déjà en cours. Choisissez son issue pour le remplacer.",
