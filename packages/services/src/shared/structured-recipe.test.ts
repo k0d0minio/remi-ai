@@ -21,6 +21,7 @@ import {
   structuredRecipeOf,
   structuredRecipeSchema,
   structuredRecipeText,
+  type RecipeStep,
   type StructuredRecipe,
 } from "./structured-recipe";
 
@@ -798,5 +799,63 @@ describe("carryRecipeData", () => {
     });
     expect(carried.steps[0]?.technique).toBe("boil");
     expect(carried.steps.every((step) => !("uses" in step))).toBe(true);
+  });
+});
+
+/* ───────────────────────── REM-237: the core temperature ───────────────────────── */
+
+describe("the core temperature of a step (REM-237)", () => {
+  const boil: RecipeStep = {
+    text: "Cuire le quinoa 15 min.",
+    temperatureC: null,
+    durationMinutes: 15,
+    technique: "boil",
+    coreTemperatureC: 74,
+  };
+  const cooked: StructuredRecipe = {
+    ...extended,
+    steps: [boil, ...extended.steps.slice(1)],
+  };
+
+  it("accepts a step with a core temperature", () => {
+    expect(structuredRecipeSchema.parse(cooked).steps[0]?.coreTemperatureC).toBe(
+      74,
+    );
+  });
+
+  it("refuses a core temperature out of 50 to 100 °C", () => {
+    for (const coreTemperatureC of [40, 120, 70.5]) {
+      const parsed = structuredRecipeSchema.safeParse({
+        ...cooked,
+        steps: [{ ...boil, coreTemperatureC }],
+      });
+      expect(parsed.success).toBe(false);
+    }
+  });
+
+  it("adds no core temperature to a step that has none", () => {
+    const read = structuredRecipeSchema.parse(extended);
+    expect(read.steps.every((step) => !("coreTemperatureC" in step))).toBe(
+      true,
+    );
+  });
+
+  it("keeps the core temperature when the form saves the same step text", () => {
+    const posted = {
+      ingredients: cooked.ingredients,
+      steps: cooked.steps.map(({ text, temperatureC, durationMinutes }) => ({
+        text,
+        temperatureC,
+        durationMinutes,
+      })),
+    };
+    expect(carryRecipeData(cooked, posted).steps[0]?.coreTemperatureC).toBe(74);
+    const changed = carryRecipeData(cooked, {
+      ...posted,
+      steps: [
+        { text: "Cuire le poulet.", temperatureC: null, durationMinutes: null },
+      ],
+    });
+    expect(changed.steps[0]).not.toHaveProperty("coreTemperatureC");
   });
 });
