@@ -162,7 +162,17 @@ export type MealSuggestionInput = {
   journal?: { patientId: Id; protocolVersionId: Id | null };
   /** What started the run. Default: `patient`. */
   trigger?: RemiRunTrigger;
+  /**
+   * The journal is written after the answer, and the answer does not wait for
+   * it. This hook gets the promise of that write, so the caller can keep the
+   * process alive until it ends (`after()` of Next.js on Vercel). The promise
+   * never rejects. Unset: the write goes on with nobody waiting for it.
+   */
+  keepAlive?: (journal: Promise<void>) => void;
 };
+
+/** What the callers of the service can give to a suggestion. */
+export type MealSuggestionOptions = Pick<MealSuggestionInput, "keepAlive">;
 
 /* ───────────────────────── the patient's meal ───────────────────────── */
 
@@ -703,13 +713,18 @@ export const buildMealSuggestion = async (
   }
 
   const answer: MealAnswer = checked.answer ?? { status: "unavailable" };
-  await flow.finish(
+  // The journal is written after the answer: nothing here waits for it, and no
+  // write counts against the 15 seconds of the model.
+  const journaled = flow.finish(
     generated === null || !generated.ok
       ? generated !== null && generated.error === "refused"
         ? "refused"
         : "failed"
       : "done",
   );
+  if (input.keepAlive) {
+    input.keepAlive(journaled);
+  }
 
   // Statuses and counts only: no meal text, no prompt, no reply.
   console.info(
@@ -782,13 +797,16 @@ export const suggestPlannedMeal = async (
   patientId: Id,
   meal: string,
   at: Date = new Date(),
+  options: MealSuggestionOptions = {},
 ): Promise<Result<MealSuggestion>> => {
   // Before any other read: a withdrawal stops the suggestions at once (REM-43).
   if (!(await careConsentInForce(actor, patientId))) {
     return err("not_permitted", "the care consent is not in force");
   }
   const input = await loadMealInput(actor, patientId, meal, at);
-  return input.ok ? ok(await buildMealSuggestion(input.data)) : input;
+  return input.ok
+    ? ok(await buildMealSuggestion({ ...input.data, ...options }))
+    : input;
 };
 
 /**
@@ -844,6 +862,7 @@ export const suggestAnotherMeal = async (
   patientId: Id,
   ticket: unknown,
   at: Date = new Date(),
+  options: MealSuggestionOptions = {},
 ): Promise<Result<MealSuggestion>> => {
   // Before the claim: a refused call must not use the ticket (REM-43).
   if (!(await careConsentInForce(actor, patientId))) {
@@ -870,6 +889,12 @@ export const suggestAnotherMeal = async (
     at,
   );
   return input.ok
-    ? ok(await buildMealSuggestion({ ...input.data, refused: claim.refused }))
+    ? ok(
+        await buildMealSuggestion({
+          ...input.data,
+          ...options,
+          refused: claim.refused,
+        }),
+      )
     : input;
 };

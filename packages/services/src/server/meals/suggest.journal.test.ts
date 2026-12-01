@@ -22,6 +22,7 @@ import {
   glutenAllergy,
   versionOf,
 } from "../remi/protocol/test-fixtures";
+import type { DatabaseClient } from "../../db/client";
 import type { MealSuggestionInput } from "./suggest";
 
 /**
@@ -30,16 +31,29 @@ import type { MealSuggestionInput } from "./suggest";
  * in-memory database: no network, no key and no driver. The registries are
  * module state, thus each test loads a fresh copy of each module.
  */
-const load = async () => {
+const load = async (wrap?: (database: DatabaseClient) => DatabaseClient) => {
   vi.resetModules();
   const seam = await import("../../ai/index");
   const client = await import("../../db/client");
   const helpers = await import("../../db/test-helpers");
   const journal = await import("../../db/services/remi-journal");
-  const { buildMealSuggestion } = await import("./suggest");
+  const { buildMealSuggestion: buildRaw } = await import("./suggest");
   const database = helpers.createMemoryDatabase();
-  client.registerDatabase(database);
-  return { seam, database, journal, buildMealSuggestion };
+  client.registerDatabase(wrap ? wrap(database) : database);
+  // The journal is written after the answer. This one waits for it, so a test
+  // reads the rows when the call ends. `buildRaw` does not wait.
+  const buildMealSuggestion = async (given: MealSuggestionInput) => {
+    const pending: Promise<void>[] = [];
+    const result = await buildRaw({
+      ...given,
+      keepAlive: (work) => {
+        pending.push(work);
+      },
+    });
+    await Promise.all(pending);
+    return result;
+  };
+  return { seam, database, journal, buildMealSuggestion, buildRaw };
 };
 
 const fakeProvider = (
@@ -293,6 +307,49 @@ describe("the journal of the suggestion of a meal (REM-212, criterion 10)", () =
       .join("\n");
     expect(lines).not.toContain("MEAL-SECRET");
     expect(lines).not.toContain("REPLY-SECRET");
+  });
+
+  it("answers before the journal is written, and a slow database does not use the budget of the model", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const loaded = await load((database) => ({
+      ...database,
+      collection: ((name: string) => {
+        const real = database.collection(name);
+        return {
+          ...real,
+          insert: async (doc: Parameters<typeof real.insert>[0]) => {
+            await gate;
+            return real.insert(doc);
+          },
+        };
+      }) as DatabaseClient["collection"],
+    }));
+    loaded.seam.registerTextProvider(
+      fakeProvider(reply({ improvement: add("courgette") })),
+    );
+    const pending: Promise<void>[] = [];
+
+    // 200 ms for the model: a journal that waited on the gate would use it.
+    const result = await loaded.buildRaw({
+      ...input({ timeoutMs: 200 }),
+      keepAlive: (work) => {
+        pending.push(work);
+      },
+    });
+
+    expect(result.answer).toMatchObject({
+      status: "answered",
+      improvement: { status: "shown", food: "courgette" },
+    });
+    expect(await loaded.journal.listRecentRemiRuns()).toEqual([]);
+    release();
+    await Promise.all(pending);
+    const { run, stages } = await rowsOf(loaded);
+    expect(run.status).toBe("done");
+    expect(stages).toHaveLength(4);
   });
 
   it("writes the reason code of a check that withheld an improvement", async () => {

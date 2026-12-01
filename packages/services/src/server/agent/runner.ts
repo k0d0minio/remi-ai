@@ -25,9 +25,19 @@
  * logged by class name and never changes the answer: the patient gets their
  * answer without the journal, and the gap is visible in the log.
  *
+ * The journal is off the path of the answer: the rows wait in memory, and
+ * `finish` writes them after the answer is computed (see `startFlow`). No
+ * write counts against the budget of the model call.
+ *
  * A step that finds a row `pass` with the same key and the same hash gives back
  * the stored output and does not call the model. The key is the run, the step
  * and the attempt. A flow that resumes (`options.resume`) is the replay.
+ *
+ * What a replay can reuse is the output that the row stores in full. A step
+ * that stores a summary (`options.keep` gives a status and counts, as the
+ * meal suggestion does, because its reply can quote the meal) is never reused:
+ * its stored output does not satisfy the schema, so the model is called again.
+ * Privacy wins over reuse (REM-212, finding F9).
  */
 
 import {
@@ -56,6 +66,7 @@ import {
   nextStageAttempt,
   startRemiRun,
   writeRemiStageRecord,
+  type StageWrite,
 } from "../../db/services/remi-journal";
 import { sha256Hex } from "../../shared/sha256";
 import { ok } from "../../shared/result";
@@ -157,6 +168,9 @@ const journalFailed = (operation: string, error: unknown) => {
   );
 };
 
+/** A row of the journal that waits for the end of the run. */
+type QueuedStage = Omit<StageWrite, "runId" | "attempt">;
+
 /**
  * One run of a flow. `run` makes one model call for one step, and `runCode`
  * does a step that no model calls. The steps of a run come in the order of
@@ -168,6 +182,13 @@ const journalFailed = (operation: string, error: unknown) => {
  * contract of the step does not name, or the checks of a code step that are not
  * the checks of its contract. A failed generation is a `Result`, as for each
  * call of the seam.
+ *
+ * The journal is off the path of the answer. A step puts its row in a queue in
+ * memory and the answer goes on. `finish` writes the rows of the run, in order:
+ * the caller does not wait for it, and gives its promise to `after()` of Next.js
+ * or to a test (`keepAlive` of the suggestion). The one read that a step can
+ * make before its call is the replay lookup, and only a flow that resumes a run
+ * makes it. A fresh run has no row to find, so a fresh run reads nothing.
  */
 export const startFlow = (flow: string, options: FlowOptions = {}) => {
   const { journal } = options;
@@ -183,14 +204,16 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
     order.take(stepId);
   };
 
-  // The row of the run is written at the first step, or at `finish`. A failed
-  // write turns the journal off for this run.
+  const startedAt = new Date();
+  const queue: QueuedStage[] = [];
+  // The row of the run, made by the first flush. A failed write turns the
+  // journal off for this run.
   let runPromise: Promise<Id | null> | null = null;
   const ensureRun = (): Promise<Id | null> => {
-    if (!journal) {
-      return Promise.resolve(null);
-    }
     runPromise ??= (async () => {
+      if (!journal) {
+        return null;
+      }
       if (options.resume !== undefined) {
         return options.resume;
       }
@@ -200,6 +223,7 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
           patientId: journal.patientId,
           protocolVersionId: journal.protocolVersionId,
           trigger: journal.trigger,
+          startedAt,
         });
         return row.id;
       } catch (error) {
@@ -211,6 +235,10 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
   };
 
   const attemptOf = async (runId: Id, stage: string) => {
+    // A fresh run has one row for each step. Only a resumed run can have more.
+    if (options.resume === undefined) {
+      return 1;
+    }
     try {
       return await nextStageAttempt(runId, stage);
     } catch (error) {
@@ -219,9 +247,52 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
     }
   };
 
+  // The flushes run one after the other, so two calls never write a row twice.
+  let tail: Promise<void> = Promise.resolve();
+  const flush = (): Promise<void> => {
+    tail = tail.then(async () => {
+      if (!journal || queue.length === 0) {
+        return;
+      }
+      const runId = await ensureRun();
+      const rows = queue.splice(0, queue.length);
+      if (runId === null) {
+        return;
+      }
+      for (const row of rows) {
+        try {
+          await writeRemiStageRecord({
+            ...row,
+            runId,
+            attempt: await attemptOf(runId, row.stage),
+          });
+        } catch (error) {
+          journalFailed("write-stage", error);
+        }
+      }
+    });
+    return tail;
+  };
+
+  let finished = false;
+  const enqueue = (row: QueuedStage) => {
+    if (!journal) {
+      return;
+    }
+    queue.push(row);
+    // A row that comes after the end (a call that ended after its timeout)
+    // is written at once: nothing else will flush it.
+    if (finished) {
+      void flush();
+    }
+  };
+
   return {
     /** The id of the row of the run, or null when the run has no journal. */
-    runId: () => ensureRun(),
+    runId: async () => {
+      await flush();
+      return ensureRun();
+    },
 
     run: async <Inputs extends object, Output>(
       step: Step<Inputs, Output>,
@@ -243,36 +314,32 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
           },
         });
 
-      const runId = await ensureRun();
-      if (!journal || runId === null) {
-        return generate();
-      }
+      const inputHash = journal ? hashInputs(inputs) : "";
 
-      const inputHash = hashInputs(inputs);
-      try {
-        const reusable = await findReusableStageRecord(
-          runId,
-          step.id,
-          inputHash,
-        );
-        const stored = reusable
-          ? step.schema.safeParse(reusable.output)
-          : null;
-        if (stored?.success) {
-          return ok(stored.data);
+      // The replay: only a run that resumes has rows to find.
+      if (journal && options.resume !== undefined) {
+        try {
+          const reusable = await findReusableStageRecord(
+            options.resume,
+            step.id,
+            inputHash,
+          );
+          const stored = reusable
+            ? step.schema.safeParse(reusable.output)
+            : null;
+          if (stored?.success) {
+            return ok(stored.data);
+          }
+        } catch (error) {
+          journalFailed("find-reusable", error);
         }
-      } catch (error) {
-        journalFailed("find-reusable", error);
       }
 
-      const attempt = await attemptOf(runId, step.id);
       const result = await generate();
       const info = seen.info;
-      try {
-        await writeRemiStageRecord({
-          runId,
+      if (journal) {
+        enqueue({
           stage: step.id,
-          attempt,
           kind: "model",
           inputHash,
           versions: {
@@ -302,8 +369,6 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
           costMicros: null,
           durationMs: info?.durationMs ?? null,
         });
-      } catch (error) {
-        journalFailed("write-stage", error);
       }
       return result;
     },
@@ -331,15 +396,9 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
         );
       }
 
-      const runId = await ensureRun();
-      if (!journal || runId === null) {
-        return done.output;
-      }
-      try {
-        await writeRemiStageRecord({
-          runId,
+      if (journal) {
+        enqueue({
           stage: step.id,
-          attempt: await attemptOf(runId, step.id),
           kind: step.contract.kind,
           inputHash: hashInputs(inputs),
           versions: {
@@ -356,14 +415,21 @@ export const startFlow = (flow: string, options: FlowOptions = {}) => {
             : "fail",
           durationMs: Date.now() - started,
         });
-      } catch (error) {
-        journalFailed("write-stage", error);
       }
       return done.output;
     },
 
-    /** Closes the row of the run. A run with no journal has nothing to close. */
+    /**
+     * Writes the rows of the run and closes it. It never rejects: a failed
+     * write is logged by class name. The caller does not wait for it on the
+     * path of an answer.
+     */
     finish: async (status: Exclude<RemiRunStatus, "running">) => {
+      if (!journal) {
+        return;
+      }
+      await flush();
+      finished = true;
       const runId = await ensureRun();
       if (runId === null) {
         return;

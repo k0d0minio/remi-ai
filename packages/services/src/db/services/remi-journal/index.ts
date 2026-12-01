@@ -38,13 +38,18 @@ export type RunStart = {
   patientId: Id;
   protocolVersionId: Id | null;
   trigger: RemiRunTrigger;
+  /** When the flow started. The row is written later, off the path of the answer. */
+  startedAt?: Date;
 };
 
-export const startRemiRun = (start: RunStart): Promise<RemiRun> =>
+export const startRemiRun = ({
+  startedAt,
+  ...start
+}: RunStart): Promise<RemiRun> =>
   runs().insert({
     ...start,
     status: "running",
-    startedAt: new Date(),
+    startedAt: startedAt ?? new Date(),
     endedAt: null,
   });
 

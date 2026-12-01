@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   isSessionReadError,
   issueMealRetryTicket,
@@ -65,6 +66,18 @@ const patientOrUnavailable = async (
 };
 
 /**
+ * The journal of REMI is written after the answer (REM-212). `after()` keeps
+ * the function alive until the write ends, and the patient does not wait for it.
+ */
+const keepJournalAlive = (journal: Promise<void>) => {
+  try {
+    after(journal);
+  } catch {
+    // Outside a request: the write goes on with nobody waiting for it.
+  }
+};
+
+/**
  * REMI's answer, or null. With no key, `aiReady()` registers no adapter and
  * the service answers `unavailable`, with the alerts of the gate.
  */
@@ -78,6 +91,8 @@ const suggestionFor = async (
       patientActor(patientId),
       patientId,
       meal,
+      undefined,
+      { keepAlive: keepJournalAlive },
     );
     if (suggested.ok) {
       return suggested.data;
@@ -176,6 +191,8 @@ export const anotherSuggestionAction = async (
       patientActor(patientId),
       patientId,
       ticket,
+      undefined,
+      { keepAlive: keepJournalAlive },
     );
     if (suggested.ok) {
       return { status: "answered", suggestion: suggested.data };

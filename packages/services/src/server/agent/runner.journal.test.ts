@@ -237,6 +237,98 @@ describe("the journal of a model step", () => {
   });
 });
 
+describe("the journal is off the path of the answer (REM-212)", () => {
+  it("makes no call to the database while the steps run, and writes the rows at the end", async () => {
+    const calls: string[] = [];
+    const { seam, journal, startFlow } = await load((database) => ({
+      ...database,
+      collection: ((name: string) => {
+        calls.push(name);
+        return database.collection(name);
+      }) as DatabaseClient["collection"],
+    }));
+    seam.registerTextProvider(fakeProvider(REPLY));
+    const flow = startFlow("test", { journal: journalOf() });
+
+    await flow.run(step, { food: "courgette" });
+    await flow.runCode(
+      codeStep,
+      { answer: "short" },
+      () => ({
+        output: { status: "answered" },
+        checks: [
+          { id: "answer-is-short", result: "pass", reason: null },
+          { id: "answer-has-text", result: "pass", reason: null },
+        ],
+      }),
+    );
+
+    // The answer is there, and the journal has not touched the database.
+    expect(calls).toEqual([]);
+
+    await flow.finish("done");
+
+    expect(calls.length).toBeGreaterThan(0);
+    const rows = await journal.listRemiStageRecords((await flow.runId()) ?? "");
+    expect(rows.map((row) => row.stage)).toEqual([
+      "test/01-title",
+      "test/02-check",
+    ]);
+  });
+
+  it("does not wait for the journal: a database that is slow does not delay the answer", async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const { seam, journal, startFlow } = await load((database) => ({
+      ...database,
+      collection: ((name: string) => {
+        const real = database.collection(name);
+        return {
+          ...real,
+          insert: async (doc: Parameters<typeof real.insert>[0]) => {
+            await gate;
+            return real.insert(doc);
+          },
+        };
+      }) as DatabaseClient["collection"],
+    }));
+    seam.registerTextProvider(fakeProvider(REPLY));
+    const flow = startFlow("test", { journal: journalOf() });
+
+    const answer = await flow.run(step, { food: "courgette" });
+    const writing = flow.finish("done");
+
+    expect(answer.ok).toBe(true);
+    expect(await journal.listRecentRemiRuns()).toEqual([]);
+    release();
+    await writing;
+    expect(await journal.listRecentRemiRuns()).toHaveLength(1);
+  });
+
+  it("writes at once a row that comes after the end of the run", async () => {
+    const { seam, journal, startFlow } = await load();
+    let finishModel: (reply: ProviderReply) => void = () => {};
+    seam.registerTextProvider({
+      name: "late",
+      generateText: () =>
+        new Promise<ProviderReply>((resolve) => {
+          finishModel = resolve;
+        }),
+    });
+    const flow = startFlow("test", { journal: journalOf() });
+
+    const pending = flow.run(step, { food: "courgette" });
+    await flow.finish("failed");
+    finishModel(REPLY);
+    await pending;
+    const runId = (await flow.runId()) ?? "";
+
+    expect(await journal.listRemiStageRecords(runId)).toHaveLength(1);
+  });
+});
+
 describe("the replay of a step (REM-212, criterion 11)", () => {
   const keepAll = { keep: (output: { title: string }) => output };
 
@@ -270,6 +362,7 @@ describe("the replay of a step (REM-212, criterion 11)", () => {
 
     const replay = startFlow("test", { journal: journalOf(), resume: runId });
     await replay.run(step, { food: "carotte" }, keepAll);
+    await replay.finish("done");
 
     expect(seen).toHaveLength(2);
     const records = await journal.listRemiStageRecords(runId);
