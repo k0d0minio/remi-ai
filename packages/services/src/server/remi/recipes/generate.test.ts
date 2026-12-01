@@ -167,7 +167,9 @@ const lines = (spy: MockInstance, event: string) =>
         return null;
       }
     })
-    .filter((line) => line?.event === event);
+    .filter(
+      (line): line is Record<string, unknown> => line?.event === event,
+    );
 
 const generate = async () => {
   const journals: Promise<void>[] = [];
@@ -270,7 +272,7 @@ describe("generatePatientRecipe", () => {
     expect(seen).toHaveLength(2);
     expect(lines(info, "ai.generation")).toHaveLength(2);
     const rows = await getDatabase()
-      .collection<{ stage: string; kind: string }>("remi_stage_records")
+      .collection<{ id: string; stage: string; kind: string }>("remi_stage_records")
       .findMany({}, { limit: 50 });
     expect(rows.items.filter((row) => row.kind === "model").map((row) => row.stage).sort()).toEqual([
       "generation/02-choisir",

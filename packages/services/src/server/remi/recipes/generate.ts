@@ -400,7 +400,10 @@ export const generatePatientRecipe = async (
           techniques.find((entry) => entry.key === step.technique)?.label ??
           "",
       })),
-      level: recipe.level ?? level,
+      level:
+        recipe.level === 1 || recipe.level === 2 || recipe.level === 3
+          ? recipe.level
+          : level,
       refusal,
     };
     const writing = await flow.run(
