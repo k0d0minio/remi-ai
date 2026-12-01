@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-237/les-constantes-de-securite-sanitaire-ont-leur-source-cuisson-riz
 - branch: contact/rem-237-les-constantes-de-securite-sanitaire-ont
 - lane: spine
-- pr: pending
+- pr: #265
 - started: 2026-12-01
