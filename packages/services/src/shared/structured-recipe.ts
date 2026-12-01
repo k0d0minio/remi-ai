@@ -189,6 +189,12 @@ export const recipeStepSchema = z.object({
   /** The duration of the step in minutes, or null. */
   durationMinutes: z.number().int().min(1).max(MAX_MINUTES).nullable(),
   /**
+   * The core temperature in °C that the food of the step must reach (REM-237).
+   * The minimum for each food is in `food-safety.ts`. Absent when the step
+   * does not name one: a recipe of the library has none.
+   */
+  coreTemperatureC: z.number().int().min(50).max(100).optional(),
+  /**
    * The key of the technique of the step (« saute », « boil »). A data field:
    * the technique table of REM-193 gives the keys. Absent when not named.
    */
@@ -694,12 +700,13 @@ export const linkIngredientFoods = (
 
 /**
  * The data fields that the recipe form does not edit, carried from the stored
- * recipe to the recipe that the form posts: the skeleton, and the technique
- * and the ingredients of each step. Without this, a save from the form would
+ * recipe to the recipe that the form posts: the skeleton, and the technique,
+ * the core temperature and the ingredients of each step. Without this, a save from the form would
  * drop them.
  *
  * - The skeleton stays.
- * - A step keeps its technique when its text did not change.
+ * - A step keeps its technique and its core temperature when its text did
+ *   not change.
  * - A step keeps its ingredients (`uses`) when its text did not change and
  *   the ingredient names are the same, in the same order. The places would
  *   name other lines if the list changed.
@@ -732,10 +739,13 @@ export const carryRecipeData = (
     steps: posted.steps.map((step) => {
       const before = byText.get(step.text);
       const technique = step.technique ?? before?.technique;
+      const coreTemperatureC =
+        step.coreTemperatureC ?? before?.coreTemperatureC;
       const uses = step.uses ?? (sameLines ? before?.uses : undefined);
       return {
         ...step,
         ...(technique === undefined ? {} : { technique }),
+        ...(coreTemperatureC === undefined ? {} : { coreTemperatureC }),
         ...(uses === undefined ? {} : { uses }),
       };
     }),

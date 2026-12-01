@@ -3,5 +3,6 @@ export default {
   applications: "Applications",
   packages: "Packages",
   development: "Développement",
+  "securite-sanitaire": "Sécurité sanitaire",
   decisions: "Décisions",
 };

@@ -45,3 +45,48 @@ export type {
   MealPromptContext,
   MealSuggestionReply,
 } from "../flows/meal/01-suggest/step";
+
+export { extraction } from "../flows/saisie/01-extraire/step";
+export type {
+  ExtractInputs,
+  ExtractionReply,
+} from "../flows/saisie/01-extraire/step";
+
+export {
+  baseFoodSchema,
+  linkStatuses,
+  linking,
+  linkingSchema,
+} from "../flows/saisie/02-relier/step";
+export type {
+  BaseFood,
+  LinkedItem,
+  LinkingOutput,
+} from "../flows/saisie/02-relier/step";
+
+export { choice } from "../flows/saisie/03-choisir/step";
+export type {
+  ChoiceItem,
+  ChoiceReply,
+  ChooseInputs,
+} from "../flows/saisie/03-choisir/step";
+
+export {
+  understoodItemSchema,
+  verification,
+} from "../flows/saisie/04-verifier/step";
+export type {
+  UnderstoodItem,
+  VerificationOutput,
+} from "../flows/saisie/04-verifier/step";
+
+export {
+  itemAnswerSchema,
+  normalizedMealSchema,
+  review,
+} from "../flows/saisie/05-relire/step";
+export type {
+  ItemAnswer,
+  NormalizedItem,
+  NormalizedMeal,
+} from "../flows/saisie/05-relire/step";

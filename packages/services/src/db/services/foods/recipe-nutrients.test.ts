@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import {
   recipeNutrientKeys,
   recipeNutrientSources,
+  type NutrientResult,
   type RecipeNutrientKey,
 } from "../../../shared/recipe-nutrients";
 import type { RecipeIngredient } from "../../../shared/structured-recipe";
@@ -55,6 +56,12 @@ const line = (
   foodCode: food?.code ?? null,
 });
 
+/** The amount of a result for the whole recipe. Fails on a refusal. */
+const recipeOf = (result: NutrientResult): number => {
+  expect(result.ok).toBe(true);
+  return result.ok ? result.recipe : Number.NaN;
+};
+
 beforeAll(async () => {
   const client = createMemoryDatabase();
   registerDatabase(client);
@@ -71,8 +78,12 @@ describe("estimateRecipeNutrients", () => {
 
     for (const key of recipeNutrientKeys) {
       const total = valueOf(first, key) * 2.5 + valueOf(second, key) * 1;
-      expect(nutrients[key]?.recipe).toBeCloseTo(total, 6);
-      expect(nutrients[key]?.portion).toBeCloseTo(total / 4, 6);
+      const result = nutrients[key];
+      expect(recipeOf(result)).toBeCloseTo(total, 6);
+      expect(result).toMatchObject({ coverage: 1 });
+      if (result.ok) {
+        expect(result.portion).toBeCloseTo(total / 4, 6);
+      }
     }
     expect(lines).toEqual([
       {
@@ -92,13 +103,17 @@ describe("estimateRecipeNutrients", () => {
     ]);
   });
 
-  it("computes nothing when one line has no CIQUAL code", async () => {
+  it("does not cover a small line with no CIQUAL code, and keeps the total", async () => {
     const { nutrients, lines } = await estimateRecipeNutrients({
       portions: 2,
       ingredients: [line(first, 250, "g"), line(null, 5, "g")],
     });
     for (const key of recipeNutrientKeys) {
-      expect(nutrients[key]).toBeNull();
+      expect(recipeOf(nutrients[key])).toBeCloseTo(
+        valueOf(first, key) * 2.5,
+        6,
+      );
+      expect(nutrients[key].coverage).toBeCloseTo(250 / 255, 6);
     }
     expect(lines[1]).toEqual({
       name: "sel",
@@ -115,13 +130,17 @@ describe("estimateRecipeNutrients", () => {
       ingredients: [line(first, 250, "g"), line(second, 1, "tbsp")],
     });
     for (const key of recipeNutrientKeys) {
-      expect(nutrients[key]).toBeNull();
+      expect(nutrients[key]).toEqual({
+        ok: false,
+        reason: "weight_unknown",
+        coverage: null,
+      });
     }
     expect(lines[1]?.grams).toBeNull();
     expect(lines[1]?.foodName).toBe(second.nameFr);
   });
 
-  it("computes nothing when CIQUAL has no food with the code of a line", async () => {
+  it("refuses the totals when a large line has a code that CIQUAL does not know", async () => {
     const { nutrients, lines } = await estimateRecipeNutrients({
       portions: 2,
       ingredients: [
@@ -130,12 +149,16 @@ describe("estimateRecipeNutrients", () => {
       ],
     });
     for (const key of recipeNutrientKeys) {
-      expect(nutrients[key]).toBeNull();
+      expect(nutrients[key]).toMatchObject({
+        ok: false,
+        reason: "coverage_below_threshold",
+      });
+      expect(nutrients[key].coverage).toBeCloseTo(250 / 300, 6);
     }
     expect(lines[1]?.foodName).toBeNull();
   });
 
-  it("leaves out only the component that CIQUAL gives as an upper limit", async () => {
+  it("counts a component that CIQUAL gives as an upper limit as half of it", async () => {
     const bounded = need(
       ciqualFixture.foods.find(
         (food) =>
@@ -148,8 +171,12 @@ describe("estimateRecipeNutrients", () => {
       portions: 1,
       ingredients: [line(first, 100, "g"), line(bounded, 100, "g")],
     });
-    expect(nutrients.fat).toBeNull();
-    expect(nutrients.protein?.recipe).toBeCloseTo(
+    expect(recipeOf(nutrients.fat)).toBeCloseTo(
+      valueOf(first, "fat") + valueOf(bounded, "fat") / 2,
+      6,
+    );
+    expect(nutrients.fat).toMatchObject({ coverage: 1, lessThan: true });
+    expect(recipeOf(nutrients.protein)).toBeCloseTo(
       valueOf(first, "protein") + valueOf(bounded, "protein"),
       6,
     );
@@ -166,9 +193,13 @@ describe("estimateRecipeNutrients", () => {
       portions: 1,
       ingredients: [line(first, 100, "g"), line(traces, 100, "g")],
     });
-    expect(nutrients.carbohydrate?.recipe).toBeCloseTo(
+    expect(recipeOf(nutrients.carbohydrate)).toBeCloseTo(
       valueOf(first, "carbohydrate"),
       6,
     );
+    expect(nutrients.carbohydrate).toMatchObject({
+      coverage: 1,
+      traces: true,
+    });
   });
 });

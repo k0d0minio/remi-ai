@@ -692,10 +692,20 @@ export type {
  * entrypoint: register the provider through `/server` (`apps/web/lib/ai.ts`).
  */
 export {
+  confirmPatientMeal,
   issueMealRetryTicket,
   suggestAnotherMeal,
   suggestPlannedMeal,
 } from "./meals/suggest";
+
+/*
+ * The reading of a typed meal (REM-234, the flow `saisie`): « J'ai compris :
+ * … » before the suggestion, and the list of the unknown words for the REMI
+ * team in the console (admin only).
+ */
+export { readPatientMeal } from "./saisie/read";
+export { listUnknownFoodTerms } from "./saisie/review-list";
+export type { UnknownFoodTerm } from "../db/models/meal-reading";
 
 /*
  * The model of each AI role, as a setting of the console. It calls the seam of

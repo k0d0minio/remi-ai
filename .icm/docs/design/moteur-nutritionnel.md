@@ -333,7 +333,31 @@ patient sur les vraies données (REM-92), revérification au changement de profi
 - **Vue de diagnostic.** `/diagnostic` dans la console, pour le rôle `admin` seulement (Q4). L'ouverture
   d'une exécution écrit l'événement d'audit `remi_run.opened`.
 
-## 9 quater. Ce que REM-193 a construit (2026-12-01)
+## 9 quater. Ce que la saisie a construit (REM-234, 2026-12-01)
+
+Écarts avec le §5.2, et choix faits à la construction.
+
+- **La base des liens.** Le lexique de la porte et les aliments CIQUAL dont une personne a confirmé
+  la fiche « cuisinable ». Un aliment CIQUAL sans fiche confirmée n'est pas dans la base : la porte
+  ne peut pas le juger. Le lexique gagne des plats belges et courants (croque-monsieur, chicons au
+  gratin, stoemp, carbonnade, boulets, frites…), des marques (Nutella, Jupiler, Boursin…) et des
+  mots belges (pistolet, cramique). Chaque plat porte les allergènes de toutes ses variantes connues
+  (le pire cas). Morgane n'a pas validé ces lignes : c'est la dette du lexique de REM-57.
+- **Les fautes de frappe.** Un lien demande la même première lettre et une distance d'édition de 0
+  jusqu'à 3 lettres, 1 jusqu'à 8 lettres, 2 au-delà. « kinder » est à 2 de « ginger » : une borne
+  plus large reliait une marque inconnue.
+- **Deux requêtes.** L'enregistrement du repas lance les étapes 01 à 04 et garde la lecture
+  (`patient_meal_readings`). « C'est bien ça » lance l'étape 05 et la suggestion dans la même
+  exécution du flux `meal`. Le texte vient toujours de la ligne du repas, jamais de la page.
+- **Les alertes.** Après la confirmation, la porte lit chaque aliment confirmé, et non plus le
+  texte. Un aliment inconnu est un ingrédient inconnu : jamais sûr. Pour un patient avec une
+  exclusion, la page le nomme « non vérifié ».
+- **Sans lecture.** Quand le modèle ne répond pas, la page montre les alertes de la porte sur le
+  texte et pas de suggestion, comme avant.
+- **Les mots inconnus** vont dans `unknown_food_terms` et la page « Mots inconnus » de la console,
+  pour l'équipe REMI (rôle `admin`) seulement (Jamie, 2026-12-01, Q1).
+
+## 9 quinquies. Ce que REM-193 a construit (2026-12-01)
 
 - **Données du code.** Les canevas, les profils de saveur et la table des techniques sont dans
   `packages/services/src/shared/recipe-skeletons/`, avec leurs schémas zod et les contrôles

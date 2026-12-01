@@ -430,6 +430,39 @@ export type Content = {
     /** `{count}` is the number of characters left. Shown near the limit only. */
     remaining: string;
     errors: Record<PlanMealError, string>;
+    /**
+     * « J'ai compris : … » (REM-234): the meal as REMI understood it, before
+     * the suggestion. The patient confirms it or corrects it.
+     */
+    understanding: {
+      title: string;
+      /** Before the list of the foods. */
+      lead: string;
+      /** `{quantity}` and `{food}`: a food with the quantity that the patient wrote. */
+      withQuantity: string;
+      /** `{written}` is the patient's words of an unknown item. */
+      unknown: string;
+      /** Under an unknown item. */
+      unknownHint: string;
+      /** The visible label of the button that opens the choices of one food. */
+      fix: string;
+      /** Its accessible name: `{food}` is the food. */
+      correct: string;
+      /** Above the alternatives of one food. */
+      alternativesTitle: string;
+      remove: string;
+      removed: string;
+      undo: string;
+      confirm: string;
+      confirming: string;
+      editText: string;
+      /** The patient removed each food. */
+      empty: string;
+      /** The text describes no food, or REMI could not read it. */
+      unclear: string;
+      /** The server refused the answer, or the connection failed. */
+      failed: string;
+    };
     /** After a save: the record, then REMI's answer (REM-102). */
     saved: {
       title: string;
@@ -443,6 +476,8 @@ export type Content = {
         trace: string;
         /** `{foods}` is a list of foods that the model named. Never a certainty. */
         toCheck: string;
+        /** `{food}` is an item that REMI could not check, in the patient's words (REM-234). */
+        unchecked: string;
         checkIngredients: string;
         goodTitle: string;
         improveTitle: string;
