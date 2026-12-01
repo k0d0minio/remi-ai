@@ -706,6 +706,13 @@ export {
 } from "./ai-models";
 
 /*
+ * The foods that REMI can use for a patient on a day (REM-196): the confirmed
+ * foods « cuisinables » that the compatibility gate lets through, with their
+ * marks. The read checks the actor (D-26, D-27).
+ */
+export { getAllowedFoods } from "./remi/foods";
+
+/*
  * The diagnostic view of the engine (REM-212): the runs of REMI, the resolved
  * protocol that each one received, and the result of each check. For the REMI
  * team only: each function checks that the caller is an admin.
