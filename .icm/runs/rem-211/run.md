@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-211/calculs-simplifier-la-gestion-de-lobjectif-calorique
 - branch: contact/rem-211-calculs-simplifier-la-gestion-de-lobjectif
 - lane: spine
-- pr: pending
+- pr: #267
 - started: 2026-12-01
