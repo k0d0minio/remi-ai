@@ -24,7 +24,7 @@ liste d'aliments permis :
   `compatible` pour ce patient et ce jour. Un aliment `incompatible` ou `uncertain` est retiré,
   avec la raison du contrôle. La liste ne peut donc pas contredire le contrôle.
 - Elle marque chaque aliment permis : « à favoriser » et « à limiter » (avec le niveau) du
-  protocole validé, « de saison » pour le mois (Q2), et « repère belge » là où le protocole ne
+  protocole validé, « de saison » pour le mois (calendrier fixe des fruits et légumes de saison en Belgique, dans le code, avec sa source : Q2), et « repère belge » là où le protocole ne
   dit rien (poisson, légumineuses, céréales complètes à favoriser ; viande rouge et viande
   transformée à limiter). Le repère belge est une préférence souple : il ne retire rien.
 - Les conserves sans sel ajouté, les légumes surgelés nature et les aliments prédécoupés
@@ -35,7 +35,8 @@ liste d'aliments permis :
 - La lecture se fait dans le périmètre du patient ou du praticien (D-26, D-27).
 
 Dans la console, le praticien ouvre la fiche d'un patient et lit la section « Aliments
-permis » (Q3).
+permis » : les aliments permis avec leurs marques, et les aliments retirés avec la raison,
+repliés par défaut. Une date se choisit, aujourd'hui par défaut (Q3).
 
 Le contrat de l'étape est dans `@remi/agent`. Son code est dans `@remi/services`. Le test de
 l'arbre vérifie que le contrat a son implémentation.
@@ -43,7 +44,7 @@ l'arbre vérifie que le contrat a son implémentation.
 ## Acceptance criteria
 
 - [ ] Pour un jeu de patients de test (allergie, intolérance, régime, éviction avec période), aucun aliment de la liste n'est refusé par le contrôle de compatibilité pour le même patient et le même jour. (verify: CI)
-- [ ] Une éviction que le praticien a terminée ne retire plus l'aliment. Une éviction dont la date de fin est passée suit la réponse à Q1. (verify: CI)
+- [ ] Une éviction que le praticien a terminée ne retire plus l'aliment. Une éviction dont la date de fin est passée retire encore l'aliment, et la console la montre « période finie, à terminer par le praticien » (Q1). (verify: CI)
 - [ ] Une éviction dont la date de début est après le jour demandé ne retire pas l'aliment ce jour-là. (verify: CI)
 - [ ] Les aliments « à favoriser » et « à limiter » du protocole validé sont marqués dans la liste. Un aliment à limiter porte son niveau. (verify: CI)
 - [ ] Un repère belge ne marque un aliment que si le protocole ne dit rien sur cet aliment. (verify: CI)
@@ -58,16 +59,16 @@ l'arbre vérifie que le contrat a son implémentation.
 
 - Le choix d'un aliment parmi la liste (REM-198).
 - Le cadre du jour, le canevas et l'assemblage (REM-69, REM-193, REM-194).
-- Un changement du contrôle de compatibilité, sauf si Q1 le demande.
+- Un changement du contrôle de compatibilité (Q1).
 - Un changement des types des valeurs CIQUAL (REM-235).
 - Une écriture dans le journal `remi_stage_records` depuis la console : la console appelle la
   fonction pure, comme le récapitulatif d'activation. Le flux `generation` qui écrit le journal
   vient avec REM-91.
-- Une nouvelle table ou une migration (sauf si Q2 choisit le champ « mois de saison »).
+- Une nouvelle table ou une migration (Q2).
 
 ## Open questions
 
-- Les questions Q1 à Q3 sont dans le corps de la pull request.
+- Q1 à Q3 : réponses de Jamie dans le chat, 2026-12-01 (les options par défaut). Elles sont dans le corps de la pull request.
 - Les repères belges viennent du Conseil Supérieur de la Santé (recommandations alimentaires
   pour la population belge adulte, 2019). La liste des aliments visés est une constante du
   code avec sa source.
