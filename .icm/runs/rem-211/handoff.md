@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie répond à Q1, Q2 et Q3 sur le HUD ou dans la pull request #267, puis coche « Spec approved ». Ensuite, Jamie dit `build REM-211`. La session de build lance `questions.sh REM-211` et reporte les réponses dans `spec.md`.
+Q1 à Q3 ont leur réponse (Jamie, 2026-12-01). Jamie coche « Spec approved ». Ensuite, Jamie dit `build REM-211`.
 
 ## How to test
 
@@ -10,8 +10,7 @@ Ouvrir un dossier patient, rubrique « Calculs », puis « Modifier l'objectif c
 
 ## Blockers
 
-- Q1 à Q3 attendent la réponse de Jamie (pull request #267).
-- Le seuil de Q1 doit être confirmé par Morgane.
+- Le seuil de 20 % (Q1) doit être confirmé par Morgane. Il ne bloque pas le build.
 
 ## Do not touch
 

@@ -37,8 +37,8 @@ L'objectif validé est la valeur de référence du moteur. Le protocole résolu 
 - [ ] Le formulaire montre les dix éléments dans l'ordre de « Proposed change », et les deux listes sont côte à côte sur un écran large. (verify: operator)
 - [ ] Le formulaire ne montre plus « Saisie de l'objectif calorique », « Différence (kcal/jour) », le texte « Par exemple −300 ou +200… », les deux paragraphes supprimés, ni le bouton « Annuler ». (verify: operator)
 - [ ] Sans objectif validé, le champ s'ouvre avec les besoins estimés arrondis. Avec un objectif validé, le champ s'ouvre avec cet objectif. (verify: CI)
-- [ ] Avec des besoins de 1 778 kcal/jour et un objectif tapé de 1 700, l'encadré affiche « −78 kcal/jour (−4,4 %) » et « Déficit calorique ». Une valeur plus haute affiche « Surplus calorique ». Un écart de 0 affiche « Équilibre calorique ». (verify: CI)
-- [ ] L'objectif « Perte de poids » avec un surplus affiche une alerte. L'objectif « Prise de poids » avec un déficit affiche une alerte. Un déficit au-delà du seuil de Q1 affiche une alerte de vigilance. Aucune alerte ne change la valeur tapée ni ne bloque « Valider ». (verify: CI)
+- [ ] Avec des besoins de 1 778 kcal/jour et un objectif tapé de 1 700, l'encadré affiche « −78 kcal/jour (−4,4 %) » et « Déficit calorique ». Un écart au-dessus de +2 % affiche « Surplus calorique ». Un écart de −2 % à +2 % (bornes comprises) affiche « Équilibre calorique » (Q2). (verify: CI)
+- [ ] L'objectif « Perte de poids » avec un surplus affiche une alerte. L'objectif « Prise de poids » avec un déficit affiche une alerte. L'objectif « Prise de masse musculaire » avec un déficit n'affiche pas cette alerte (Q3). Un déficit de plus de 20 % sous les besoins estimés affiche une alerte de vigilance (Q1). Aucune alerte ne change la valeur tapée ni ne bloque « Valider ». (verify: CI)
 - [ ] Un champ vide, 0, une valeur négative ou un texte non numérique empêche la validation, avec un message en français sous le champ. (verify: CI)
 - [ ] Après « Valider », le formulaire se ferme, la rubrique affiche « Objectif calorique validé : <valeur> kcal/jour » et une confirmation de l'enregistrement. (verify: operator)
 - [ ] Après une modification du poids ou de l'activité, les besoins estimés changent, l'objectif validé ne change pas, et la rubrique dit qu'une réévaluation de l'objectif calorique peut être nécessaire. (verify: operator)
@@ -54,6 +54,6 @@ L'objectif validé est la valeur de référence du moteur. Le protocole résolu 
 
 ## Open questions
 
-- Q1 à Q3 attendent une réponse dans la pull request. Chaque question a une valeur par défaut.
+- Réponses de Jamie (2026-12-01, dans le chat) : Q1 plus de 20 % ; Q2 de −2 % à +2 % ; Q3 seulement « Prise de poids ». Morgane confirme le seuil de Q1 plus tard : c'est une constante, facile à changer.
 - Le ticket remplace une règle de REM-52 : « l'estimation n'est jamais proposée comme objectif ». Le préremplissage avec l'estimation suit le ticket de Morgane. L'objectif reste celui que le praticien valide.
 - L'écart en % se calcule sur les besoins estimés arrondis au kcal, avec une décimale.
