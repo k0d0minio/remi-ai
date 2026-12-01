@@ -33,6 +33,10 @@ L'assembleur écrit chaque épice du profil de saveur (« paprika doux », « po
 - Les herbes, aromates, acides et matières grasses des profils ne changent pas : ce ticket traite les épices seules.
 - Aucun poids et aucun nutriment pour une épice.
 
+## Decisions
+
+- Jamie, 2026-12-01 (chat) : Q1 à Q6 prennent l'option par défaut. Le texte ci-dessus les applique.
+
 ## Open questions
 
 - none
