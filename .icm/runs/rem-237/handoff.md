@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie answers Q1 to Q6 in the pull request (HUD card). Jamie then says `new REM-237`. The session runs `questions.sh REM-237`, puts the answers in `spec.md` and refreshes the body. Jamie ticks Spec approved, then says `build REM-237`.
+Jamie answered Q1 to Q6 in the chat on 2026-12-01. The answers are in `spec.md`. Jamie ticks Spec approved, then says `build REM-237`.
 
 ## How to test
 
@@ -10,8 +10,7 @@ Nothing to test in define. After build: open the CI run and read the tests of `f
 
 ## Blockers
 
-- Q1 to Q6 wait for answers.
-- The pregnancy and risk checks read the risk profile of REM-239 (`riskProfile.flags`). Build reads the flag names from REM-239 when it merges.
+- The pregnancy constants read the risk profile of REM-239 (`riskProfile.flags`). Build reads the flag names from REM-239 when it merges.
 
 ## Do not touch
 
