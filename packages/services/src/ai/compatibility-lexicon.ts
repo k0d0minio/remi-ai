@@ -61,7 +61,7 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
   ],
   ["triticale", "gluten:wheat gluten:rye carb"],
   [
-    "pain|bread|baguette|pain complet|pain de mie|pain de campagne|pain de seigle|rye bread|toast|pain grillé|biscotte",
+    "pain|bread|baguette|pain complet|pain de mie|pain de campagne|pain de seigle|rye bread|toast|pain grillé|biscotte|pistolet",
     "gluten carb",
     BAKED_TRACES,
   ],
@@ -77,7 +77,7 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
     BAKED_TRACES,
   ],
   [
-    "biscuit|cookie|gâteau|cake|brioche|croissant|crêpe|pancake|gaufre|waffle|viennoiserie|muffin",
+    "biscuit|cookie|gâteau|cake|brioche|croissant|crêpe|pancake|gaufre|waffle|viennoiserie|muffin|cramique|craquelin",
     `gluten eggs ${DAIRY} carb`,
     "tree_nuts peanuts soy sesame lupin",
     { composite: true },
@@ -88,7 +88,7 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
     `${DAIRY} eggs soy`,
     { composite: true },
   ],
-  ["bière|beer", "gluten:barley alcohol carb", "sulphites"],
+  ["bière|beer|jupiler|leffe|duvel|stella", "gluten:barley alcohol carb", "sulphites"],
   ["sauce soja|soy sauce|shoyu", "soy gluten:wheat"],
   ["tamari", "soy", "gluten"],
 
@@ -160,11 +160,11 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
   ],
   ["beurre|butter|beurre clarifié|ghee", DAIRY],
   [
-    "yaourt|yogurt|yoghurt|yaourt grec|greek yogurt|skyr|fromage blanc|kéfir|kefir|petit suisse",
+    "yaourt|yogurt|yoghurt|yaourt grec|greek yogurt|skyr|fromage blanc|kéfir|kefir|petit suisse|actimel|activia",
     DAIRY,
   ],
   [
-    "fromage|cheese|parmesan|emmental|gruyère|comté|mozzarella|feta|ricotta|mascarpone|cheddar|camembert|brie|roquefort|fromage de chèvre|goat cheese|fromage frais|cream cheese|halloumi",
+    "fromage|cheese|parmesan|emmental|gruyère|comté|mozzarella|feta|ricotta|mascarpone|cheddar|camembert|brie|roquefort|fromage de chèvre|goat cheese|fromage frais|cream cheese|halloumi|boursin|philadelphia|kiri|babybel|vache qui rit",
     DAIRY,
   ],
   ["lactosérum|whey|caséine|casein|protéine de lait", DAIRY],
@@ -283,7 +283,7 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
     composite: true,
   }],
   [
-    "pâte à tartiner|chocolate spread",
+    "pâte à tartiner|chocolate spread|nutella",
     `tree_nuts:hazelnut ${DAIRY} soy carb`,
     "tree_nuts peanuts",
     { composite: true, foods: "cacao" },
@@ -498,6 +498,109 @@ export const LEXICON_ROWS: readonly LexiconRow[] = [
   ["bicarbonate|bicarbonate de soude|baking soda"],
   ["eau|water"],
   ["café|coffee|tisane"],
+  ["soda|cola|coca|coca cola|fanta|limonade|lemonade|ice tea", "carb"],
+
+  // Dishes (REM-234). A dish is one row: the patient writes « croque », not
+  // bread, ham and cheese. The row holds the allergens of each variant of the
+  // dish that REMI knows of, the worst case: `contains` for what each variant
+  // has, `mayContain` for what one variant has. A dish is `composite`: its full
+  // composition is not known.
+  [
+    "croque monsieur|croque-monsieur|croque madame|croque-madame|croque",
+    `gluten carb ${DAIRY} meat:pork`,
+    "eggs mustard soy sesame",
+    { composite: true, foods: "pain|jambon|fromage" },
+  ],
+  [
+    "salade niçoise|salade nicoise",
+    "fish:tuna eggs",
+    "fish:anchovy mustard",
+    { composite: true, foods: "salade|thon|œuf|tomate|olive" },
+  ],
+  [
+    "spaghetti bolognaise|bolognaise|spaghetti bolo|bolo",
+    "gluten:wheat carb meat:beef",
+    `meat:pork ${DAIRY} celery eggs`,
+    { composite: true, foods: "pâtes|bœuf|tomate" },
+  ],
+  [
+    "quiche|quiche lorraine",
+    `gluten carb eggs ${DAIRY}`,
+    "meat:pork fish",
+    { composite: true },
+  ],
+  [
+    "pizza",
+    `gluten carb ${DAIRY}`,
+    "meat fish eggs mustard sulphites",
+    { composite: true },
+  ],
+  [
+    "frites|french fries|fries|cornet de frites",
+    "carb",
+    "meat:beef gluten fish",
+    { composite: true, foods: "pomme de terre" },
+  ],
+  [
+    "stoemp",
+    "carb",
+    `${DAIRY} meat:pork`,
+    { composite: true, foods: "pomme de terre" },
+  ],
+  [
+    "chicons au gratin|chicon au gratin|endives au jambon|endive au jambon",
+    `gluten ${DAIRY} meat:pork`,
+    "eggs mustard",
+    { composite: true, foods: "endive|jambon|fromage" },
+  ],
+  [
+    "boulettes|boulette|boulet|boulets liégeois|boulet liégeois",
+    "meat gluten carb",
+    `meat:pork eggs ${DAIRY} sulphites celery mustard`,
+    { composite: true },
+  ],
+  [
+    "carbonnade|carbonade|carbonnades flamandes|carbonade flamande",
+    "meat:beef gluten:barley alcohol carb",
+    "gluten mustard sulphites",
+    { composite: true, foods: "bœuf|bière" },
+  ],
+  [
+    "vol-au-vent|vol au vent",
+    `gluten carb ${DAIRY} meat:chicken`,
+    "eggs meat:pork",
+    { composite: true, foods: "poulet" },
+  ],
+  [
+    "moules frites|moules-frites",
+    "molluscs:mussel carb",
+    `meat:beef gluten fish celery ${DAIRY} sulphites`,
+    { composite: true, foods: "moule|pomme de terre" },
+  ],
+  [
+    "américain|filet américain|steak tartare|tartare",
+    "meat:beef eggs",
+    "mustard sulphites fish:anchovy celery",
+    { composite: true, foods: "bœuf|œuf" },
+  ],
+  [
+    "waterzooi|waterzoï",
+    `meat:chicken ${DAIRY}`,
+    "fish eggs celery gluten",
+    { composite: true },
+  ],
+  [
+    "spéculoos|speculoos|speculaas|lotus",
+    "gluten carb",
+    `${DAIRY} soy eggs tree_nuts`,
+    { composite: true },
+  ],
+  [
+    "sandwich",
+    "gluten carb",
+    `meat fish eggs ${DAIRY} mustard sesame soy`,
+    { composite: true, foods: "pain" },
+  ],
 ];
 
 /**

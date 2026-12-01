@@ -392,33 +392,107 @@ export const energyTargetParameters = (
 export type EnergyTargetDefaults = {
   goal: EnergyGoal | null;
   specialSituation: SpecialSituation | null;
-  entry: EnergyTargetEntry;
-  /** Null: the field opens empty. Never the estimate. */
+  /** kcal/day: the value that the field opens with. Null with no estimate. */
   amount: number | null;
 };
 
 /**
- * The values that the detail of the calorie target opens with, from facts of
- * the row only (D-30). A validated target gives its goal, its situation and
- * what the practitioner typed: the value, or the difference. With no
- * validated target every field opens empty: the estimate is never offered as
- * a target.
+ * The values that the detail of the calorie target opens with (REM-211). A
+ * validated target gives its goal, its situation and its value. With no
+ * validated target the field opens with the estimated need, rounded as the
+ * screen shows it: the practitioner types the target, never a difference.
+ * The estimate is only a starting value. REMI writes nothing until
+ * « Valider ».
  */
 export const energyTargetDefaults = (
   row: {
     validatedValue: number | null;
     validationParameters: Readonly<Record<string, unknown>> | null;
   } | null,
+  estimateKcalPerDay: number | null,
 ): EnergyTargetDefaults => {
   if (!row || row.validatedValue === null) {
-    return { goal: null, specialSituation: null, entry: "value", amount: null };
+    return {
+      goal: null,
+      specialSituation: null,
+      amount:
+        estimateKcalPerDay !== null &&
+        Number.isFinite(estimateKcalPerDay) &&
+        estimateKcalPerDay > 0
+          ? Math.round(estimateKcalPerDay)
+          : null,
+    };
   }
   const stored = energyTargetParameters(row.validationParameters);
-  const byDifference = stored.entry === "difference" && stored.difference !== null;
   return {
     goal: stored.goal,
     specialSituation: stored.specialSituation,
-    entry: byDifference ? "difference" : "value",
-    amount: byDifference ? stored.difference : row.validatedValue,
+    amount: row.validatedValue,
   };
+};
+
+/**
+ * Within this band around the estimated need, in percent, the target is a
+ * balance (Jamie, 2026-12-01, REM-211 Q2).
+ */
+export const ENERGY_BALANCE_BAND_PCT = 2;
+
+/**
+ * A deficit larger than this share of the estimated need, in percent, gets an
+ * alert of vigilance (Jamie, 2026-12-01, REM-211 Q1). Morgane confirms it.
+ */
+export const LARGE_DEFICIT_PCT = 20;
+
+export type EnergyBalance = "deficit" | "surplus" | "balance";
+
+/**
+ * An alert of coherence on the calorie target (REM-211). It informs the
+ * practitioner. It changes no value and blocks no validation.
+ */
+export type EnergyTargetAlert =
+  | "loss-with-surplus"
+  | "gain-with-deficit"
+  | "large-deficit";
+
+export type EnergyTargetGap = {
+  /** kcal/day: the target minus the rounded estimate. */
+  difference: number;
+  /** The difference as a percent of the rounded estimate. Not rounded. */
+  percent: number;
+  balance: EnergyBalance;
+  alerts: EnergyTargetAlert[];
+};
+
+/**
+ * The gap between a typed target and the estimated need (REM-211): the
+ * difference in kcal/day and in percent, its kind, and the alerts of
+ * coherence. Only « Prise de poids » gets the alert of a deficit, not
+ * « Prise de masse musculaire » (Q3). A gap inside the band of balance gets
+ * no alert of goal.
+ */
+export const energyTargetGap = (input: {
+  estimatedNeed: number;
+  value: number;
+  goal: EnergyGoal | null;
+}): EnergyTargetGap => {
+  const { estimatedNeed, value, goal } = input;
+  const difference = value - estimatedNeed;
+  const percent = (difference / estimatedNeed) * 100;
+  const balance: EnergyBalance =
+    Math.abs(percent) <= ENERGY_BALANCE_BAND_PCT
+      ? "balance"
+      : difference < 0
+        ? "deficit"
+        : "surplus";
+  const alerts: EnergyTargetAlert[] = [];
+  if (goal === "weight_loss" && balance === "surplus") {
+    alerts.push("loss-with-surplus");
+  }
+  if (goal === "weight_gain" && balance === "deficit") {
+    alerts.push("gain-with-deficit");
+  }
+  if (percent < -LARGE_DEFICIT_PCT) {
+    alerts.push("large-deficit");
+  }
+  return { difference, percent, balance, alerts };
 };

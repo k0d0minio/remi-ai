@@ -1,5 +1,5 @@
 {
-  "id": "6759ed37-e741-4598-bf83-02212053f098",
+  "id": "4edb48cc-5e7a-4cb1-b591-3c3e21302e2b",
   "prevId": "5f7406d6-381c-46f8-b544-e1f5ab344acb",
   "version": "7",
   "dialect": "postgresql",
@@ -2823,6 +2823,113 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.patient_meal_readings": {
+      "name": "patient_meal_readings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "meal_id": {
+          "name": "meal_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "patient_id": {
+          "name": "patient_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "items": {
+          "name": "items",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "confirmed": {
+          "name": "confirmed",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confirmed_at": {
+          "name": "confirmed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "patient_meal_readings_meal_idx": {
+          "name": "patient_meal_readings_meal_idx",
+          "columns": [
+            {
+              "expression": "meal_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "patient_meal_readings_meal_id_patient_meal_entries_id_fk": {
+          "name": "patient_meal_readings_meal_id_patient_meal_entries_id_fk",
+          "tableFrom": "patient_meal_readings",
+          "tableTo": "patient_meal_entries",
+          "columnsFrom": [
+            "meal_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "patient_meal_readings_patient_id_patient_profiles_id_fk": {
+          "name": "patient_meal_readings_patient_id_patient_profiles_id_fk",
+          "tableFrom": "patient_meal_readings",
+          "tableTo": "patient_profiles",
+          "columnsFrom": [
+            "patient_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
     "public.patient_messages": {
       "name": "patient_messages",
       "schema": "",
@@ -3533,20 +3640,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
-        },
-        "risk_eating_disorder": {
-          "name": "risk_eating_disorder",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "risk_renal": {
-          "name": "risk_renal",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -4666,6 +4759,95 @@
         "remi_stage_records_outcome_check": {
           "name": "remi_stage_records_outcome_check",
           "value": "\"remi_stage_records\".\"outcome\" in ('pass', 'fail', 'retry', 'waiting')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.unknown_food_terms": {
+      "name": "unknown_food_terms",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "term": {
+          "name": "term",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "example": {
+          "name": "example",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "count": {
+          "name": "count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "first_seen_at": {
+          "name": "first_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "unknown_food_terms_term_idx": {
+          "name": "unknown_food_terms_term_idx",
+          "columns": [
+            {
+              "expression": "term",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "unknown_food_terms_count_check": {
+          "name": "unknown_food_terms_count_check",
+          "value": "\"unknown_food_terms\".\"count\" >= 1"
         }
       },
       "isRLSEnabled": false

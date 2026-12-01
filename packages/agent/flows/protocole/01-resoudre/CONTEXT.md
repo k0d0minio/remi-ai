@@ -19,7 +19,7 @@ A call gives these inputs and no other. They are the reads that the loader made.
 - `dietNote`: the note that the patient wrote behind the diet « Autre ». A text of the patient.
 - `safetyExtras`: the risk profile, the choice of review and the contraindications of level 1.
   The risk profile is read live from the file (REM-239): the practitioner's two boxes, the
-  « situation particulière » and the birth date. The choice of review (REM-202) and the
+  « situation particulière » of the validated calorie target and the birth date. The choice of review (REM-202) and the
   contraindications are empty.
 - `preferences`: the settings of the patient (cooking level, equipment, cuisines, tastes). Level 5.
 - `date`: the day, `YYYY-MM-DD` at the practice.
@@ -78,7 +78,7 @@ the working copy. With no validated version at all, the value has level 1 only a
   covers with `by: live-eviction`, and the contradictions ignore it. No other change of the
   working copy is read.
 - The risk profile is a list of flags, in this order: `grossesse` (a pregnancy trimester in the
-  « situation particulière »), `trouble-alimentaire` and `renal` (the practitioner's boxes),
+  « situation particulière » of the validated calorie target), `trouble-alimentaire` and `renal` (the practitioner's boxes),
   `75-ans-et-plus` (75 years or more on `date`; no birth date gives no flag). A step reads the
   flags, never the file (REM-239).
 - A preference that conflicts with an allergy is ignored and listed in `preferences.ignored`

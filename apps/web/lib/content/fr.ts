@@ -576,6 +576,28 @@ export const fr: Content = {
       unavailable:
         "Ton repas n'a pas pu être enregistré. Réessaie dans un instant.",
     },
+    understanding: {
+      title: "J'ai compris :",
+      lead: "Vérifie ce que REMI a compris avant sa suggestion.",
+      withQuantity: "{food} ({quantity})",
+      unknown: "« {written} » : inconnu",
+      unknownHint:
+        "REMI ne connaît pas cet aliment. Il ne le considère jamais comme sûr pour toi.",
+      fix: "Corriger",
+      correct: "Corriger « {food} »",
+      alternativesTitle: "Tu voulais dire :",
+      remove: "Retirer",
+      removed: "Retiré",
+      undo: "Remettre",
+      confirm: "C'est bien ça",
+      confirming: "REMI regarde ton repas…",
+      editText: "Modifier mon texte",
+      empty: "Il ne reste aucun aliment. Modifie ton texte pour écrire ton repas.",
+      unclear:
+        "REMI n'a pas compris ton repas. Écris le plat et ses ingrédients, par exemple : poulet, riz, brocoli.",
+      failed:
+        "REMI n'a pas pu enregistrer ta réponse. Réessaie dans un instant.",
+    },
     saved: {
       title: "Ton repas est enregistré",
       mealLabel: "Ton repas",
@@ -597,6 +619,8 @@ export const fr: Content = {
           "« {food} » peut contenir un aliment à écarter pour toi. Vérifie ses ingrédients.",
         toCheck:
           "REMI pense que ces aliments peuvent contenir un aliment à écarter pour toi : {foods}. Vérifie leurs ingrédients.",
+        unchecked:
+          "REMI n'a pas pu vérifier « {food} ». Considère-le comme non vérifié et regarde ses ingrédients.",
         checkIngredients:
           "REMI ne connaît pas la composition exacte de ton repas. Vérifie toujours les ingrédients.",
         goodTitle: "Ce qui est déjà bien",

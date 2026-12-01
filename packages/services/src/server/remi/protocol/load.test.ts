@@ -5,6 +5,7 @@ import type {
   PatientAllergen,
   PatientQuestionnaire,
 } from "../../../db/models/patient-questionnaire";
+import type { PatientCalculation } from "../../../db/models/patient-calculation";
 import type { PatientProfile } from "../../../db/models/patient-profile";
 import {
   createMemoryDatabase,
@@ -55,6 +56,27 @@ const draft = (
   durable: false,
   ...rest,
 });
+
+/** A validated calorie target with its « situation particulière » (REM-211). */
+const validateEnergyWithSituation = async (
+  patientId: string,
+  specialSituation: string,
+) => {
+  await getDatabase()
+    .collection<PatientCalculation>("patient_calculations")
+    .insert({
+      patientId,
+      kind: "energy",
+      estimatedValue: 2000,
+      estimateParameters: null,
+      estimatedAt: null,
+      validatedValue: 2200,
+      validationParameters: { specialSituation },
+      validatedAt: new Date(),
+      validatedBy: null,
+      needsRevalidation: false,
+    });
+};
 
 let patientId: string;
 
@@ -221,14 +243,10 @@ describe("the resolved protocol of a patient, read from the database", () => {
     );
     await setPatientRiskFlag(holder, patientId, practitioner, "renal", true);
     await getDatabase()
-      .collection<
-        ProfileRow & { birthDate: string; specialSituation: string }
-      >("patient_profiles")
-      .update(patientId, {
-        // 76 years old on TODAY.
-        birthDate: "1950-06-15",
-        specialSituation: "pregnancy_1",
-      });
+      .collection<ProfileRow & { birthDate: string }>("patient_profiles")
+      // 76 years old on TODAY.
+      .update(patientId, { birthDate: "1950-06-15" });
+    await validateEnergyWithSituation(patientId, "pregnancy_1");
 
     const all = await resolvedNow();
     expect(all.protocolVersion?.number).toBe(version);

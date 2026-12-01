@@ -372,6 +372,7 @@ describe("buildMealSuggestion — a generation that fails", () => {
     expect(result).toEqual({
       alerts: [],
       traces: [],
+      unchecked: [],
       checkIngredients: true,
       answer: { status: "unavailable" },
     });
@@ -597,5 +598,86 @@ describe("buildMealSuggestion — the log", () => {
       expect(line).not.toContain("REPLY-SECRET");
       expect(line).not.toContain("Niveau 1");
     }
+  });
+});
+
+/**
+ * REM-234: the suggestion on the meal that the patient confirmed. The gate
+ * reads each item by its food of the base, and an unknown item is never safe.
+ */
+describe("buildMealSuggestion — the confirmed meal (REM-234)", () => {
+  const confirmed = [
+    {
+      written: "croque",
+      quantity: "2",
+      dish: true,
+      food: { id: "lex:croque monsieur", name: "croque monsieur" },
+    },
+    {
+      written: "chicons",
+      quantity: null,
+      dish: false,
+      food: { id: "lex:endive", name: "endive" },
+    },
+    { written: "zwanzeke", quantity: null, dish: false, food: null },
+  ];
+
+  it("alerts on a dish by its allergens, and names the unknown item as not checked", async () => {
+    const { seam, buildMealSuggestion } = await load();
+    seam.registerTextProvider(fakeProvider(reply()));
+
+    const result = await buildMealSuggestion(
+      input({ meal: "2 croque, chicons, zwanzeke", confirmed }),
+    );
+
+    expect(result.alerts).toEqual([{ food: "croque", source: "allergy" }]);
+    expect(result.unchecked).toEqual(["zwanzeke"]);
+    expect(result.traces).toEqual([]);
+  });
+
+  it("gives the model the names of the confirmed foods, and marks the unknown one", async () => {
+    const { seam, buildMealSuggestion } = await load();
+    const seen: ProviderRequest[] = [];
+    seam.registerTextProvider(fakeProvider(reply(), seen));
+
+    await buildMealSuggestion(
+      input({ meal: "2 croque, chicons, zwanzeke", confirmed }),
+    );
+
+    expect(seen[0]?.prompt).toContain(
+      "2 croque monsieur, endive, zwanzeke (terme non reconnu par REMI)",
+    );
+  });
+
+  it("never reads an unknown item as safe, even for a patient with no exclusion", async () => {
+    const { checkCompatibility } = await import("../../ai/compatibility");
+    const free = {
+      ...glutenAllergy,
+      allergens: [],
+      noKnownAllergies: true,
+    };
+
+    expect(
+      checkCompatibility(
+        free,
+        { kind: "recipe", ingredients: [{ name: "zwanzeke" }] },
+        TODAY,
+      ).status,
+    ).toBe("uncertain");
+  });
+
+  it("names no unchecked item for a patient with no exclusion", async () => {
+    const { seam, buildMealSuggestion } = await load();
+    seam.registerTextProvider(fakeProvider(reply()));
+
+    const result = await buildMealSuggestion(
+      input({
+        meal: "zwanzeke",
+        confirmed: [confirmed[2] as (typeof confirmed)[number]],
+        safety: { ...glutenAllergy, allergens: [], noKnownAllergies: true },
+      }),
+    );
+
+    expect(result.unchecked).toEqual([]);
   });
 });

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { getDatabase, registerDatabase } from "../../client";
 import type { AuditEvent } from "../../models/audit-event";
+import type { PatientCalculation } from "../../models/patient-calculation";
 import type { PatientProfile } from "../../models/patient-profile";
 import {
   createMemoryDatabase,
@@ -40,6 +41,27 @@ const newPatient = async (pseudonym: string) => {
     throw new Error("test patient not created");
   }
   return created.data.id;
+};
+
+/** A validated calorie target with its « situation particulière » (REM-211). */
+const validateEnergyWithSituation = async (
+  patientId: string,
+  specialSituation: string,
+) => {
+  await getDatabase()
+    .collection<PatientCalculation>("patient_calculations")
+    .insert({
+      patientId,
+      kind: "energy",
+      estimatedValue: 2000,
+      estimateParameters: null,
+      estimatedAt: null,
+      validatedValue: 2200,
+      validationParameters: { specialSituation },
+      validatedAt: new Date(),
+      validatedBy: null,
+      needsRevalidation: false,
+    });
 };
 
 let patientId: string;
@@ -112,15 +134,11 @@ describe("the risk profile of a patient", () => {
     expect(await events(patientId)).toHaveLength(3);
   });
 
-  it("reads the situation and the birth date that the file holds", async () => {
+  it("reads the situation of the validated calorie target and the birth date", async () => {
     await getDatabase()
-      .collection<PatientProfile & { specialSituation: string | null }>(
-        "patient_profiles",
-      )
-      .update(patientId, {
-        birthDate: "1950-03-04",
-        specialSituation: "pregnancy_2",
-      });
+      .collection<PatientProfile>("patient_profiles")
+      .update(patientId, { birthDate: "1950-03-04" });
+    await validateEnergyWithSituation(patientId, "pregnancy_2");
     const read = await getPatientRiskProfile(holder, patientId);
     expect(read.ok && read.data).toMatchObject({
       specialSituation: "pregnancy_2",

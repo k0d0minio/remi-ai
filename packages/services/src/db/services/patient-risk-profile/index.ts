@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { energyTargetParameters } from "../../../shared/energy";
 import { err, ok, type Result } from "../../../shared/result";
 import {
   isEnteredRiskFlag,
@@ -8,6 +9,7 @@ import {
 import type { Id } from "../../../types";
 import { getDatabase } from "../../client";
 import type { Actor } from "../../models/actor";
+import type { PatientCalculation } from "../../models/patient-calculation";
 import type { PatientProfile } from "../../models/patient-profile";
 import { byPatient, noSuchPatient } from "../access";
 import { recordAuditEvent, type OperatorActor } from "../audit";
@@ -16,10 +18,13 @@ import { recordAuditEvent, type OperatorActor } from "../audit";
  * The risk profile of a patient file — REM-239.
  *
  * The practitioner ticks two boxes on the file: « Antécédent de trouble
- * alimentaire » and « Maladie rénale ». The pregnancy and the age flags come
- * from the « situation particulière » and the birth date, so this service
- * reads those two columns and never writes them. `shared/risk-profile.ts`
- * turns the entry into flags on a given day.
+ * alimentaire » and « Maladie rénale ». The pregnancy flag comes from the
+ * « situation particulière » that the practitioner gives with the calorie
+ * target: the parameters of the validated `energy` row (REM-211). Nothing
+ * writes `patient_profiles.special_situation`, so this service does not read
+ * it. The age flag comes from the birth date. This service never writes the
+ * situation or the date. `shared/risk-profile.ts` turns the entry into flags
+ * on a given day.
  *
  * Only an operator who may write the file changes a box. A patient, a patient
  * link and REMI itself are refused. Each change writes one
@@ -30,17 +35,30 @@ import { recordAuditEvent, type OperatorActor } from "../audit";
  * no new validation of the protocol, like an allergy.
  */
 
-/** The columns that this service reads. `PatientProfile` lacks the last three. */
+/** The columns that this service reads. `PatientProfile` lacks the last two. */
 type RiskColumns = Pick<
   PatientProfile,
   "id" | "pseudonym" | "birthDate" | "lastEditedAt"
 > & {
-  specialSituation?: string | null;
   riskEatingDisorder?: boolean | null;
   riskRenal?: boolean | null;
 };
 
 const profiles = () => getDatabase().collection<RiskColumns>("patient_profiles");
+
+const calculations = () =>
+  getDatabase().collection<PatientCalculation>("patient_calculations");
+
+/** The situation of the validated calorie target. Null: none validated. */
+const validatedSituationOf = async (patientId: Id): Promise<string | null> => {
+  const [row] = (
+    await calculations().findMany({ patientId, kind: "energy" }, { limit: 1 })
+  ).items;
+  if (!row || row.validatedValue === null) {
+    return null;
+  }
+  return energyTargetParameters(row.validationParameters).specialSituation;
+};
 
 const uuidSchema = z.uuid();
 
@@ -51,10 +69,19 @@ const patchOf = (
 ): Pick<RiskColumns, "riskEatingDisorder" | "riskRenal"> =>
   flag === "renal" ? { riskRenal: active } : { riskEatingDisorder: active };
 
-const entryOf = (row: RiskColumns): RiskProfileEntry => ({
+const entryPatchOf = (
+  flag: EnteredRiskFlag,
+  active: boolean,
+): Partial<RiskProfileEntry> =>
+  flag === "renal" ? { renal: active } : { eatingDisorder: active };
+
+const entryOf = (
+  row: RiskColumns,
+  specialSituation: string | null,
+): RiskProfileEntry => ({
   eatingDisorder: row.riskEatingDisorder ?? false,
   renal: row.riskRenal ?? false,
-  specialSituation: row.specialSituation ?? null,
+  specialSituation,
   birthDate: row.birthDate ?? null,
 });
 
@@ -68,7 +95,9 @@ const unscopedGetPatientRiskProfile = async (
   patientId: Id,
 ): Promise<Result<RiskProfileEntry>> => {
   const file = await fileOf(patientId);
-  return file ? ok(entryOf(file)) : noSuchPatient();
+  return file
+    ? ok(entryOf(file, await validatedSituationOf(patientId)))
+    : noSuchPatient();
 };
 
 /**
@@ -89,7 +118,7 @@ const unscopedSetPatientRiskFlag = async (
   if (!file) {
     return noSuchPatient();
   }
-  const before = entryOf(file);
+  const before = entryOf(file, await validatedSituationOf(patientId));
   const current = flag === "renal" ? before.renal : before.eatingDisorder;
   if (current === active) {
     return ok(before);
@@ -104,7 +133,7 @@ const unscopedSetPatientRiskFlag = async (
     targetLabel: file.pseudonym,
     detail: flag,
   });
-  return ok(entryOf({ ...file, ...patch }));
+  return ok({ ...before, ...entryPatchOf(flag, active) });
 };
 
 /**

@@ -1,5 +1,6 @@
 import type {
   MealSuggestion,
+  MealUnderstoodItem,
   PlannedMealTextError,
 } from "@remi/services/shared";
 
@@ -20,6 +21,16 @@ export type PlanMealError =
 
 export type PlanMealState =
   | { status: "idle" }
+  /**
+   * « J'ai compris : … » (REM-234): the meal is saved and REMI read it. The
+   * patient confirms or corrects it, and the suggestion comes after.
+   */
+  | { status: "understood"; meal: PlannedMeal; items: MealUnderstoodItem[] }
+  /**
+   * REMI read no food in the text. The meal stays recorded, and the page asks
+   * the patient to write it again.
+   */
+  | { status: "unclear"; meal: PlannedMeal }
   | {
       status: "saved";
       meal: PlannedMeal;
@@ -44,5 +55,17 @@ export type PlanMealState =
 export type AnotherSuggestionState =
   | { status: "answered"; suggestion: MealSuggestion }
   | { status: "none" };
+
+/**
+ * The result of « C'est bien ça » (REM-234). `saved`: the suggestion on the
+ * confirmed meal. `error`: the server refused the answer, or a read failed.
+ */
+export type ConfirmMealState =
+  | {
+      status: "saved";
+      suggestion: MealSuggestion;
+      retry: string | null;
+    }
+  | { status: "error" };
 
 export const initialPlanMealState: PlanMealState = { status: "idle" };

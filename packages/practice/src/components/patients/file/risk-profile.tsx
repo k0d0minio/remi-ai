@@ -21,7 +21,7 @@ type Props = {
   /** The practitioner's two boxes, as the file holds them. */
   eatingDisorder: boolean;
   renal: boolean;
-  /** From the « situation particulière »: a pregnancy trimester. */
+  /** From the situation of the validated calorie target: a pregnancy trimester. */
   pregnancy: boolean;
   /** 75 years or more today. Null: the file has no birth date. */
   aged: boolean | null;
@@ -144,7 +144,7 @@ export const RiskProfileBlock = ({
             <DerivedRow
               label={riskFlagLabels.grossesse.fr}
               value={pregnancy ? "Oui" : "Non"}
-              source="Vient de la situation particulière, dans « Calculs »."
+              source="Vient de la situation particulière de l'objectif calorique validé, dans « Calculs »."
               warning={pregnancy}
             />
             {boxRow("trouble-alimentaire")}

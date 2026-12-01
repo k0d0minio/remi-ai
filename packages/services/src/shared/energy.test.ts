@@ -7,6 +7,7 @@ import {
   energyTarget,
   energyTargetBounds,
   energyTargetDefaults,
+  energyTargetGap,
   energyTargetParameters,
   type EnergyTargetInput,
   restingMetabolism,
@@ -401,47 +402,113 @@ describe("the calorie target", () => {
     expect(energyTargetParameters(null).goal).toBeNull();
   });
 
-  it("opens the detail empty with no validated target", () => {
-    const empty = {
-      goal: null,
-      specialSituation: null,
-      entry: "value",
-      amount: null,
-    };
-    expect(energyTargetDefaults(null)).toEqual(empty);
+  it("opens the field with the rounded estimate with no validated target", () => {
+    const fresh = { goal: null, specialSituation: null, amount: 1778 };
+    expect(energyTargetDefaults(null, 1777.6)).toEqual(fresh);
     expect(
-      energyTargetDefaults({ validatedValue: null, validationParameters: null }),
-    ).toEqual(empty);
+      energyTargetDefaults(
+        { validatedValue: null, validationParameters: null },
+        1777.6,
+      ),
+    ).toEqual(fresh);
   });
 
-  it("opens the detail with what the practitioner typed", () => {
+  it("opens the field empty with no estimate and no validated target", () => {
+    expect(energyTargetDefaults(null, null).amount).toBeNull();
+    expect(energyTargetDefaults(null, 0).amount).toBeNull();
+  });
+
+  it("opens the field with the validated target, never the estimate", () => {
     expect(
-      energyTargetDefaults({
-        validatedValue: 2000,
-        validationParameters: {
-          goal: "weight_loss",
-          specialSituation: "none",
-          entry: "value",
-          estimatedNeed: 2300,
-          difference: -300,
+      energyTargetDefaults(
+        {
+          validatedValue: 2000,
+          validationParameters: {
+            goal: "weight_loss",
+            specialSituation: "none",
+            entry: "value",
+            estimatedNeed: 2300,
+            difference: -300,
+          },
         },
-      }),
+        2450,
+      ),
     ).toEqual({
       goal: "weight_loss",
       specialSituation: "none",
-      entry: "value",
       amount: 2000,
     });
+    // A target once typed as a difference opens as its value.
     expect(
-      energyTargetDefaults({
-        validatedValue: 2000,
-        validationParameters: {
-          goal: "weight_loss",
-          entry: "difference",
-          estimatedNeed: 2300,
-          difference: -300,
+      energyTargetDefaults(
+        {
+          validatedValue: 2000,
+          validationParameters: {
+            goal: "weight_loss",
+            entry: "difference",
+            estimatedNeed: 2300,
+            difference: -300,
+          },
         },
-      }),
-    ).toMatchObject({ entry: "difference", amount: -300 });
+        2300,
+      ).amount,
+    ).toBe(2000);
+  });
+});
+
+describe("the gap from the estimated need", () => {
+  it("gives −78 kcal/day, −4.4 % and a deficit for 1 700 against 1 778", () => {
+    const gap = energyTargetGap({
+      estimatedNeed: 1778,
+      value: 1700,
+      goal: "maintenance",
+    });
+    expect(gap.difference).toBe(-78);
+    expect(gap.percent.toFixed(1)).toBe("-4.4");
+    expect(gap.balance).toBe("deficit");
+    expect(gap.alerts).toEqual([]);
+  });
+
+  it("is a balance from −2 % to +2 %, the limits included", () => {
+    const at = (value: number) =>
+      energyTargetGap({ estimatedNeed: 2000, value, goal: null }).balance;
+    expect(at(2000)).toBe("balance");
+    expect(at(1960)).toBe("balance");
+    expect(at(2040)).toBe("balance");
+    expect(at(1959)).toBe("deficit");
+    expect(at(2041)).toBe("surplus");
+  });
+
+  it("warns of a surplus with a weight-loss goal", () => {
+    expect(
+      energyTargetGap({ estimatedNeed: 2000, value: 2200, goal: "weight_loss" })
+        .alerts,
+    ).toEqual(["loss-with-surplus"]);
+  });
+
+  it("warns of a deficit with a weight-gain goal, not with muscle gain", () => {
+    expect(
+      energyTargetGap({ estimatedNeed: 2000, value: 1800, goal: "weight_gain" })
+        .alerts,
+    ).toEqual(["gain-with-deficit"]);
+    expect(
+      energyTargetGap({ estimatedNeed: 2000, value: 1800, goal: "muscle_gain" })
+        .alerts,
+    ).toEqual([]);
+  });
+
+  it("gives no alert of goal inside the band of balance", () => {
+    expect(
+      energyTargetGap({ estimatedNeed: 2000, value: 2030, goal: "weight_loss" })
+        .alerts,
+    ).toEqual([]);
+  });
+
+  it("warns of a deficit of more than 20 % of the estimated need", () => {
+    const alerts = (value: number) =>
+      energyTargetGap({ estimatedNeed: 2000, value, goal: "weight_loss" })
+        .alerts;
+    expect(alerts(1600)).toEqual([]);
+    expect(alerts(1599)).toEqual(["large-deficit"]);
   });
 });

@@ -9,7 +9,8 @@ import { ageInYears } from "./format";
  * Two flags are the practitioner's own boxes on the file. Two come from data
  * the file already holds (Jamie, 2026-12-01, Q1 and Q2):
  *
- * - `grossesse` from the « situation particulière » (a pregnancy trimester);
+ * - `grossesse` from the « situation particulière » of the validated calorie
+ *   target (a pregnancy trimester);
  * - `75-ans-et-plus` from the birth date, on the date of the protocol.
  *
  * The ids are stable: the steps of `@remi/agent` read them, never the labels.

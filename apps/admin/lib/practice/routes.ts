@@ -4,6 +4,7 @@ import {
   Carrot,
   ChefHat,
   Cpu,
+  FileQuestionMark,
   Home,
   Inbox,
   Scale,
@@ -83,6 +84,14 @@ export const navSections: PracticeRoutes["navSections"] = [
         href: "/diagnostic",
         label: "Diagnostic REMI",
         icon: Activity,
+        adminOnly: true,
+      },
+      // The words that REMI could not link to a food (REM-234, Q1). The page
+      // and the service check the role again.
+      {
+        href: "/mots-inconnus",
+        label: "Mots inconnus",
+        icon: FileQuestionMark,
         adminOnly: true,
       },
       { href: "/audit", label: "Journal", icon: ScrollText },

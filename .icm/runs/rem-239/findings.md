@@ -15,3 +15,10 @@
 - `gh pr ready 269` made two `ci.yml` runs on d18504c: one `skipped` (the draft event) and one `failure`. `ci-status.sh 269 --watch` printed `RESULT: GREEN` with `code ok`.
 - Two tests of `@remi/services` failed on that commit. The build stop report said CI GREEN, and that was wrong. Jamie ticked Ready to merge after that report.
 - `.icm/_system/` belongs to the blueprint: this repo does not change it. The operator reports it to the blueprint.
+- Update: main got its own `0049_meal_readings` (REM-234). The risk profile migration is now `0050_risk_profile`, generated again on main. It has the two columns only.
+
+## F4. Nothing writes `patient_profiles.special_situation` (2026-12-01)
+
+- The practitioner gives the « situation particulière » with the calorie target. It is stored in `patient_calculations.validation_parameters` of the `energy` row (REM-211). No code writes the column `patient_profiles.special_situation`.
+- REM-239 first read that column, so « Grossesse » could not become active. The fix: the risk profile reads the situation of the validated calorie target.
+- The protein estimate (`patient-calculations`, `proteinEstimateOf`) still reads the column. A pregnancy or a lactation thus adds no protein to the estimate. That is outside REM-239.

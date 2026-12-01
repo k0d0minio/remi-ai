@@ -6,7 +6,7 @@ Jamie coche Spec approved à nouveau (la révision de l'audit du 2026-12-01 l'a 
 
 ## How to test
 
-Sur la préversion admin, ouvre un dossier patient : sous « Sécurité », le bloc « Profil à risque » montre quatre lignes. Active « Maladie rénale », recharge : la case reste active, puis désactive-la. Mets la situation particulière sur un trimestre de grossesse dans « Calculs » : la ligne « Grossesse » passe à « Oui ».
+Sur la préversion admin, ouvre un dossier patient : sous « Sécurité », le bloc « Profil à risque » montre quatre lignes. Active « Maladie rénale », recharge : la case reste active, puis désactive-la. Dans « Calculs », valide l'objectif calorique avec la situation « Grossesse, 2e trimestre » : la ligne « Grossesse » passe à « Oui ».
 
 ## Criteria
 

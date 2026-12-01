@@ -10,7 +10,11 @@ import {
   testPractitionerId,
 } from "../../test-helpers";
 import { operatorActor, patientActor, systemActor } from "../access";
-import { validateCalculation } from "../patient-calculations";
+import {
+  setCalculationEstimate,
+  validateCalculation,
+  validateEnergyTarget,
+} from "../patient-calculations";
 import { addPatientGoal } from "../patient-goals";
 import { setPatientInstruction } from "../patient-instructions";
 import {
@@ -362,5 +366,39 @@ describe("a coeliac disease that the patient names (REM-165)", () => {
     });
     const validated = await validateProtocol(holder, id, practitioner);
     expect(validated.ok).toBe(true);
+  });
+});
+
+describe("the calorie target in the protocol (REM-211)", () => {
+  it("is the validated target, not the estimated need", async () => {
+    const id = await newPatient("Lina", "to_validate");
+    const recommendation = await addPatientRecommendation(holder, id, {
+      category: "nutrition",
+      title: "Two litres of water",
+    });
+    const estimated = await setCalculationEstimate(systemActor, id, "energy", {
+      value: 1778,
+      parameters: {},
+    });
+    const target = await validateEnergyTarget(
+      holder,
+      id,
+      {
+        goal: "weight_loss",
+        specialSituation: null,
+        entry: "value",
+        amount: 1700,
+      },
+      practitioner,
+    );
+    expect(recommendation.ok && estimated.ok && target.ok).toBe(true);
+
+    const result = await validateProtocol(holder, id, practitioner);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(
+        result.data.snapshot.calculations.find((row) => row.kind === "energy"),
+      ).toMatchObject({ kind: "energy", value: 1700 });
+    }
   });
 });

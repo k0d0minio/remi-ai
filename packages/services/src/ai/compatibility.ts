@@ -380,6 +380,61 @@ const parse = (text: string): Parsed => {
   return { tokens, foods, unknownWords };
 };
 
+/* ───────────────────────── the saisie (REM-234) ───────────────────────── */
+
+/** A food of the lexicon, as the flow `saisie` links a word of the patient. */
+export type LexiconFood = {
+  /** The identity of the row: its first name, as a key. */
+  id: string;
+  /** The first name of the row, as written in the lexicon: « croque monsieur ». */
+  label: string;
+  /** Each name of the row, as a key: lower case, no accent, singular words. */
+  keys: readonly string[];
+  composite: boolean;
+};
+
+const LEXICON_FOODS: readonly LexiconFood[] = (() => {
+  const foods = new Map<string, LexiconFood>();
+  for (const [names] of LEXICON_ROWS) {
+    const all = names.split("|");
+    const keys = all.map((name) => tokenize(name).join(" "));
+    const id = keys[0] ?? "";
+    const food = LEXICON.phrases.get(id);
+    if (id !== "" && food && !foods.has(id)) {
+      foods.set(id, {
+        id,
+        label: (all[0] ?? "").trim(),
+        keys: keys.filter((key) => key !== ""),
+        composite: food.composite,
+      });
+    }
+  }
+  return [...foods.values()];
+})();
+
+/** Each food of the lexicon, in the order of its rows. */
+export const lexiconFoods = (): readonly LexiconFood[] => LEXICON_FOODS;
+
+/** The words of a text as the gate reads them: lower case, no accent, singular. */
+export const foodTokens = (text: string): string[] => tokenize(text);
+
+/** True for a word that does not change what a food is: « de », « frais ». */
+export const isFillerWord = (token: string) => FILLERS.has(token);
+
+/**
+ * The foods of the lexicon that a text names, the longest name first, and its
+ * words that no name holds (filler words apart). The gate reads a text this way.
+ */
+export const parseFoodText = (
+  text: string,
+): { foods: string[]; unknownWords: string[] } => {
+  const parsed = parse(text);
+  return {
+    foods: parsed.foods.map((food) => food.id),
+    unknownWords: parsed.unknownWords,
+  };
+};
+
 /**
  * The lexicon row that names a CIQUAL food, or null. It reads the name before
  * the first comma (« Courgette » of « Courgette, pulpe et peau, crue »). A
