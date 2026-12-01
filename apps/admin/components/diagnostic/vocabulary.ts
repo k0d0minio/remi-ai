@@ -69,8 +69,8 @@ export const checkLabels: Record<string, string> = {
   // protocole/01-resoudre
   "snapshot-parses": "La version validée est lisible",
   "validated-only": "Aucune valeur non validée",
-  "no-estimate": "L'énergie est l'objectif validé, jamais l'estimation",
-  "terms-resolved": "Chaque terme d'aliment est lu ou marqué inconnu",
+  "no-estimate": "Chaque objectif vient d'une valeur validée, jamais d'une estimation",
+  "terms-resolved": "Chaque terme d'aliment est gardé, écarté ou marqué inconnu",
   // protocole/02-contradictions
   "protein-vs-split": "Protéines et répartition s'accordent",
   "split-incoherent": "La répartition est cohérente",
@@ -98,8 +98,8 @@ export const reasonLabels: Record<string, string> = {
   snapshot_invalid: "la version stockée n'est pas un instantané valide",
   breakdown_without_decision: "une répartition sans décision a été gardée",
   content_without_version: "du contenu sans version validée",
-  energy_not_validated: "l'énergie n'est pas l'objectif validé",
-  status_not_set: "un terme n'a pas de statut",
+  target_not_validated: "un objectif ne vient pas d'une valeur validée",
+  term_lost: "un terme d'aliment de la version validée a disparu",
   no_validated_item: "aucun élément validé dans le contexte",
   basis_not_in_prompt: "la référence n'est pas dans le contexte",
   text_missing_or_too_long: "texte absent ou trop long",

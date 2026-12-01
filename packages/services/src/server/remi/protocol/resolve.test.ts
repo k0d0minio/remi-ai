@@ -537,6 +537,67 @@ describe("resolveProtocol — the precedence of a food term (REM-212)", () => {
     ]);
   });
 
+  it("keeps a broad limit when a narrow eviction is in the same family, and drops the favour that the limit holds (S1)", () => {
+    const value = resolvedOf([
+      ["limit", "produits laitiers", "reduce"],
+      ["exclude", "fromage"],
+      ["favour", "yaourt"],
+    ]);
+
+    // The eviction of « fromage » does not cover « produits laitiers ».
+    expect(value.frame.limits).toEqual([
+      { term: "produits laitiers", status: "resolved", level: "reduce" },
+    ]);
+    // « yaourt » is a dairy product: the limit holds it, so it is not favoured.
+    expect(value.optimisation.favours).toEqual([]);
+    expect(value.overridden).toEqual([
+      { term: "yaourt", kind: "favour", by: "limit" },
+    ]);
+    expect(value.safety.exclusions.at(-1)?.label).toBe(
+      "Éviction totale demandée par le praticien : fromage",
+    );
+  });
+
+  it("removes a narrow limit when a broad eviction covers it (S1, the reverse)", () => {
+    const value = resolvedOf([
+      ["exclude", "produits laitiers"],
+      ["limit", "fromage", "reduce"],
+    ]);
+
+    expect(value.frame.limits).toEqual([]);
+    expect(value.overridden).toEqual([
+      { term: "fromage", kind: "limit", by: "eviction" },
+    ]);
+  });
+
+  it("keeps a broad favour when a narrow eviction is in the same family: the eviction does not cover it (S1)", () => {
+    const value = resolvedOf([
+      ["favour", "produits laitiers"],
+      ["exclude", "fromage"],
+    ]);
+
+    expect(value.optimisation.favours).toEqual([
+      { term: "produits laitiers", status: "resolved" },
+    ]);
+    expect(value.overridden).toEqual([]);
+  });
+
+  it("compares a favour with a limit that an eviction removed", () => {
+    const value = resolvedOf([
+      ["exclude", "produits laitiers"],
+      ["limit", "fromage", "reduce"],
+      ["favour", "fromage frais"],
+    ]);
+
+    // The eviction covers the favour too: it is the stronger reason.
+    expect(value.optimisation.favours).toEqual([]);
+    expect(value.overridden).toContainEqual({
+      term: "fromage frais",
+      kind: "favour",
+      by: "eviction",
+    });
+  });
+
   it("keeps a favour that no stronger term holds", () => {
     const value = resolvedOf([
       ["favour", "saumon"],
@@ -634,6 +695,123 @@ describe("resolveProtocol — the text of the patient and the journal", () => {
   });
 });
 
+describe("resolveProtocol — the evictions of the working copy, the stricter set (Q8)", () => {
+  const live = (
+    term: string,
+    period: { startsOn: string | null; endsOn: string | null } = {
+      startsOn: null,
+      endsOn: null,
+    },
+  ) => ({ term, ...period });
+
+  const evictionsOf = (value: ReturnType<typeof resolveProtocol>) =>
+    value.safety.exclusions
+      .filter((entry) => entry.kind === "eviction")
+      .map((entry) => [entry.label, entry.source]);
+
+  it("has a live eviction with no validated version, so the prompt never says that no exclusion is declared", () => {
+    const value = resolveProtocol(
+      input({
+        validated: null,
+        safety: { ...glutenAllergy, evictions: [live("kiwi")] },
+      }),
+    );
+
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "live"],
+    ]);
+    expect(value.protocolVersion).toBeNull();
+  });
+
+  it("has a live eviction that the validated version does not have, next to the validated ones", () => {
+    const value = resolveProtocol(
+      input({ safety: { ...glutenAllergy, evictions: [live("porc")] } }),
+    );
+
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "validated"],
+      ["Éviction totale demandée par le praticien : porc", "live"],
+    ]);
+  });
+
+  it("lists once an eviction that the version has and the working copy has with the same period", () => {
+    const value = resolveProtocol(
+      input({ safety: { ...glutenAllergy, evictions: [live("Kiwi")] } }),
+    );
+
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "validated"],
+    ]);
+  });
+
+  it("lists both when the working copy changed the period of an eviction: the two apply", () => {
+    const value = resolveProtocol(
+      input({
+        safety: {
+          ...glutenAllergy,
+          evictions: [live("kiwi", { startsOn: "2026-12-01", endsOn: "2026-12-31" })],
+        },
+      }),
+    );
+
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "validated"],
+      ["Éviction totale demandée par le praticien : kiwi", "live"],
+    ]);
+    expect(value.safety.exclusions.at(-1)).toMatchObject({
+      durable: false,
+      startsOn: "2026-12-01",
+      endsOn: "2026-12-31",
+    });
+  });
+
+  it("lets a live eviction remove a favour that it covers, marked as live", () => {
+    const value = resolveProtocol(
+      input({
+        validated: versionOf(
+          withDirectives([
+            ["favour", "fromage"],
+            ["limit", "yaourt", "reduce"],
+          ]),
+        ),
+        safety: { ...glutenAllergy, evictions: [live("produits laitiers")] },
+      }),
+    );
+
+    expect(value.optimisation.favours).toEqual([]);
+    expect(value.frame.limits).toEqual([]);
+    expect(value.overridden).toEqual(
+      expect.arrayContaining([
+        { term: "fromage", kind: "favour", by: "live-eviction" },
+        { term: "yaourt", kind: "limit", by: "live-eviction" },
+      ]),
+    );
+  });
+
+  it("changes nothing else of the validated content", () => {
+    const base = resolveProtocol(input());
+    const withLive = resolveProtocol(
+      input({ safety: { ...glutenAllergy, evictions: [live("porc")] } }),
+    );
+
+    expect(withLive.frame).toEqual(base.frame);
+    expect(withLive.parameters).toEqual(base.parameters);
+    expect(withLive.optimisation).toEqual(base.optimisation);
+    expect(withLive.transversal).toEqual(base.transversal);
+  });
+
+  it("ignores a taste that a live eviction holds", () => {
+    const value = resolveProtocol(
+      input({
+        safety: { ...glutenAllergy, evictions: [live("avocat")] },
+        preferences: { ...noPreferences, tastes: ["avocat", "le curry"] },
+      }),
+    );
+
+    expect(value.preferences.tastes).toEqual(["le curry"]);
+  });
+});
+
 describe("protocolChecks", () => {
   const checksOf = (overrides: Partial<ResolveProtocolInput> = {}) => {
     const given = input(overrides);
@@ -672,5 +850,69 @@ describe("protocolChecks", () => {
       result: "fail",
       reason: "snapshot_invalid",
     });
+  });
+
+  it("fails no-estimate for a target that no validated row has", () => {
+    const given = input();
+    const output = resolveProtocol(given);
+    output.parameters.energyKcal = 2500;
+
+    const check = protocolChecks(given, output).find(
+      (entry) => entry.id === "no-estimate",
+    );
+
+    expect(check).toEqual({
+      id: "no-estimate",
+      result: "fail",
+      reason: "target_not_validated",
+    });
+  });
+
+  it("fails no-estimate for a protein target with no validated row, and passes an empty target", () => {
+    const given = input({
+      validated: versionOf({ ...fullSnapshot, calculations: [] }),
+    });
+    const empty = resolveProtocol(given);
+    const tampered = resolveProtocol(given);
+    tampered.parameters.proteinGrams = 80;
+
+    const result = (output: typeof empty) =>
+      protocolChecks(given, output).find((entry) => entry.id === "no-estimate")
+        ?.result;
+    expect(result(empty)).toBe("pass");
+    expect(result(tampered)).toBe("fail");
+  });
+
+  it("fails terms-resolved for a term of the version that the output lost", () => {
+    const given = input();
+    const output = resolveProtocol(given);
+    output.optimisation.favours = [];
+
+    const check = protocolChecks(given, output).find(
+      (entry) => entry.id === "terms-resolved",
+    );
+
+    expect(check).toEqual({
+      id: "terms-resolved",
+      result: "fail",
+      reason: "term_lost:1",
+    });
+  });
+
+  it("passes terms-resolved for a term that a stronger term removed", () => {
+    const given = input({
+      validated: versionOf(
+        withDirectives([
+          ["favour", "fromage"],
+          ["exclude", "produits laitiers"],
+        ]),
+      ),
+    });
+
+    const check = protocolChecks(given, resolveProtocol(given)).find(
+      (entry) => entry.id === "terms-resolved",
+    );
+
+    expect(check?.result).toBe("pass");
   });
 });

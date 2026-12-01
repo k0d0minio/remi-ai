@@ -730,6 +730,36 @@ describe("each parameter of the validated protocol reaches the step of the sugge
     expect(text).not.toContain("fromage");
   });
 
+  it("sends an eviction of the working copy that no version has, and never says that no exclusion is declared (Q8)", async () => {
+    const text = await promptOf({
+      validated: null,
+      safety: {
+        ...glutenAllergy,
+        allergens: [],
+        noKnownAllergies: true,
+        noKnownIntolerances: true,
+        evictions: [{ term: "kiwi", startsOn: null, endsOn: null }],
+      },
+    });
+
+    expect(text).toContain("Éviction totale demandée par le praticien : kiwi");
+    expect(text).not.toContain("Aucune exclusion déclarée");
+  });
+
+  it("sends an eviction of the working copy that the validated version does not have (Q8)", async () => {
+    const text = await promptOf({
+      validated: versionOf(fullSnapshot),
+      safety: {
+        ...glutenAllergy,
+        evictions: [{ term: "porc", startsOn: null, endsOn: null }],
+      },
+    });
+
+    expect(text).toContain("Éviction totale demandée par le praticien : porc");
+    // The validated eviction is there too.
+    expect(text).toContain("Éviction totale demandée par le praticien : kiwi");
+  });
+
   it("sends the level 1 data and the frame, with no calorie line, when no calorie target is validated (Q6)", async () => {
     const text = await promptOf({
       validated: versionOf({

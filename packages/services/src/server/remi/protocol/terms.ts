@@ -55,16 +55,28 @@ const covers = (term: string, text: string): boolean =>
     .status === "incompatible";
 
 /**
- * True when the two terms name the same food, or when one names a family or a
- * food that the other holds (« fromage » and « produits laitiers »). The
- * check is the same in both directions. A term with no letter and no digit
- * overlaps nothing.
+ * True when `broad` is `narrow`, or names a family or a food that holds
+ * `narrow` (« produits laitiers » covers « fromage » and « yaourt »). It is not
+ * symmetric: « fromage » does not cover « produits laitiers ». A term with no
+ * letter and no digit covers nothing and is covered by nothing.
+ *
+ * An eviction overrides a term of a weaker level only when it covers it
+ * (REM-212, S1): a narrow eviction never removes a broad limit.
  */
-export const termsOverlap = (a: string, b: string): boolean => {
-  const keyA = foodDirectiveTermKey(a);
-  const keyB = foodDirectiveTermKey(b);
-  if (keyA === "" || keyB === "") {
+export const termCovers = (broad: string, narrow: string): boolean => {
+  const keyBroad = foodDirectiveTermKey(broad);
+  const keyNarrow = foodDirectiveTermKey(narrow);
+  if (keyBroad === "" || keyNarrow === "") {
     return false;
   }
-  return keyA === keyB || covers(a, b) || covers(b, a);
+  return keyBroad === keyNarrow || covers(broad, narrow);
 };
+
+/**
+ * True when the two terms name the same food, or when one covers the other, in
+ * either direction. For two terms of the same weight, a limit and a favour: a
+ * favour that a limit touches is dropped, and dropping a favour is the safe
+ * side.
+ */
+export const termsOverlap = (a: string, b: string): boolean =>
+  termCovers(a, b) || termCovers(b, a);

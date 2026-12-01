@@ -52,6 +52,10 @@ src/
   `queue-review`. The contract says the conduct and the runner does not carry it out.
 - **A model step is followed by a code step.** The next number of its flow is a step of kind
   `code` that checks its output (D-16). `tree.test.ts` refuses a flow where it is not.
+- **A replay reuses only what is stored in full.** A step that finds a `pass` row with the same key
+  and hash gives back its stored output, if that output satisfies the schema of the step. A step
+  whose output can hold a text of the patient or of the model stores a summary, and is never
+  reused: the meal suggestion is one (REM-212, finding F9). Privacy wins over reuse.
 - **The code of a code step is in `@remi/services`.** The contract is here and the function is
   there. A test of `@remi/services` compares the checks of each contract with the checks of the
   code.

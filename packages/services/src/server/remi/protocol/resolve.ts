@@ -13,6 +13,10 @@
  * - Live, from the patient: the allergies, the intolerances, the coeliac flag
  *   and the diet. They apply at the next resolution, with no new validation
  *   (D-30, REM-80).
+ * - Live, from the working copy: the total evictions that the practitioner has
+ *   not validated yet. The stricter set wins (decision of 2026-12-01 relayed by the coordinator, Q8): they are
+ *   in level 1 with `source: "live"`, next to the validated ones. Nothing else
+ *   of the working copy is read.
  * - From the latest validated version: all the rest. A change of the working
  *   copy does not reach this value before the next validation.
  * - The energy is the validated calorie target, never REMI's estimate. A value
@@ -35,6 +39,7 @@ import {
   type PatientSafetyData,
 } from "../../../ai/compatibility";
 import type { RemiStageCheck } from "../../../db/models/remi-run";
+import { foodDirectiveTermKey } from "../../../shared/food-directives";
 import { isLifestyleAdviceKey } from "../../../shared/lifestyle-advice";
 import { mealSlotState, mealSlots } from "../../../shared/meal-configuration";
 import {
@@ -43,7 +48,7 @@ import {
 } from "../../../shared/protocol-snapshot";
 import { dietLabels } from "../../../shared/questionnaire";
 import { safetyList, strictGlutenLabel } from "../../../shared/safety-highlights";
-import { isTermResolved, termsOverlap } from "./terms";
+import { isTermResolved, termCovers, termsOverlap } from "./terms";
 
 /** The settings and the tastes of the patient (level 5). */
 export type PatientPreferences = {
@@ -111,14 +116,53 @@ const LEVEL_ONE_SOURCES: readonly string[] = [
   "eviction",
 ];
 
+/**
+ * One total eviction of level 1, with where it comes from: `validated` is a
+ * directive of the latest validated version, `live` is a directive of the
+ * working copy that the practitioner has not validated yet (decision of 2026-12-01 relayed by the coordinator,
+ * Q8: the stricter set wins, so a live eviction applies at once).
+ */
+type EvictionEntry = {
+  term: string;
+  startsOn: string | null;
+  /** Null for a durable eviction. */
+  endsOn: string | null;
+  durable: boolean;
+  source: "validated" | "live";
+};
+
+/**
+ * The live evictions that the validated version does not have. An eviction is
+ * the same when its term reads the same and its period is the same. One that
+ * has the same term and another period is kept: both apply, and the gate reads
+ * the two.
+ */
+const liveOnlyEvictions = (
+  live: PatientSafetyData["evictions"],
+  validated: readonly EvictionEntry[],
+): EvictionEntry[] =>
+  live
+    .filter(
+      (eviction) =>
+        !validated.some(
+          (known) =>
+            foodDirectiveTermKey(known.term) ===
+              foodDirectiveTermKey(eviction.term) &&
+            known.startsOn === eviction.startsOn &&
+            known.endsOn === eviction.endsOn,
+        ),
+    )
+    .map((eviction) => ({
+      term: eviction.term,
+      startsOn: eviction.startsOn,
+      endsOn: eviction.endsOn,
+      durable: eviction.endsOn === null,
+      source: "live" as const,
+    }));
+
 const exclusionsOf = (
   safety: PatientSafetyData,
-  evictions: readonly {
-    term: string;
-    startsOn: string | null;
-    endsOn: string | null;
-    durable: boolean;
-  }[],
+  evictions: readonly EvictionEntry[],
 ) => {
   const allergies = safetyList("allergy", safety.noKnownAllergies, safety.allergens);
   const intolerances = safetyList(
@@ -140,6 +184,7 @@ const exclusionsOf = (
           label: `${prefix} : ${item}`,
           // The item holds the « Autre » text of the patient.
           freeText: typed.some((text) => item.includes(text)),
+          source: "patient" as const,
           startsOn: null,
           endsOn: null,
           durable: false,
@@ -155,6 +200,7 @@ const exclusionsOf = (
               kind: "coeliac" as const,
               label: strictGlutenLabel.fr,
               freeText: false,
+              source: "patient" as const,
               startsOn: null,
               endsOn: null,
               durable: false,
@@ -165,6 +211,7 @@ const exclusionsOf = (
         kind: "eviction" as const,
         label: `Éviction totale demandée par le praticien : ${eviction.term.trim()}`,
         freeText: false,
+        source: eviction.source,
         startsOn: eviction.startsOn,
         endsOn: eviction.durable ? null : eviction.endsOn,
         durable: eviction.durable,
@@ -194,34 +241,57 @@ const positive = (value: number | undefined) =>
 
 /**
  * The food terms after the precedence: an eviction over a limit over a favour.
- * The test is the one of the gate: the same food, or a food and its family.
+ *
+ * - An eviction removes a limit or a favour only when it covers it: the same
+ *   food, or a family that holds it. A narrow eviction (« fromage ») leaves a
+ *   broad limit (« produits laitiers ») in place.
+ * - A live eviction (not validated yet) removes them as a validated one does,
+ *   with `by: "live-eviction"`. The contradictions read `by: "eviction"` only:
+ *   a protocol that is not validated contradicts itself on nothing.
+ * - A limit removes a favour that it touches, in either direction. The favours
+ *   are compared with every limit of the version, also with one that an
+ *   eviction removed: a limit that an eviction removes still names what the
+ *   practitioner wants to limit.
  */
-const foodTerms = (snapshot: ProtocolSnapshot) => {
+const foodTerms = (
+  snapshot: ProtocolSnapshot,
+  liveEvicted: readonly string[],
+) => {
   const directives = (kind: "favour" | "limit" | "exclude") =>
     snapshot.foodDirectives.filter((directive) => directive.kind === kind);
   const evicted = directives("exclude").map((directive) => directive.term);
+  const allLimits = directives("limit");
   const overridden: ResolvedProtocol["overridden"] = [];
-
-  const limits = directives("limit").filter((directive) => {
-    const blocked = evicted.some((term) => termsOverlap(term, directive.term));
-    if (blocked) {
-      overridden.push({ term: directive.term, kind: "limit", by: "eviction" });
+  const evictionOf = (term: string) => {
+    if (evicted.some((eviction) => termCovers(eviction, term))) {
+      return "eviction" as const;
     }
-    return !blocked;
-  });
-  const favours = directives("favour").filter((directive) => {
-    if (evicted.some((term) => termsOverlap(term, directive.term))) {
-      overridden.push({ term: directive.term, kind: "favour", by: "eviction" });
+    return liveEvicted.some((eviction) => termCovers(eviction, term))
+      ? ("live-eviction" as const)
+      : null;
+  };
+
+  const limits = allLimits.filter((directive) => {
+    const by = evictionOf(directive.term);
+    if (by !== null) {
+      overridden.push({ term: directive.term, kind: "limit", by });
       return false;
     }
-    if (limits.some((limit) => termsOverlap(limit.term, directive.term))) {
+    return true;
+  });
+  const favours = directives("favour").filter((directive) => {
+    const by = evictionOf(directive.term);
+    if (by !== null) {
+      overridden.push({ term: directive.term, kind: "favour", by });
+      return false;
+    }
+    if (allLimits.some((limit) => termsOverlap(limit.term, directive.term))) {
       overridden.push({ term: directive.term, kind: "favour", by: "limit" });
       return false;
     }
     return true;
   });
   return {
-    evictions: directives("exclude"),
     limits: limits.map((directive) => ({
       term: directive.term,
       status: isTermResolved(directive.term)
@@ -285,14 +355,26 @@ export const resolveProtocol = (
   const { date, validated, safety } = input;
   const snapshot = validated?.snapshot ?? null;
   const extras = input.safetyExtras ?? noSafetyExtras;
-  const terms = snapshot ? foodTerms(snapshot) : null;
-  const evictions =
-    terms?.evictions.map((directive) => ({
-      term: directive.term,
-      startsOn: directive.startsOn,
-      endsOn: directive.endsOn,
-      durable: directive.durable,
-    })) ?? [];
+  const validatedEvictions: EvictionEntry[] =
+    snapshot?.foodDirectives
+      .filter((directive) => directive.kind === "exclude")
+      .map((directive) => ({
+        term: directive.term,
+        startsOn: directive.startsOn,
+        endsOn: directive.durable ? null : directive.endsOn,
+        durable: directive.durable,
+        source: "validated" as const,
+      })) ?? [];
+  // The stricter set wins (Q8): the live evictions that the version has not
+  // got apply too, with no new validation.
+  const liveEvictions = liveOnlyEvictions(safety.evictions, validatedEvictions);
+  const terms = snapshot
+    ? foodTerms(
+        snapshot,
+        liveEvictions.map((eviction) => eviction.term),
+      )
+    : null;
+  const evictions = [...validatedEvictions, ...liveEvictions];
   const level1 = exclusionsOf(safety, evictions);
   const config = snapshot?.mealConfiguration;
   const calculation = (kind: "energy" | "protein") =>
@@ -374,7 +456,7 @@ export const resolveProtocol = (
       evictions.map((eviction) => ({
         term: eviction.term,
         startsOn: eviction.startsOn,
-        endsOn: eviction.durable ? null : eviction.endsOn,
+        endsOn: eviction.endsOn,
       })),
       date,
     ),
@@ -447,19 +529,39 @@ export const protocolChecks = (
   const validatedOnly =
     !undecidedKept && (validated !== null || !hasContent);
 
-  const validatedEnergy = positive(
-    validated?.snapshot.calculations.find((row) => row.kind === "energy")
-      ?.value,
-  );
-  const noEstimate = output.parameters.energyKcal === validatedEnergy;
+  // The two targets must come from a row that the practitioner validated: a
+  // value with no such row (an estimate, a default) fails the check. The rows
+  // of the snapshot are the validated ones, and each has its date.
+  const fromValidatedRow = (kind: "energy" | "protein", value: number | null) =>
+    value === null ||
+    (validated?.snapshot.calculations ?? []).some(
+      (row) =>
+        row.kind === kind && row.value === value && row.validatedAt !== "",
+    );
+  const noEstimate =
+    fromValidatedRow("energy", output.parameters.energyKcal) &&
+    fromValidatedRow("protein", output.parameters.proteinGrams);
 
-  const termsList = [...output.frame.limits, ...output.optimisation.favours];
-  const unread = termsList.filter((entry) => entry.status === "unknown");
-  const termsRead = termsList.every(
-    (entry) =>
-      (entry.status === "resolved") === isTermResolved(entry.term) &&
-      (entry.status === "resolved" || entry.status === "unknown"),
+  // Each term of the validated version has to be in the output, or in the list
+  // of the terms that a stronger term removed. A term that is lost is a food
+  // that REMI forgot, and it is never read as safe.
+  const termsOut = new Set(
+    [
+      ...output.frame.limits.map((entry) => entry.term),
+      ...output.optimisation.favours.map((entry) => entry.term),
+      ...output.overridden.map((entry) => entry.term),
+    ].map(foodDirectiveTermKey),
   );
+  const lost = (validated?.snapshot.foodDirectives ?? []).filter(
+    (directive) =>
+      directive.kind !== "exclude" &&
+      !termsOut.has(foodDirectiveTermKey(directive.term)),
+  );
+  const unread = [
+    ...output.frame.limits,
+    ...output.optimisation.favours,
+  ].filter((entry) => entry.status === "unknown");
+  const termsRead = lost.length === 0;
 
   return [
     result("snapshot-parses", parses, parses ? null : "snapshot_invalid"),
@@ -472,7 +574,7 @@ export const protocolChecks = (
           ? "breakdown_without_decision"
           : "content_without_version",
     ),
-    result("no-estimate", noEstimate, noEstimate ? null : "energy_not_validated"),
+    result("no-estimate", noEstimate, noEstimate ? null : "target_not_validated"),
     result(
       "terms-resolved",
       termsRead,
@@ -480,7 +582,7 @@ export const protocolChecks = (
         ? unread.length === 0
           ? null
           : `unknown_terms:${unread.length}`
-        : "status_not_set",
+        : `term_lost:${lost.length}`,
     ),
   ];
 };

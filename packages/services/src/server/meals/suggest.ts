@@ -34,9 +34,10 @@
  * file gives the model the whole resolved protocol, and the checks are the
  * checks of REM-103.
  *
- * The gate reads the live evictions of the patient (`loadPatientSafety`), a
- * superset of the validated ones: the strictest reading wins for a check. The
- * resolved protocol, and thus the prompt, has the validated evictions.
+ * The gate and the prompt read the same evictions: the validated ones and the
+ * live ones of the working copy, the stricter set (decision of 2026-12-01
+ * relayed by the coordinator, Q8). The resolved protocol marks the source of
+ * each eviction.
  *
  * The seam writes the log line of the call (step, role, model, duration,
  * outcome). This file writes one more line with the statuses only. No line

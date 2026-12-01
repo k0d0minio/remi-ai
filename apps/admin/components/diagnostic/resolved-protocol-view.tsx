@@ -98,7 +98,10 @@ export const ResolvedProtocolView = ({ protocol }: { protocol: Resolved }) => {
       <Level title="Niveau 1 — Sécurité">
         <Lines
           lines={[
-            ...safety.exclusions.map((entry) => `${entry.label}${periodOf(entry)}`),
+            ...safety.exclusions.map(
+              (entry) =>
+                `${entry.label}${periodOf(entry)}${entry.source === "live" ? " — pas encore validée" : ""}`,
+            ),
             ...(safety.unanswered
               ? ["Allergies ou intolérances : réponse manquante"]
               : []),
@@ -217,7 +220,7 @@ export const ResolvedProtocolView = ({ protocol }: { protocol: Resolved }) => {
           <Lines
             lines={protocol.overridden.map(
               (entry) =>
-                `${entry.kind === "favour" ? "À favoriser" : "À limiter"} : ${entry.term} — écarté par ${entry.by === "eviction" ? "une éviction totale" : "une limitation"}`,
+                `${entry.kind === "favour" ? "À favoriser" : "À limiter"} : ${entry.term} — écarté par ${entry.by === "eviction" ? "une éviction totale" : entry.by === "live-eviction" ? "une éviction totale pas encore validée" : "une limitation"}`,
             )}
           />
         </Level>

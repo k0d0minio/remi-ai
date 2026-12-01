@@ -318,9 +318,10 @@ patient sur les vraies données (REM-92), revérification au changement de profi
   peuvent citer le repas. Une étape rejouée réutilise donc la sortie enregistrée seulement quand la
   sortie enregistrée est celle du schéma de l'étape. `cost_micros` reste vide : aucune source de prix
   n'existe encore. Le journal est supprimé avec le dossier du patient (Q3, `RETENTION.md`).
-- **Protocole résolu.** Les évictions du niveau 1 viennent de la version validée, comme le dit le §5.1.
-  La porte de la suggestion lit aussi les évictions de la copie de travail : la lecture la plus stricte
-  gagne pour un contrôle (constat F3 de `.icm/runs/rem-212/findings.md`). Le niveau 5 n'a pas encore de
+- **Protocole résolu.** Les évictions du niveau 1 viennent de la version validée et de la copie de
+  travail : l'ensemble le plus strict gagne (décision du 2026-12-01 transmise par le coordinateur, à
+  enregistrer ; constat F3 de `.icm/runs/rem-212/findings.md`). Chaque éviction a sa source (`validated`
+  ou `live`). Les contradictions lisent la version validée seulement. Le niveau 5 n'a pas encore de
   source : `loadProtocolSources` donne des préférences vides, et le profil à risque (N6) aussi.
 - **Répartition.** `protocol_versions.snapshot.macroSplit` est une clé optionnelle du schéma. Aucun code
   ne l'écrit avant l'écran de la répartition (`genotype-macro-split/macro-split-proposal`). Une ligne

@@ -29,8 +29,8 @@ The value `ResolvedProtocol`. The schema is `resolvedProtocolSchema` of `step.ts
 - `schemaVersion`: the version of this shape. Raise it when the shape changes.
 - `date`: the day that the value was resolved for.
 - `protocolVersion`: the number and the date of the validated version that was read, or null.
-- `safety`: level 1. Allergies, intolerances, coeliac line, total evictions with their period, risk
-  profile, contraindications.
+- `safety`: level 1. Allergies, intolerances, coeliac line, total evictions with their period and
+  their source (`validated` or `live`), risk profile, contraindications.
 - `frame`: level 2. Diet, the practitioner's instruction and recommendations, the foods to limit,
   the meals that are on, the fasting option.
 - `parameters`: level 3. The validated calorie target, the protein target, the macronutrient
@@ -47,9 +47,11 @@ The value `ResolvedProtocol`. The schema is `resolvedProtocolSchema` of `step.ts
 - `snapshot-parses`: the stored version passes the schema of the snapshot.
 - `validated-only`: no value is in the output that the practitioner did not validate. A line of
   the breakdown that needs a decision of the practitioner and has none is absent.
-- `no-estimate`: the energy is the validated calorie target, never REMI's estimate.
-- `terms-resolved`: each food term has the status `resolved` or `unknown`. An unknown term is
-  never read as safe (D-30).
+- `no-estimate`: each target (the energy, the protein) is empty, or it is the value of a row that the
+  practitioner validated. An estimate has no such row.
+- `terms-resolved`: each food term of the validated version is in the output with the status
+  `resolved` or `unknown`, or in `overridden`. A term that is lost fails the check. An unknown term
+  is never read as safe (D-30).
 
 ## Validated by
 
@@ -66,8 +68,13 @@ the working copy. With no validated version at all, the value has level 1 only a
 - Levels follow the order of D-30. A stronger level wins on a conflict: an eviction over a limit
   over a favour.
 - An allergy, an intolerance or a diet that the patient changed applies at the next resolution,
-  with no new validation. Every other change applies after the validation of a new version.
+  with no new validation. Every other change applies after the validation of a new version, one
+  exception: the total evictions below.
 - A value that is not validated is absent. It is never filled with an estimate or a default.
+- A total eviction of the working copy that is not validated yet is in level 1 with the source
+  `live`: the stricter set wins (decision of 2026-12-01 relayed by the coordinator, Q8). It removes a limit or a favour that it
+  covers with `by: live-eviction`, and the contradictions ignore it. No other change of the
+  working copy is read.
 - A preference that conflicts with an allergy is ignored and listed in `preferences.ignored`
   (Jamie, 2026-11-30, Q7).
 - The value holds text of the patient (the « Autre » text of an allergy, the note of the diet, the

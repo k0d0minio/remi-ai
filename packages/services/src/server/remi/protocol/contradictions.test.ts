@@ -213,6 +213,43 @@ describe("findContradictions — the eight contradictions of the design (REM-212
     expect(protocol.optimisation.favours).toEqual([]);
   });
 
+  it("4. an eviction that is not validated yet removes the favour and is not this contradiction (Q8)", () => {
+    const protocol = resolveProtocol(
+      input({
+        validated: versionOf({
+          ...fullSnapshot,
+          foodDirectives: [
+            {
+              id: "00000000-0000-4000-8000-000000000411",
+              kind: "favour",
+              term: "fromage",
+              limitLevel: null,
+              startsOn: null,
+              endsOn: null,
+              durable: false,
+              position: 0,
+            },
+          ],
+        }),
+        safety: {
+          ...glutenAllergy,
+          evictions: [{ term: "produits laitiers", startsOn: null, endsOn: null }],
+        },
+      }),
+    );
+
+    // The favour is not served, because the eviction applies at once.
+    expect(protocol.optimisation.favours).toEqual([]);
+    expect(protocol.overridden).toEqual([
+      { term: "fromage", kind: "favour", by: "live-eviction" },
+    ]);
+    // The contradictions read the validated protocol only.
+    expect(only(protocol, "favour-and-eviction")).toBeUndefined();
+    expect(
+      blockingContradictions(findContradictions(protocol), "activation"),
+    ).toEqual([]);
+  });
+
   it("4. a favour and a limit on the same term is not this contradiction: the limit wins", () => {
     const protocol = base();
     protocol.overridden = [{ term: "sucre", kind: "favour", by: "limit" }];

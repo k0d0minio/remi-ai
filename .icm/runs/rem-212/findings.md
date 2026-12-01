@@ -15,13 +15,14 @@
 - file: `packages/services/src/server/remi/protocol/contradictions.ts`. Morgane or Jamie can change the two constants.
 - filed: no.
 
-## F3. The prompt reads the validated evictions, the gate reads the live ones
+## F3. The prompt read the validated evictions, the gate read the live ones — implemented, decision to record
 - kind: behaviour change to know (safety)
-- date: 2026-11-30
-- what: level 1 of the resolved protocol has the evictions of the validated version (design 5.1, criterion 2: any other change waits for the validation). Before REM-212 the prompt of the suggestion had the evictions of the working copy. The compatibility gate still reads the live evictions (`loadPatientSafety`), so a food that a practitioner just evicted and has not validated yet is still caught by the gate after the generation. The model is not told about it before.
-- effect: none for a patient who sees a food: the gate is the check. The model can propose such a food and lose its improvement to the gate.
-- file: `packages/services/src/server/meals/suggest.ts` (header), `server/remi/protocol/resolve.ts`.
-- filed: no. Jamie decides if the prompt must have the live evictions too.
+- date: 2026-11-30, implemented 2026-12-01
+- what: level 1 of the resolved protocol had the evictions of the validated version only (design 5.1, criterion 2), while the compatibility gate read the live evictions. The model was not told about an eviction that the practitioner had set and not validated.
+- decision: the coordinator relayed on 2026-12-01 that Jamie answered « Yes, live evictions too ». The session cannot check that answer, and the task forbids an edit of `questions.md`, so the answer is NOT written as Q8 there. The operator records it (suggested text: « Oui, les évictions en cours aussi (Jamie, 2026-12-01) »). Until then this finding stays open on that one point.
+- done: the prompt lists the validated evictions and the live ones, and the stricter set wins. Each eviction of level 1 has a `source`: `patient`, `validated` or `live`. A live eviction removes a limit or a favour that it covers, with `by: live-eviction`. The contradictions read the validated protocol only: a live-only eviction is no « favour and eviction » contradiction.
+- file: `packages/services/src/server/remi/protocol/resolve.ts`.
+- filed: no.
 
 ## F4. The pull request is a draft, so CI did not run on any of these commits
 - kind: process
@@ -56,4 +57,11 @@
 - date: 2026-11-30
 - what: each row has the SHA-256 of the inputs of its step (the design asks for it). For `meal/01-suggest` the inputs hold the meal text. A short meal such as « poulet, riz » can be found from its hash by a guess. The row has no text, but the hash is not anonymous. The patient id is in the same run row, and the rows go with the patient file.
 - effect: low. The journal is for the REMI team, and it is deleted with the file. A salted hash is the fix if the policy asks for it.
+- filed: no.
+
+## F9. A replay never reuses the meal suggestion: criterion 11 is met for steps that store their output in full
+- kind: design note (privacy against reuse)
+- date: 2026-12-01
+- what: `meal/01-suggest` stores a summary of its reply (a status and counts), because the reply has sentences that can quote the meal and no journal row may hold a text of the patient. A replay reuses a stored output only when it satisfies the schema of the step, so the meal suggestion is deliberately never reused: its model is called again. Criterion 11 (« la même clé et la même empreinte réutilise la sortie enregistrée ») is met, and tested, for a step whose output is stored in full. Privacy wins. The rule is in `packages/agent/AGENTS.md` and in the header of `runner.ts`.
+- effect: none for the patient. A resumed meal run costs one more model call.
 - filed: no.

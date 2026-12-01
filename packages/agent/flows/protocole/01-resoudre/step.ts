@@ -52,6 +52,13 @@ const exclusion = z.object({
   label: z.string(),
   /** True when the label holds a text that the patient wrote. */
   freeText: z.boolean(),
+  /**
+   * Where the exclusion comes from: `patient` (the declaration, live),
+   * `validated` (a directive of the validated version) or `live` (a directive
+   * of the working copy that is not validated yet: the stricter set wins,
+   * decision of 2026-12-01 relayed by the coordinator).
+   */
+  source: z.enum(["patient", "validated", "live"]),
   /** An eviction only: `YYYY-MM-DD`, or null. */
   startsOn: z.string().nullable(),
   endsOn: z.string().nullable(),
@@ -157,7 +164,11 @@ export const resolvedProtocolSchema = z.object({
     z.object({
       term: z.string(),
       kind: z.enum(["favour", "limit"]),
-      by: z.enum(["limit", "eviction"]),
+      /**
+       * `live-eviction`: an eviction of the working copy, not validated yet.
+       * The contradictions read `eviction` only.
+       */
+      by: z.enum(["limit", "eviction", "live-eviction"]),
     }),
   ),
 });

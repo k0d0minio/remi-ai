@@ -72,6 +72,11 @@ const resolvedNow = async () => {
   });
 };
 
+const evictionsOf = (value: Awaited<ReturnType<typeof resolvedNow>>) =>
+  value.safety.exclusions
+    .filter((entry) => entry.kind === "eviction")
+    .map((entry) => [entry.label, entry.source]);
+
 beforeAll(async () => {
   registerDatabase(createMemoryDatabase());
   const created = await createPatient(systemActor, {
@@ -114,9 +119,11 @@ describe("the resolved protocol of a patient, read from the database", () => {
     expect(value.protocolVersion).toBeNull();
     expect(value.frame.recommendations).toEqual([]);
     expect(value.frame.limits).toEqual([]);
-    expect(
-      value.safety.exclusions.some((entry) => entry.kind === "eviction"),
-    ).toBe(false);
+    // The one exception: the stricter set wins (Q8). An eviction of the working
+    // copy applies at once, and it says that it is not validated.
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "live"],
+    ]);
   });
 
   it("has the content of the version after the validation, with its id", async () => {
@@ -136,9 +143,10 @@ describe("the resolved protocol of a patient, read from the database", () => {
     expect(value.frame.limits).toEqual([
       { term: "sucre", status: "resolved", level: "reduce" },
     ]);
-    expect(value.safety.exclusions.at(-1)?.label).toBe(
-      "Éviction totale demandée par le praticien : kiwi",
-    );
+    // Validated now, and listed once: the live copy is the same eviction.
+    expect(evictionsOf(value)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "validated"],
+    ]);
   });
 
   it("shows an allergy and a diet that the patient changed, with no new validation", async () => {
@@ -179,9 +187,11 @@ describe("the resolved protocol of a patient, read from the database", () => {
     const before = await resolvedNow();
     expect(before.protocolVersion?.number).toBe(1);
     expect(before.frame.recommendations).toHaveLength(1);
-    expect(
-      before.safety.exclusions.filter((entry) => entry.kind === "eviction"),
-    ).toHaveLength(1);
+    // The eviction that is new applies at once, as a live one (Q8).
+    expect(evictionsOf(before)).toEqual([
+      ["Éviction totale demandée par le praticien : kiwi", "validated"],
+      ["Éviction totale demandée par le praticien : porc", "live"],
+    ]);
 
     const validated = await validateProtocol(holder, patientId, practitioner);
     expect(validated.ok).toBe(true);
@@ -189,9 +199,10 @@ describe("the resolved protocol of a patient, read from the database", () => {
     const after = await resolvedNow();
     expect(after.protocolVersion?.number).toBe(2);
     expect(after.frame.recommendations).toHaveLength(2);
-    expect(
-      after.safety.exclusions.filter((entry) => entry.kind === "eviction"),
-    ).toHaveLength(2);
+    expect(evictionsOf(after).map((entry) => entry[1])).toEqual([
+      "validated",
+      "validated",
+    ]);
     // The declaration of the patient stayed.
     expect(after.frame.diet.key).toBe("vegan");
   });
