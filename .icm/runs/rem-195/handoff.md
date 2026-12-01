@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie answers Q1 to Q3 on the HUD card or in the pull request body, and reads the spec. Jamie ticks **Spec approved** on the pull request. Then Jamie says `build REM-195`.
+Jamie answered Q1 to Q3 in the chat (2026-12-01). Jamie reads the spec and ticks **Spec approved** on the pull request. Then Jamie says `build REM-195`.
 
 ## How to test
 
@@ -10,7 +10,6 @@ No page changes. The CI tests show each refusal reason. The checks of the step a
 
 ## Blockers
 
-- Q1 to Q3 wait for answers.
 - Spec approved is not ticked.
 
 ## Do not touch

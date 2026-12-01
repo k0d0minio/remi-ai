@@ -70,6 +70,12 @@ patient : la valeur par défaut de Q2.
 - Les étapes 02 à 06 du flux (REM-194, REM-198, REM-199).
 - Une page : le patient et le praticien ne voient rien de nouveau.
 
+## Décisions
+
+- Q1 (Jamie, 2026-12-01) : une fonction reçoit les recettes d'un jour et rend un verdict par recette et pour la journée.
+- Q2 (Jamie, 2026-12-01) : sans réponse du patient, le niveau 1 et les plaques de cuisson seulement.
+- Q3 (Jamie, 2026-12-01) : une liste fixe dans le code (perte de poids, maigrir, mincir, minceur, régime, calorie, déficit, léger, allégé, brûler, culpabilité, kilo), relue par Morgane plus tard.
+
 ## Open questions
 
 - REM-194 (assemblage) et REM-198 (choix et rédaction) sont construits en même temps. L'entrée du contrôle est la recette structurée de `structured-recipe.ts` (avec `skeleton`, `level`, `equipment`, `grams`, `uses`, `technique`) : le format que ces tickets écrivent déjà. Une différence avec leur sortie se corrige dans le premier ticket fusionné après les autres.
