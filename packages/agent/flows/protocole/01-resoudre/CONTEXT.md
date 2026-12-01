@@ -18,7 +18,9 @@ A call gives these inputs and no other. They are the reads that the loader made.
   patient declared them. Read live (D-30), never from the version.
 - `dietNote`: the note that the patient wrote behind the diet « Autre ». A text of the patient.
 - `safetyExtras`: the risk profile, the choice of review and the contraindications of level 1.
-  Empty until a practitioner can enter them (REM-239).
+  The risk profile is read live from the file (REM-239): the practitioner's two boxes, the
+  « situation particulière » and the birth date. The choice of review (REM-202) and the
+  contraindications are empty.
 - `preferences`: the settings of the patient (cooking level, equipment, cuisines, tastes). Level 5.
 - `date`: the day, `YYYY-MM-DD` at the practice.
 
@@ -68,13 +70,17 @@ the working copy. With no validated version at all, the value has level 1 only a
 - Levels follow the order of D-30. A stronger level wins on a conflict: an eviction over a limit
   over a favour.
 - An allergy, an intolerance or a diet that the patient changed applies at the next resolution,
-  with no new validation. Every other change applies after the validation of a new version, one
+  with no new validation. So does the risk profile. Every other change applies after the validation of a new version, one
   exception: the total evictions below.
 - A value that is not validated is absent. It is never filled with an estimate or a default.
 - A total eviction of the working copy that is not validated yet is in level 1 with the source
   `live`: the stricter set wins (decision of 2026-12-01 relayed by the coordinator, Q8). It removes a limit or a favour that it
   covers with `by: live-eviction`, and the contradictions ignore it. No other change of the
   working copy is read.
+- The risk profile is a list of flags, in this order: `grossesse` (a pregnancy trimester in the
+  « situation particulière »), `trouble-alimentaire` and `renal` (the practitioner's boxes),
+  `75-ans-et-plus` (75 years or more on `date`; no birth date gives no flag). A step reads the
+  flags, never the file (REM-239).
 - A preference that conflicts with an allergy is ignored and listed in `preferences.ignored`
   (Jamie, 2026-11-30, Q7).
 - The value holds text of the patient (the « Autre » text of an allergy, the note of the diet, the

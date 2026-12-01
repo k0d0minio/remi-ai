@@ -207,6 +207,10 @@ export {
   getPatientMealConfiguration,
   updatePatientMealConfiguration,
 } from "../db/services/patient-meal-configuration";
+export {
+  getPatientRiskProfile,
+  setPatientRiskFlag,
+} from "../db/services/patient-risk-profile";
 
 export {
   addPantryEssential,

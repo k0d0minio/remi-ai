@@ -59,6 +59,12 @@ export const auditActions = [
    */
   "patient.celiac_answer_changed",
   /**
+   * The practitioner ticked or cleared a box of the risk profile (REM-239).
+   * The detail names the flag (`trouble-alimentaire`, `renal`), never the
+   * value: the trail holds no health data.
+   */
+  "patient.risk_profile_changed",
+  /**
    * A patient changed a watched field on a file whose care is active (story
    * 21, D-32). The detail names the field keys. `patient_changes` holds the
    * old and the new values.

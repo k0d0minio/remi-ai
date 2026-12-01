@@ -88,6 +88,10 @@ export const resolvedProtocolSchema = z.object({
     /** The patient gave no answer on allergies or on intolerances. */
     unanswered: z.boolean(),
     riskProfile: z.object({
+      /**
+       * `grossesse`, `trouble-alimentaire`, `renal`, `75-ans-et-plus` (REM-239).
+       * The list lives in `shared/risk-profile.ts` of `@remi/services`.
+       */
       flags: z.array(z.string()),
       reviewChoice: z.enum(["full", "sample"]).nullable(),
     }),

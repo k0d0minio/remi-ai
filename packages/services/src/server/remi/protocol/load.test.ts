@@ -13,6 +13,7 @@ import {
 } from "../../../db/test-helpers";
 import { systemActor } from "../../../db/services/access";
 import { savePatientFoodDirectives } from "../../../db/services/patient-food-directives";
+import { setPatientRiskFlag } from "../../../db/services/patient-risk-profile";
 import { addPatientRecommendation } from "../../../db/services/patient-recommendations";
 import { createPatient } from "../../../db/services/patients";
 import { validateProtocol } from "../../../db/services/protocol-versions";
@@ -205,6 +206,43 @@ describe("the resolved protocol of a patient, read from the database", () => {
     ]);
     // The declaration of the patient stayed.
     expect(after.frame.diet.key).toBe("vegan");
+  });
+
+  it("has the risk profile of the file, with no new validation (REM-239)", async () => {
+    expect((await resolvedNow()).safety.riskProfile.flags).toEqual([]);
+    const version = (await resolvedNow()).protocolVersion?.number;
+
+    await setPatientRiskFlag(
+      holder,
+      patientId,
+      practitioner,
+      "trouble-alimentaire",
+      true,
+    );
+    await setPatientRiskFlag(holder, patientId, practitioner, "renal", true);
+    await getDatabase()
+      .collection<
+        ProfileRow & { birthDate: string; specialSituation: string }
+      >("patient_profiles")
+      .update(patientId, {
+        // 76 years old on TODAY.
+        birthDate: "1950-06-15",
+        specialSituation: "pregnancy_1",
+      });
+
+    const all = await resolvedNow();
+    expect(all.protocolVersion?.number).toBe(version);
+    expect(all.safety.riskProfile.flags).toEqual([
+      "grossesse",
+      "trouble-alimentaire",
+      "renal",
+      "75-ans-et-plus",
+    ]);
+
+    await setPatientRiskFlag(holder, patientId, practitioner, "renal", false);
+    expect((await resolvedNow()).safety.riskProfile.flags).not.toContain(
+      "renal",
+    );
   });
 
   it("answers as a missing file for an actor who does not hold the file", async () => {

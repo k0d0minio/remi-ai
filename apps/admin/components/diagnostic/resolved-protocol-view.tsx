@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import type { DiagnosticRun } from "@remi/services/server";
-import { formatDate, formatDateTime } from "@remi/services/shared";
+import {
+  formatDate,
+  formatDateTime,
+  riskFlagLabel,
+} from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
 
 type Resolved = NonNullable<DiagnosticRun["resolvedProtocol"]>;
@@ -107,7 +111,7 @@ export const ResolvedProtocolView = ({ protocol }: { protocol: Resolved }) => {
               : []),
             ...(safety.riskProfile.flags.length > 0
               ? [
-                  `Profil à risque : ${safety.riskProfile.flags.join(", ")} (relecture : ${safety.riskProfile.reviewChoice ?? "non choisie"})`,
+                  `Profil à risque : ${safety.riskProfile.flags.map(riskFlagLabel).join(", ")} (relecture : ${safety.riskProfile.reviewChoice ?? "non choisie"})`,
                 ]
               : []),
             ...safety.contraindications.map(

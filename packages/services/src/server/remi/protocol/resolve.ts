@@ -47,6 +47,11 @@ import {
   type ProtocolSnapshot,
 } from "../../../shared/protocol-snapshot";
 import { dietLabels } from "../../../shared/questionnaire";
+import {
+  noRiskProfileEntry,
+  riskFlagsOf,
+  type RiskProfileEntry,
+} from "../../../shared/risk-profile";
 import { safetyList, strictGlutenLabel } from "../../../shared/safety-highlights";
 import { isTermResolved, termCovers, termsOverlap } from "./terms";
 
@@ -68,17 +73,19 @@ export const noPreferences: PatientPreferences = {
 
 /**
  * What level 1 holds beyond the allergies and the evictions: the risk profile
- * that a practitioner enters and the contraindications. Nothing stores them
- * yet (REM-239 adds the risk profile), so the loader gives none.
+ * (REM-239), the choice of review and the contraindications. The loader reads
+ * the risk profile live from the file. The flags are taken on the date of the
+ * protocol, so the age flag is right on every day. Nothing stores the choice
+ * of review (REM-202) or the contraindications yet: they stay empty.
  */
 export type SafetyExtras = {
-  riskFlags: readonly string[];
+  riskProfile: RiskProfileEntry;
   reviewChoice: "full" | "sample" | null;
   contraindications: readonly string[];
 };
 
 export const noSafetyExtras: SafetyExtras = {
-  riskFlags: [],
+  riskProfile: noRiskProfileEntry,
   reviewChoice: null,
   contraindications: [],
 };
@@ -396,7 +403,7 @@ export const resolveProtocol = (
     safety: {
       ...level1,
       riskProfile: {
-        flags: [...extras.riskFlags],
+        flags: riskFlagsOf(extras.riskProfile, date),
         reviewChoice: extras.reviewChoice,
       },
       contraindications: [...extras.contraindications],

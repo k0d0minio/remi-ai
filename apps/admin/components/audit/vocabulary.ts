@@ -26,6 +26,7 @@ export const actionLabels: Record<AuditActionName, string> = {
   "patient.consultation_date_changed": "date de consultation changée",
   "patient.celiac_answer_changed":
     "réponse « Maladie cœliaque confirmée » changée",
+  "patient.risk_profile_changed": "profil à risque changé",
   "patient.changed": "modifié par le patient",
   "patient.change_acknowledged": "modification du patient prise en compte",
   "patient.deleted": "profil supprimé",
@@ -182,6 +183,8 @@ export const actionIntents: Record<AuditActionName, Intent> = {
   "patient.consultation_date_changed": "neutral",
   // The answer starts or lifts the strict gluten exclusion.
   "patient.celiac_answer_changed": "info",
+  // A flag of the risk profile asks REMI for more care (REM-239).
+  "patient.risk_profile_changed": "info",
   "patient.changed": "info",
   "patient.change_acknowledged": "success",
   "patient.deleted": "error",
@@ -373,6 +376,9 @@ const storedDetails: Readonly<Record<string, string>> = {
   no_mailer: "l'envoi d'e-mails n'est pas configuré",
   link_failed: "le lien n'a pas pu être créé",
   send_failed: "le service d'e-mail a refusé l'envoi",
+  // The risk profile: the flag that changed, never its value (REM-239).
+  "trouble-alimentaire": "antécédent de trouble alimentaire",
+  renal: "maladie rénale",
 };
 
 /**

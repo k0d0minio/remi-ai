@@ -19,6 +19,7 @@ import {
   loadPatientSafety,
   type LoadedPatientSafety,
 } from "../../patient-safety";
+import { getPatientRiskProfile } from "../../../db/services/patient-risk-profile";
 import {
   noPreferences,
   noSafetyExtras,
@@ -35,9 +36,10 @@ export type ProtocolSources = LoadedPatientSafety & {
 };
 
 /**
- * The reads for one patient. The preferences and the extras of level 1 are
- * empty: nothing stores the tastes or the risk profile of a patient yet
- * (REM-199, REM-239). The place to read them is here.
+ * The reads for one patient. The risk profile is read live from the file
+ * (REM-239): a change of the practitioner applies at the next resolution,
+ * with no new validation. The preferences are empty: nothing stores the tastes
+ * of a patient yet (REM-199). The place to read them is here.
  */
 export const loadProtocolSources = async (
   actor: Actor,
@@ -51,10 +53,14 @@ export const loadProtocolSources = async (
   if (!validated.ok) {
     return validated;
   }
+  const riskProfile = await getPatientRiskProfile(actor, patientId);
+  if (!riskProfile.ok) {
+    return riskProfile;
+  }
   return ok({
     ...loaded.data,
     validated: validated.data,
     preferences: noPreferences,
-    safetyExtras: noSafetyExtras,
+    safetyExtras: { ...noSafetyExtras, riskProfile: riskProfile.data },
   });
 };

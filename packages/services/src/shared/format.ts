@@ -116,7 +116,10 @@ export const initials = (name: string) =>
  * or the string is not one. Derived at every read site rather than stored: an
  * age written to a column is wrong from the next birthday onwards.
  */
-export const ageInYears = (birthDate: string | null): number | null => {
+export const ageInYears = (
+  birthDate: string | null,
+  now: Date = new Date(),
+): number | null => {
   if (!birthDate) {
     return null;
   }
@@ -124,7 +127,6 @@ export const ageInYears = (birthDate: string | null): number | null => {
   if (Number.isNaN(born.getTime())) {
     return null;
   }
-  const now = new Date();
   let age = now.getUTCFullYear() - born.getUTCFullYear();
   const monthDelta = now.getUTCMonth() - born.getUTCMonth();
   if (
