@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-195/une-seule-fonction-controle-une-recette-generee-et-donne-la-liste-des
 - branch: contact/rem-195-une-seule-fonction-controle-une-recette
 - lane: spine
-- pr: pending
+- pr: #274
 - started: 2026-12-01
