@@ -2,9 +2,8 @@
 
 ## Next action
 
-L'opérateur répond aux questions Q1 à Q5 dans la pull request #266 ou sur le HUD. Puis il dit
-`new REM-193`. La session copie les réponses dans `spec.md`. L'opérateur coche ensuite
-Spec approved, puis dit `build REM-193`.
+Q1 à Q5 ont leur réponse (Jamie, 2026-12-01). L'opérateur coche Spec approved dans la pull
+request #266, puis dit `build REM-193`.
 
 ## How to test
 
@@ -13,7 +12,7 @@ le marquer « vérifié ». La liste montre « vérifié », le nom et la date.
 
 ## Blockers
 
-- Les questions Q1 à Q5 attendent une réponse de l'opérateur.
+- Spec approved n'est pas coché.
 
 ## Do not touch
 

@@ -27,27 +27,31 @@ REMI a trois matières de données, chacune avec un schéma et des tests d'inté
   méditerranéenne, et trois profils du monde, doux.
 - **La table des techniques** donne le niveau (1, 2 ou 3) et l'équipement de chaque geste.
 
-REMI rédige les trois premiers canevas. Ils sont « non vérifié ». Dans la console, la page
+REMI rédige les trois premiers canevas (Jamie, 2026-12-01, Q2) : poêlée de légumes,
+légumineuse et céréale ; soupe-repas ; omelette ou frittata. Ils sont « non vérifié ». Dans la console, la page
 « Canevas » liste les canevas avec leur état. Le praticien ouvre un canevas, le lit en entier
 (emplacements, fourchettes, rapports, profils, étapes par niveau, techniques et leur niveau) et
-le marque « vérifié ». Il peut retirer la marque. Chaque acte écrit un événement d'audit. Une
+le marque « vérifié ». Il ne modifie pas le canevas dans la console : il demande une correction
+avec le bouton de demande (Q1). Les profils et les techniques que le canevas nomme sont vérifiés
+avec lui, sur la même page (Q3). Il peut retirer la marque. Chaque acte écrit un événement d'audit. Une
 modification du canevas dans le code remet son état à « non vérifié ».
 
 Une règle unique dit si un canevas peut servir à une génération pour un patient : en
 production, seulement un canevas vérifié ; sur l'environnement de test et les aperçus, aussi un
-canevas non vérifié, pour des patients fictifs ; jamais un canevas dont le niveau minimal
+canevas non vérifié, pour des patients fictifs. Tout patient de l'environnement de test et des
+aperçus est fictif : ces bases ne contiennent aucun vrai patient (Q5) ; jamais un canevas dont le niveau minimal
 dépasse le niveau du patient. L'assembleur (REM-194) et le plan de la semaine (REM-91)
 appellent cette règle.
 
 Une recette générée enregistre le canevas dont elle vient et s'il était vérifié. La console le
-montre.
+montre. Le patient ne le voit pas (Q4).
 
 ## Acceptance criteria
 
 - [ ] Le canevas, le profil de saveur et la table des techniques ont chacun un schéma. Un test d'intégrité refuse : une fourchette dont le minimum dépasse le maximum, un rapport ou une étape qui nomme un emplacement absent, une technique ou un profil inconnu, une étape d'un niveau plus bas que sa technique la plus difficile, un niveau déclaré sans ses étapes, un repas inconnu. (verify: CI)
-- [ ] Trois canevas existent dans les données, chacun avec ses étapes pour chaque niveau qu'il permet. Un canevas sans niveau 1 le déclare. (verify: CI)
+- [ ] Trois canevas existent dans les données : poêlée de légumes, légumineuse et céréale ; soupe-repas ; omelette ou frittata. Chacun a ses étapes pour chaque niveau qu'il permet. Un canevas sans niveau 1 le déclare, et un test le prouve sur un canevas d'essai. (verify: CI)
 - [ ] La règle de choix refuse un canevas sans niveau 1 pour un patient de niveau 1, et refuse un canevas non vérifié en production. (verify: CI)
-- [ ] Sur l'environnement de test, un canevas « non vérifié » sert seulement à des patients fictifs (Q5). (verify: CI)
+- [ ] Sur l'environnement de test et les aperçus, un canevas « non vérifié » sert à une génération. En production, jamais (Q5). (verify: CI)
 - [ ] Dans la console, le praticien ouvre la page « Canevas », lit un canevas en entier et le marque « vérifié ». La liste montre ensuite « vérifié », son nom et la date. (verify: operator)
 - [ ] Le marquage et son retrait écrivent chacun un événement d'audit, visible sur la page « Audit » de la console. (verify: CI)
 - [ ] Une modification du contenu d'un canevas vérifié remet son état à « non vérifié ». (verify: CI)
@@ -60,11 +64,15 @@ montre.
 - L'assemblage d'une recette : choisir les aliments, calculer les grammes (REM-194).
 - Le choix d'un canevas pour chaque repas de la semaine (REM-91) et l'appel au modèle (REM-198).
 - La saisie du niveau de cuisine et de l'équipement du patient (REM-199). Sans réponse, la règle prend le niveau 1.
-- La modification d'un canevas dans la console, si Q1 garde le défaut.
+- La modification d'un canevas dans la console (Q1).
+- Une marque « vérifié » propre à un profil de saveur ou à une technique (Q3).
+- Le canevas et son état dans l'application du patient (Q4).
 - Le calcul de la difficulté d'une recette entière.
 - Plus de trois canevas.
 
 ## Open questions
+
+- Q1 à Q5 ont leur réponse (Jamie, 2026-12-01, dans le chat). Q2 n'est pas le défaut : soupe-repas et omelette remplacent plaque au four et curry doux.
 
 - Les canevas, les profils et la table des techniques sont des données du code, dans `@remi/services` (module isomorphe, lu par la console). L'état « vérifié » est en base, avec l'empreinte du contenu vérifié.
 - La migration ajoute une table de vérification des canevas et deux colonnes optionnelles à `patient_recipes`. La branche est rebasée sur `main` avant la poussée.
