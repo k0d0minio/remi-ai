@@ -19,11 +19,11 @@ trois parties :
 - **Mon niveau.** Trois questions, chacune avec « Oui », « Non » ou sans réponse :
   « Sais-tu faire revenir des légumes à la poêle ? », « Sais-tu cuire une viande ou un poisson
   cru ? », « Sais-tu préparer une sauce ? ». Sous les questions, le patient lit son niveau :
-  « Je débute », « Je me débrouille » ou « Je cuisine avec plaisir » (règle : Q2). Sans
+  « Je débute », « Je me débrouille » ou « Je cuisine avec plaisir ». Le nombre de « Oui » donne le niveau : 0 ou 1 donne « Je débute », 2 donne « Je me débrouille », 3 donne « Je cuisine avec plaisir » (Q2). Sans
   réponse, il lit « Je débute » et une courte phrase : REMI propose des recettes simples.
 - **Mon équipement.** Cinq cases : four, plaques, micro-ondes, mixeur, cuit-vapeur. Sans
-  réponse, REMI utilise l'équipement de base (Q3).
-- **Mes cuisines préférées.** Facultatif. Le patient coche des cuisines dans une liste (Q4).
+  réponse, REMI utilise l'équipement de base : plaques et four (Q3).
+- **Mes cuisines préférées.** Facultatif. Le patient coche des cuisines dans une liste : du quotidien belge et français, méditerranéenne, italienne, asiatique, orientale, latino-américaine (Q4).
 
 Le patient enregistre. Le changement s'applique tout de suite.
 
@@ -57,5 +57,7 @@ comme elles sont.
 - Le changement de ces réglages par le praticien.
 
 ## Open questions
+
+- Jamie answered Q1 to Q4 in the chat on 2026-12-01: each default.
 
 - La migration prend le numéro suivant de `main`. Une autre session de la vague 1 peut aussi ajouter une migration : le numéro peut changer au moment de la fusion.
