@@ -61,6 +61,7 @@ One row in `patient_profiles`, plus what hangs off it:
 | Each change the patient made after activation: field, old and new value, when, acknowledged                                                                                                                                          | `patient_changes`             | no                                                 |
 | Each validated version of the protocol: number, date, who validated, a copy of the content                                                                                                                                           | `protocol_versions`           | no — no page reads them yet                        |
 | Each food directive: kind, the term as typed, limit level, eviction period or durable status, when disabled                                                                                                                          | `patient_food_directives`     | no — no patient page shows them yet                |
+| Each run of a flow of REMI (one for each suggestion of a meal) and each step of it: the flow, the version of the protocol that it read, the versions of the step and of its prompt, the model, the hash of the inputs, the result of each check with a reason code, the attempt, the tokens and the cost. No prompt, no raw reply and no text of the patient | `remi_runs`, `remi_stage_records` | no — only the REMI team reads them, in the console (« Diagnostic REMI ») |
 | The meal configuration: for each meal, whether the patient eats it and its orientation, and the intermittent fasting option                                                                                                          | `patient_meal_configurations` | no — no patient page shows it yet                  |
 | Each recipe that REMI generated for the patient: the title, the ingredients with quantity and unit, the steps, the times, the portions, the day and the meal it is planned for, the library recipe it started from, when it was made | `patient_recipes`             | no — no patient page shows them yet                |
 | The share token, when the link was last opened, last written                                                                                                                                                                         | `patient_profiles`            | no — the link is closed (REM-86)                   |
@@ -162,6 +163,7 @@ Deleting a patient from the console removes, permanently and in one operation:
   value, acknowledged or not;
 - every validated version of their protocol. A version is never changed and never deleted while
   the patient's file exists: it goes only with the patient;
+- every run of a flow of REMI and every record of a step of it, the journal of the engine (REM-212). The journal is kept as long as the file of the patient and is deleted with it, in the same cascade (Jamie, 2026-11-30, Q3). There is no shorter clock: no 90-day sweep and no one-year sweep;
 - every recipe that REMI generated for them, with the day and the meal it was planned for. The
   library recipe that it started from stays: the library belongs to no patient;
 - every challenge she gave them, running or closed, with the patient's answers on each;
@@ -219,6 +221,27 @@ is: generating recipes from a hand-typed profile is Morgane's practice **today**
 with the patient's real name typed in by hand. The export carries the pseudonym and never the
 name, the email or the share link, so what it changes about the exposure is that it reduces it —
 and that there is now a line in the trail saying it happened. REMI itself calls no model here.
+
+## The journal of REMI
+
+Since REM-212, each suggestion of a meal writes one row in `remi_runs` and one row for each step
+in `remi_stage_records`: the steps of the protocol (`protocole/01-resoudre`,
+`protocole/02-contradictions`), the call of the model (`meal/01-suggest`) and the checks in code
+(`meal/02-control`). A row holds the versions, the hash of the inputs, the result of each check,
+the attempt, the tokens, the cost and the duration. It holds **no prompt, no raw reply and no text
+of the patient**: the meal that the patient typed is in the hash only. The « Autre » text of an
+allergy, the note of the diet, the tastes of the patient and the reply of the model are never
+written. The resolved protocol that REMI received is kept with those texts replaced by
+`[texte du patient]`, and the output of a model step is kept as a summary (a status and counts).
+
+The journal is patient data, because the row has the id of the patient. It is read by the REMI
+team (the role `admin`) in the console, on the page « Diagnostic REMI ». A practitioner does not
+see it (Jamie, 2026-11-30, Q4), and the patient never does.
+
+**Kept as long as the file of the patient, deleted with it** (Jamie, 2026-11-30, Q3). Both tables
+go in the cascade of `patient_profiles`: `remi_runs.patient_id` and
+`remi_stage_records.run_id` are `on delete cascade`. A migration test holds this. A version of the
+protocol that is deleted leaves its runs: `remi_runs.protocol_version_id` is set to null.
 
 ## The recipe library and a patient's recipes
 

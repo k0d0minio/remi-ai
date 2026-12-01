@@ -35,6 +35,14 @@ import type {
 } from "../shared/food-record";
 import type { FoodUnit } from "../shared/kitchen-units";
 import type { ProtocolSnapshot } from "../shared/protocol-snapshot";
+import type {
+  RemiRunStatus,
+  RemiRunTrigger,
+  RemiStageCheck,
+  RemiStageKind,
+  RemiStageOutcome,
+  RemiStageVersions,
+} from "./models/remi-run";
 import type { StructuredRecipe } from "../shared/structured-recipe";
 
 /**
@@ -1822,4 +1830,103 @@ export const appSettings = pgTable(
     ...timestamps,
   },
   (table) => [uniqueIndex("app_settings_key_idx").on(table.key)],
+);
+
+/**
+ * One run of a flow of REMI — REM-212, the journal of the engine. A row for
+ * each suggestion of a meal, and later for each plan of recipes.
+ *
+ * The row holds no prompt, no raw reply and no text of the patient. The
+ * patient's id stays here and is never sent to a model. The row is kept as
+ * long as the file of the patient and is deleted with it (Jamie, 2026-11-30,
+ * Q3): the cascade removes the runs, and the cascade of the runs removes their
+ * stage records. `protocol_version_id` is the validated version that the run
+ * read, or null.
+ */
+export const remiRuns = pgTable(
+  "remi_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** The flow of `@remi/agent`: `meal`, and later `generation` and `saisie`. */
+    flow: text("flow").notNull(),
+    patientId: uuid("patient_id")
+      .notNull()
+      .references(() => patientProfiles.id, { onDelete: "cascade" }),
+    protocolVersionId: uuid("protocol_version_id").references(
+      () => protocolVersions.id,
+      { onDelete: "set null" },
+    ),
+    trigger: text("trigger").$type<RemiRunTrigger>().notNull(),
+    status: text("status").$type<RemiRunStatus>().notNull().default("running"),
+    startedAt: timestamp("started_at", { withTimezone: true, mode: "date" })
+      .notNull()
+      .defaultNow(),
+    endedAt: timestamp("ended_at", { withTimezone: true, mode: "date" }),
+    ...timestamps,
+  },
+  (table) => [
+    index("remi_runs_patient_idx").on(table.patientId, table.startedAt),
+    check(
+      "remi_runs_trigger_check",
+      sql`${table.trigger} in ('patient', 'cron', 'protocol-validated', 'profile-changed', 'operator')`,
+    ),
+    check(
+      "remi_runs_status_check",
+      sql`${table.status} in ('running', 'done', 'refused', 'failed')`,
+    ),
+  ],
+);
+
+/**
+ * One execution of one step of a run — REM-212. The key `(run_id, stage,
+ * attempt)` is unique, so a replay never writes the same attempt twice. A step
+ * that finds a `pass` row with the same stage and the same `input_hash` uses
+ * its `output` and does not call the model again.
+ *
+ * `output` is the structured output without a text of the patient. A step
+ * whose output holds such a text writes a summary: the status, the counts.
+ * `checks` has the result of each check of the contract, with a reason code.
+ */
+export const remiStageRecords = pgTable(
+  "remi_stage_records",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => remiRuns.id, { onDelete: "cascade" }),
+    /** The id of the step: `meal/01-suggest`. */
+    stage: text("stage").notNull(),
+    attempt: integer("attempt").notNull().default(1),
+    kind: text("kind").$type<RemiStageKind>().notNull(),
+    /** SHA-256 of the inputs of the step, as hex. */
+    inputHash: text("input_hash").notNull(),
+    versions: jsonb("versions").$type<RemiStageVersions>().notNull(),
+    output: jsonb("output").$type<unknown>(),
+    checks: jsonb("checks").$type<RemiStageCheck[]>().notNull(),
+    outcome: text("outcome").$type<RemiStageOutcome>().notNull(),
+    tokensIn: integer("tokens_in"),
+    tokensOut: integer("tokens_out"),
+    /** Millionths of a euro. Null: the provider gave no cost. */
+    costMicros: integer("cost_micros"),
+    durationMs: integer("duration_ms"),
+    /** For a step done by a person: who, and when. */
+    actor: jsonb("actor").$type<Record<string, string>>(),
+    ...timestamps,
+  },
+  (table) => [
+    uniqueIndex("remi_stage_records_run_stage_attempt_idx").on(
+      table.runId,
+      table.stage,
+      table.attempt,
+    ),
+    check("remi_stage_records_attempt_check", sql`${table.attempt} >= 1`),
+    check(
+      "remi_stage_records_kind_check",
+      sql`${table.kind} in ('code', 'model', 'person')`,
+    ),
+    check(
+      "remi_stage_records_outcome_check",
+      sql`${table.outcome} in ('pass', 'fail', 'retry', 'waiting')`,
+    ),
+  ],
 );

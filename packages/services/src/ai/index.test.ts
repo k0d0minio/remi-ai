@@ -424,3 +424,74 @@ describe("the step name in the log line (REM-188)", () => {
     expect("step" in JSON.parse(lines(info)[0] ?? "{}")).toBe(false);
   });
 });
+
+describe("the end of a call, for the journal (REM-212)", () => {
+  it("tells onComplete the model, the tokens and the outcome of a call that succeeded", async () => {
+    const seam = await loadSeam();
+    seam.registerTextProvider(
+      fakeProvider({
+        text: '{"title":"Omelette","proteinGrams":24}',
+        inputTokens: 120,
+        outputTokens: 30,
+      }),
+    );
+    const seen: unknown[] = [];
+
+    await seam.generateJson(PROMPT, meal, {
+      model: "acme/small",
+      onComplete: (info) => seen.push(info),
+    });
+
+    expect(seen).toEqual([
+      expect.objectContaining({
+        model: "acme/small",
+        provider: "fake",
+        inputTokens: 120,
+        outputTokens: 30,
+        outcome: "ok",
+      }),
+    ]);
+  });
+
+  it("tells onComplete the failure of a call that failed, once", async () => {
+    const seam = await loadSeam();
+    seam.registerTextProvider(fakeProvider({ text: "not json" }));
+    const seen: { outcome: string }[] = [];
+
+    await seam.generateJson(PROMPT, meal, {
+      onComplete: (info) => seen.push(info),
+    });
+
+    expect(seen.map((info) => info.outcome)).toEqual(["schema_fail"]);
+  });
+
+  it("gives onComplete no prompt and no reply", async () => {
+    const seam = await loadSeam();
+    seam.registerTextProvider(
+      fakeProvider({ text: '{"title":"REPLY-SECRET","proteinGrams":24}' }),
+    );
+    const seen: unknown[] = [];
+
+    await seam.generateJson("PROMPT-SECRET", meal, {
+      onComplete: (info) => seen.push(info),
+    });
+
+    expect(JSON.stringify(seen)).not.toContain("PROMPT-SECRET");
+    expect(JSON.stringify(seen)).not.toContain("REPLY-SECRET");
+  });
+
+  it("does not change the answer when onComplete throws", async () => {
+    const seam = await loadSeam();
+    seam.registerTextProvider(
+      fakeProvider({ text: '{"title":"Omelette","proteinGrams":24}' }),
+    );
+
+    const result = await seam.generateJson(PROMPT, meal, {
+      onComplete: () => {
+        throw new Error("journal down");
+      },
+    });
+
+    expect(result.ok).toBe(true);
+  });
+});

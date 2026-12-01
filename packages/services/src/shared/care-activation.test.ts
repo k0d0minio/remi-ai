@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Contradiction } from "@remi/agent";
 import {
   activationRecap,
   canActivate,
@@ -71,6 +72,7 @@ const input = (patch: Partial<ActivationInput> = {}): ActivationInput => ({
   evictions: [],
   staleCalculations: [],
   unrecognised: [],
+  contradictions: [],
   ...patch,
 });
 
@@ -228,5 +230,69 @@ describe("the recap of an activation", () => {
       "calculation_to_revalidate",
       "eviction_without_period",
     ]);
+  });
+});
+
+describe("the contradictions of the protocol (REM-212)", () => {
+  const favourAndEviction: Contradiction = {
+    id: "favour-and-eviction",
+    severity: "blocking",
+    blocks: ["activation"],
+    subjects: [{ label: "fromage", freeText: false }],
+  };
+  const noCalorieTarget: Contradiction = {
+    id: "calorie-target-missing",
+    severity: "blocking",
+    blocks: ["generation"],
+    subjects: [{ label: "objectif calorique", freeText: false }],
+  };
+  const flagged: Contradiction = {
+    id: "protein-vs-split",
+    severity: "flagged",
+    blocks: [],
+    subjects: [{ label: "90 g de protéines par jour", freeText: false }],
+  };
+
+  it("blocks the activation on a food to favour that is also a total eviction (Q5)", () => {
+    const recap = activationRecap(input({ contradictions: [favourAndEviction] }));
+
+    expect(recap.blockers).toEqual([
+      { kind: "contradiction", id: "favour-and-eviction", subjects: ["fromage"] },
+    ]);
+    expect(canActivate(recap)).toBe(false);
+  });
+
+  it("lists a contradiction that blocks the generation only, and does not block the activation (Q6)", () => {
+    const recap = activationRecap(input({ contradictions: [noCalorieTarget] }));
+
+    expect(recap.blockers).toEqual([]);
+    expect(recap.contradictions).toEqual([noCalorieTarget]);
+    expect(canActivate(recap)).toBe(true);
+  });
+
+  it("lists a flagged contradiction and blocks nothing", () => {
+    const recap = activationRecap(input({ contradictions: [flagged] }));
+
+    expect(recap.blockers).toEqual([]);
+    expect(recap.contradictions).toEqual([flagged]);
+  });
+
+  it("puts the contradiction after the other blockers, and keeps each of them", () => {
+    const recap = activationRecap(
+      input({
+        evictions: [eviction()],
+        contradictions: [flagged, favourAndEviction, noCalorieTarget],
+      }),
+    );
+
+    expect(recap.blockers.map((blocker) => blocker.kind)).toEqual([
+      "eviction_without_period",
+      "contradiction",
+    ]);
+    expect(recap.contradictions).toHaveLength(3);
+  });
+
+  it("has no contradiction for a file with none", () => {
+    expect(activationRecap(input()).contradictions).toEqual([]);
   });
 });

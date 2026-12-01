@@ -2,7 +2,7 @@ import type { PatientSafetyData } from "../ai/compatibility";
 import type { Actor } from "../db/models/actor";
 import { listPatientEvictions } from "../db/services/patient-food-directives";
 import { getPatientQuestionnaire } from "../db/services/patient-questionnaire";
-import { strictGlutenApplies } from "../shared/celiac-mention";
+import { patientSafetyData } from "../shared/patient-safety-data";
 import { ok, type Result } from "../shared/result";
 import type { Id } from "../types";
 
@@ -40,21 +40,7 @@ export const loadPatientSafety = async (
   }
   const { answers, allergens } = questionnaire.data;
   return ok({
-    safety: {
-      allergens: allergens.map((row) => ({
-        kind: row.kind,
-        key: row.key,
-        subKey: row.subKey,
-        otherText: row.otherText,
-      })),
-      noKnownAllergies: answers.noKnownAllergies,
-      noKnownIntolerances: answers.noKnownIntolerances,
-      celiacDisease: strictGlutenApplies(answers)
-        ? true
-        : answers.celiacDisease,
-      diet: answers.diet,
-      evictions: evictions.data,
-    },
+    safety: patientSafetyData(answers, allergens, evictions.data),
     dietNote: answers.dietNote,
   });
 };

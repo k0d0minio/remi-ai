@@ -7,19 +7,27 @@
  * the activation. The console shows it, and the service runs it again on the
  * server before it activates.
  *
- * The five blockers of this version:
+ * The six blockers of this version:
  * - the file has no validated version,
  * - a mandatory safety answer is missing (allergies or intolerances),
  * - the patient names a coeliac disease and the practitioner has answered
  *   neither « Oui » nor « Non » (REM-165),
  * - a validated calculation is marked « estimation à revalider » (REM-79),
- * - an eviction has no period and no durable status.
+ * - an eviction has no period and no durable status,
+ * - the validated protocol has a contradiction that blocks the activation
+ *   (REM-212): a food to favour that is also a total eviction (Jamie,
+ *   2026-11-30, Q5). REMI changes no value: the practitioner changes it.
+ *
+ * The other contradictions of the protocol are in the recap and block nothing
+ * here: the missing calorie target stops the generation of recipes only.
  *
  * An element that is not recognised never blocks. The recap lists it, and it
  * stays not applied (D-30: unknown composition is never shown as safe).
  *
  * Isomorphic: no I/O and no clock.
  */
+
+import type { Contradiction, ContradictionId } from "@remi/agent";
 
 import { calculationKinds, type CalculationKind } from "./calculations";
 import type { ProtocolSnapshot } from "./protocol-snapshot";
@@ -65,6 +73,12 @@ export type ActivationInput = {
   evictions: readonly ActivationEviction[];
   /** The elements of the directives that REMI did not recognise. */
   unrecognised: readonly string[];
+  /**
+   * The contradictions of the validated protocol (REM-212,
+   * `server/remi/protocol/contradictions.ts`). Empty when no version is
+   * validated.
+   */
+  contradictions: readonly Contradiction[];
 };
 
 export type ActivationBlocker =
@@ -72,7 +86,8 @@ export type ActivationBlocker =
   | { kind: "safety_answer_missing"; field: "allergies" | "intolerances" }
   | { kind: "celiac_to_confirm" }
   | { kind: "calculation_to_revalidate"; calculation: CalculationKind }
-  | { kind: "eviction_without_period"; label: string };
+  | { kind: "eviction_without_period"; label: string }
+  | { kind: "contradiction"; id: ContradictionId; subjects: string[] };
 
 /** The validated values, one entry for each topic of the protocol. */
 export type ActivationValues = {
@@ -95,6 +110,11 @@ export type ActivationRecap = {
   evictions: (ActivationEviction & { resolved: boolean })[];
   /** Listed, never applied, never a blocker. */
   unrecognised: string[];
+  /**
+   * Each contradiction of the validated protocol, blocking or flagged. The
+   * ones that block the activation are in `blockers` too.
+   */
+  contradictions: Contradiction[];
   blockers: ActivationBlocker[];
 };
 
@@ -127,7 +147,7 @@ const valuesOf = (validated: ActivationVersion): ActivationValues => ({
  * fixed order: the version, the safety answers, the coeliac disease to
  * confirm, the calculations to
  * revalidate in the order of `calculationKinds`, then the evictions in the
- * order of the input.
+ * order of the input, then the contradictions that block the activation.
  */
 export const activationRecap = (input: ActivationInput): ActivationRecap => {
   const evictions = input.evictions.map((eviction) => ({
@@ -164,10 +184,23 @@ export const activationRecap = (input: ActivationInput): ActivationRecap => {
       blockers.push({ kind: "eviction_without_period", label: eviction.label });
     }
   }
+  for (const contradiction of input.contradictions) {
+    if (
+      contradiction.severity === "blocking" &&
+      contradiction.blocks.includes("activation")
+    ) {
+      blockers.push({
+        kind: "contradiction",
+        id: contradiction.id,
+        subjects: contradiction.subjects.map((subject) => subject.label),
+      });
+    }
+  }
   return {
     values: input.validated === null ? null : valuesOf(input.validated),
     evictions,
     unrecognised,
+    contradictions: [...input.contradictions],
     blockers,
   };
 };

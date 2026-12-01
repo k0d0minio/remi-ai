@@ -211,3 +211,59 @@ describe("isEmptyProtocolSnapshot", () => {
     );
   });
 });
+
+describe("the macronutrient breakdown of a snapshot (REM-212)", () => {
+  const macroSplit = {
+    mode: "required",
+    decision: null,
+    carbohydratePct: 45,
+    fatPct: 30,
+    proteinPct: 25,
+    orientation: null,
+  } as const;
+
+  it("reads a snapshot from before the breakdown, with no key", () => {
+    expect(protocolSnapshotSchema.safeParse(full).success).toBe(true);
+    expect(protocolSnapshotSchema.parse(full).macroSplit).toBeUndefined();
+  });
+
+  it("reads a breakdown that needs a decision and has none", () => {
+    const parsed = protocolSnapshotSchema.safeParse({ ...full, macroSplit });
+
+    expect(parsed.success).toBe(true);
+  });
+
+  it("reads a breakdown with empty fields: a practitioner fills them later", () => {
+    const parsed = protocolSnapshotSchema.safeParse({
+      ...full,
+      macroSplit: {
+        ...macroSplit,
+        mode: "practitioner",
+        decision: "applied",
+        carbohydratePct: null,
+        fatPct: null,
+      },
+    });
+
+    expect(parsed.success).toBe(true);
+  });
+
+  it("refuses a mode or a decision that is not in the lists", () => {
+    expect(
+      protocolSnapshotSchema.safeParse({
+        ...full,
+        macroSplit: { ...macroSplit, mode: "auto" },
+      }).success,
+    ).toBe(false);
+    expect(
+      protocolSnapshotSchema.safeParse({
+        ...full,
+        macroSplit: { ...macroSplit, decision: "maybe" },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("makes a snapshot with only a breakdown not empty", () => {
+    expect(isEmptyProtocolSnapshot({ ...empty, macroSplit })).toBe(false);
+  });
+});

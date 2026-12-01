@@ -6,19 +6,21 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import { parseContract } from "./contract";
+import { unguardedModelSteps } from "./flow";
 import * as agent from "./index";
 
 /**
  * The folder tree is the orchestration, thus this test reads the folders. It
  * fails when a step has no contract, when a contract names no output shape,
- * when a folder is not in the barrel, or when the order of a flow has a gap.
+ * when a folder is not in the barrel, when the order of a flow has a gap, or
+ * when a model step is not followed by a code step (REM-212, D-16).
  * `step.test.ts` has the third rule of REM-188: a call with an input that its
  * contract does not name is refused. `flow.test.ts` has the order of a run.
  */
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const FLOWS = join(ROOT, "flows");
-const STEP_FILES = ["CONTEXT.md", "prompt.md", "step.ts", "step.test.ts"];
+const STEP_FILES = ["CONTEXT.md", "step.ts", "step.test.ts"];
 
 const folders = (path: string) =>
   readdirSync(path, { withFileTypes: true })
@@ -46,9 +48,18 @@ const isStep = (value: unknown): value is AnyStep =>
   value !== null &&
   "id" in value &&
   "contract" in value &&
-  "render" in value;
+  "schema" in value;
 
 const exported = (Object.values(agent) as unknown[]).filter(isStep);
+
+const contractOf = (id: string) =>
+  parseContract(readFileSync(join(FLOWS, id, "CONTEXT.md"), "utf8"), id);
+
+const kindsOf = (flow: string, steps: readonly string[]) =>
+  steps.map((step) => ({
+    id: `${flow}/${step}`,
+    kind: contractOf(`${flow}/${step}`).kind,
+  }));
 
 describe("the folder tree", () => {
   it("has a step", () => {
@@ -71,6 +82,21 @@ describe("the folder tree", () => {
       expect(existsSync(join(FLOWS, id, file)), `${id}/${file}`).toBe(true);
     }
   });
+
+  // A prompt is for a model step. A step of the kind code or person has none.
+  it.each(stepIds)("the step %s has a prompt if and only if it calls a model", (id) => {
+    expect(existsSync(join(FLOWS, id, "prompt.md")), `${id}/prompt.md`).toBe(
+      contractOf(id).kind === "model",
+    );
+  });
+
+  // D-16: a model step is always followed by a code step that checks its output.
+  it.each(flows)(
+    "the flow $flow has a code step after each model step",
+    ({ flow, steps }) => {
+      expect(unguardedModelSteps(kindsOf(flow, steps))).toEqual([]);
+    },
+  );
 
   it.each(stepIds)("the contract of %s has each part", (id) => {
     const text = readFileSync(join(FLOWS, id, "CONTEXT.md"), "utf8");
@@ -106,7 +132,11 @@ describe.each(exported)("the step $id", (step) => {
   });
 
   // Section 9 of the recipe plan (Jamie, 2026-11-20): `fast` in the test period.
-  it("uses the role fast", () => {
-    expect(step.contract.role).toBe("fast");
+  it("uses the role fast when it calls a model", () => {
+    if (step.contract.kind === "model") {
+      expect(step.contract.role).toBe("fast");
+    } else {
+      expect(step.contract).not.toHaveProperty("role");
+    }
   });
 });

@@ -2,8 +2,20 @@
  * REMI's answer to a planned meal — REM-102, story 28, D-6, D-16 and D-30.
  *
  * `suggestPlannedMeal` loads the patient's data and calls
- * `buildMealSuggestion`, which has no database call: the unit tests give it
- * the data and a fake provider.
+ * `buildMealSuggestion`, which has no database call for its data: the unit
+ * tests give it the data and a fake provider.
+ *
+ * The flow is `meal` of `@remi/agent` (REM-212). A run has four stages, each
+ * with a contract and a row in the journal when the run has one:
+ * 1. `protocole/01-resoudre`: the resolved protocol of the patient for the day,
+ *    in five levels (`server/remi/protocol`). The service reads no table of the
+ *    protocol of its own.
+ * 2. `protocole/02-contradictions`: the contradictions of the protocol. They
+ *    stop nothing here: with no calorie target the suggestion works with
+ *    level 1 and the frame (Jamie, 2026-11-30, Q6).
+ * 3. `meal/01-suggest`: the model call. It gets the whole resolved protocol.
+ * 4. `meal/02-control`: the checks in code on the reply, below. Each check has
+ *    an id of the contract and a result in the journal.
  *
  * The safety decisions are in code, never in the model (D-16):
  * - The compatibility gate reads the patient's meal first. A part of the meal
@@ -18,14 +30,18 @@
  *   validated version, no improvement is shown: REMI gives no recommendation
  *   of its own.
  *
- * The prompt is the step `meal/01-suggest` of `@remi/agent` (REM-188): its
- * folder has the contract, the system text and the shape of the reply. This
- * file gives the step its named inputs, and does the checks.
+ * What the suggestion does with each parameter of the protocol is REM-213. This
+ * file gives the model the whole resolved protocol, and the checks are the
+ * checks of REM-103.
+ *
+ * The gate and the prompt read the same evictions: the validated ones and the
+ * live ones of the working copy, the stricter set (decision of 2026-12-01
+ * relayed by the coordinator, Q8). The resolved protocol marks the source of
+ * each eviction.
  *
  * The seam writes the log line of the call (step, role, model, duration,
- * outcome).
- * This file writes one more line with the statuses only. No line holds the
- * meal, the prompt or the reply.
+ * outcome). This file writes one more line with the statuses only. No line
+ * holds the meal, the prompt or the reply, and no row of the journal does.
  *
  * The second suggestion (REM-103): `suggestAnotherMeal` runs the same
  * generation with the refused improvement, and the same gate reads the reply.
@@ -33,16 +49,16 @@
  * second suggestion for a meal: `retry-ticket.ts` and `claimMealRetry` say how
  * the server holds that limit with no new table.
  *
- * Not here: a row in `meal_suggestions` or `ai_generations` (no table yet),
- * a record of the patient's answer, and the clarifying question.
+ * Not here: a record of the patient's answer, and the clarifying question.
  */
 
 import {
+  RESOLVED_PROTOCOL_SCHEMA_VERSION,
+  mealControl,
   mealSuggestion,
   mealSuggestionBasis,
+  type MealControlOutput,
   type MealPromptContext,
-  type MealPromptItem,
-  type MealPromptProtocol,
   type MealSuggestionReply,
 } from "@remi/agent";
 
@@ -55,9 +71,9 @@ import {
 } from "../../ai/compatibility";
 import type { Actor } from "../../db/models/actor";
 import type { MealEntry } from "../../db/models/meal-entry";
+import type { RemiRunTrigger, RemiStageCheck } from "../../db/models/remi-run";
 import { claimMealRetry } from "../../db/services/meal-entries";
 import { careConsentInForce } from "../../db/services/patient-consents";
-import { getValidatedProtocol } from "../../db/services/protocol-versions";
 import { todayAtPractice } from "../../shared/format";
 import type {
   MealAlert,
@@ -66,18 +82,24 @@ import type {
   MealSuggestion,
   RefusedImprovement,
 } from "../../shared/meal-suggestion";
-import type { ProtocolSnapshot } from "../../shared/protocol-snapshot";
-import { dietLabels } from "../../shared/questionnaire";
 import { err, ok, type Result } from "../../shared/result";
 import { startFlow, stepModel } from "../agent/runner";
 import { env } from "../env";
-import { loadPatientSafety } from "../patient-safety";
+import {
+  loadProtocolSources,
+  type ProtocolSources,
+} from "../remi/protocol/load";
+import type {
+  PatientPreferences,
+  SafetyExtras,
+  ValidatedVersion,
+} from "../remi/protocol/resolve";
+import { runProtocolStages } from "../remi/protocol/stages";
 import {
   MEAL_RETRY_TTL_SECONDS,
   readMealRetry,
   signMealRetry,
 } from "./retry-ticket";
-import { safetyList, strictGlutenLabel } from "../../shared/safety-highlights";
 import type { Id } from "../../types";
 
 /** Story 28: an answer in under 15 seconds, or the page says there is none. */
@@ -89,14 +111,38 @@ const FOOD_MAX_LENGTH = 60;
 const EXPLANATION_MAX_LENGTH = 300;
 const TO_CHECK_MAX = 5;
 
+/**
+ * The checks of the contract of `meal/02-control`, in its order. The code
+ * reports one result for each, and the runner refuses any other list.
+ */
+export const MEAL_CONTROL_CHECKS = [
+  "good-points-valid",
+  "to-check-flagged-by-gate",
+  "improvement-has-basis",
+  "improvement-text-valid",
+  "improvement-passes-gate",
+  "explanation-adds-no-exclusion",
+  "improvement-is-new",
+] as const;
+
+type MealControlCheck = (typeof MEAL_CONTROL_CHECKS)[number];
+
 export type MealSuggestionInput = {
   /** The planned meal, as stored. */
   meal: string;
+  /** The patient's declaration and the evictions in force: the gate reads them. */
   safety: PatientSafetyData;
   /** The patient's note on the diet « Autre ». */
   dietNote: string | null;
-  /** The validated snapshot, or null when no version is validated. */
-  protocol: ProtocolSnapshot | null;
+  /**
+   * The latest validated version, or null when none is validated. The resolved
+   * protocol is built from it and from `safety`.
+   */
+  validated: ValidatedVersion | null;
+  /** The settings of the patient (level 5). Unset: none. */
+  preferences?: PatientPreferences;
+  /** The risk profile and the contraindications (level 1). Unset: none. */
+  safetyExtras?: SafetyExtras;
   /** `YYYY-MM-DD` at the practice. */
   today: string;
   /**
@@ -110,7 +156,24 @@ export type MealSuggestionInput = {
    * suggestion only.
    */
   refused?: RefusedImprovement;
+  /**
+   * Set: the run writes its journal for this patient (REM-212). Unset: no row,
+   * as in a unit test of the checks.
+   */
+  journal?: { patientId: Id; protocolVersionId: Id | null };
+  /** What started the run. Default: `patient`. */
+  trigger?: RemiRunTrigger;
+  /**
+   * The journal is written after the answer, and the answer does not wait for
+   * it. This hook gets the promise of that write, so the caller can keep the
+   * process alive until it ends (`after()` of Next.js on Vercel). The promise
+   * never rejects. Unset: the write goes on with nobody waiting for it.
+   */
+  keepAlive?: (journal: Promise<void>) => void;
 };
+
+/** What the callers of the service can give to a suggestion. */
+export type MealSuggestionOptions = Pick<MealSuggestionInput, "keepAlive">;
 
 /* ───────────────────────── the patient's meal ───────────────────────── */
 
@@ -265,96 +328,6 @@ const hasSafetyConcern = (safety: PatientSafetyData) =>
   safety.noKnownIntolerances !== true ||
   !UNRESTRICTED_DIETS.includes(safety.diet);
 
-/* ───────────────────────── the prompt context ───────────────────────── */
-
-const exclusionLines = (safety: PatientSafetyData) => {
-  const allergies = safetyList(
-    "allergy",
-    safety.noKnownAllergies,
-    safety.allergens,
-  );
-  const intolerances = safetyList(
-    "intolerance",
-    safety.noKnownIntolerances,
-    safety.allergens,
-  );
-  const lines = [
-    ...(allergies.state === "listed"
-      ? allergies.items.map((item) => `Allergie : ${item}`)
-      : []),
-    ...(intolerances.state === "listed"
-      ? intolerances.items.map((item) => `Intolérance : ${item}`)
-      : []),
-    ...(safety.celiacDisease === true ? [strictGlutenLabel.fr] : []),
-    ...safety.evictions.map(
-      (eviction) =>
-        `Éviction totale demandée par le praticien : ${eviction.term.trim()}`,
-    ),
-  ];
-  return {
-    lines,
-    unanswered:
-      allergies.state === "not_entered" ||
-      intolerances.state === "not_entered",
-  };
-};
-
-const dietLine = (diet: string | null, note: string | null) => {
-  if (diet === null) {
-    return null;
-  }
-  const label = Object.hasOwn(dietLabels, diet)
-    ? dietLabels[diet as keyof typeof dietLabels].fr
-    : diet;
-  const detail = (note ?? "").trim();
-  return detail === "" ? label : `${label} — ${detail}`;
-};
-
-const PARAMETER_TITLES: Partial<
-  Record<ProtocolSnapshot["calculations"][number]["kind"], (value: number) => string>
-> = {
-  protein: (value) => `Besoins protéiques : ${Math.round(value)} g par jour`,
-  energy: (value) => `Besoins énergétiques : ${Math.round(value)} kcal par jour`,
-};
-
-const LIMIT_DETAILS = { reduce: "à réduire", rare: "rarement" } as const;
-
-/** The recommendation categories that concern a meal. */
-const MEAL_CATEGORIES: readonly string[] = ["nutrition", "habit"];
-
-/**
- * The validated version as the prompt reads it, in the order of D-30. The
- * snapshot has no mark for an imperative recommendation: each validated
- * recommendation is at level 2.
- */
-const promptProtocol = (snapshot: ProtocolSnapshot): MealPromptProtocol => {
-  const directives = (kind: "limit" | "favour"): MealPromptItem[] =>
-    snapshot.foodDirectives
-      .filter((directive) => directive.kind === kind)
-      .map((directive) => ({
-        title: directive.term,
-        detail: directive.limitLevel
-          ? LIMIT_DETAILS[directive.limitLevel]
-          : "",
-      }));
-  return {
-    instruction: snapshot.instruction?.body ?? null,
-    recommendations: snapshot.recommendations
-      .filter((row) => MEAL_CATEGORIES.includes(row.category))
-      .map((row) => ({ title: row.title, detail: row.detail })),
-    limits: directives("limit"),
-    parameters: snapshot.calculations.flatMap((calculation) => {
-      const title = PARAMETER_TITLES[calculation.kind];
-      return title ? [{ title: title(calculation.value), detail: "" }] : [];
-    }),
-    favours: directives("favour"),
-    goals: snapshot.goals.map((goal) => ({
-      title: goal.title,
-      detail: goal.baseline,
-    })),
-  };
-};
-
 /* ───────────────────────── the reply, checked in code ───────────────────────── */
 
 /** One line of text within the limit, or null. */
@@ -362,6 +335,45 @@ const clean = (value: string | null, max: number) => {
   const text = (value ?? "").replace(/\s+/g, " ").trim();
   return text === "" || text.length > max ? null : text;
 };
+
+/**
+ * The result of each check of the contract of `meal/02-control`. A check that
+ * no path of the code reached is `pass` with the reason `not_applicable`. A
+ * failed check keeps its first reason. A reason is a code: no food name and no
+ * text of the patient or of the model (REM-212).
+ */
+const createCheckLog = () => {
+  const found = new Map<
+    MealControlCheck,
+    { passed: boolean; reason: string | null }
+  >();
+  return {
+    pass: (id: MealControlCheck, reason: string | null = null) => {
+      if (!found.has(id)) {
+        found.set(id, { passed: true, reason });
+      }
+    },
+    fail: (id: MealControlCheck, reason: string) => {
+      if (found.get(id)?.passed !== false) {
+        found.set(id, { passed: false, reason });
+      }
+    },
+    results: (): RemiStageCheck[] =>
+      MEAL_CONTROL_CHECKS.map((id) => {
+        const entry = found.get(id);
+        if (entry === undefined) {
+          return { id, result: "pass", reason: "not_applicable" };
+        }
+        return {
+          id,
+          result: entry.passed ? "pass" : "fail",
+          reason: entry.reason,
+        };
+      }),
+  };
+};
+
+type CheckLog = ReturnType<typeof createCheckLog>;
 
 type Checks = {
   safety: PatientSafetyData;
@@ -373,6 +385,7 @@ type Checks = {
   /** The parts of the meal that an alert or a trace line shows already. */
   shownParts: readonly string[];
   refused: RefusedImprovement | null;
+  log: CheckLog;
 };
 
 /**
@@ -396,7 +409,7 @@ const checkedImprovement = (
   flagged: boolean,
   checks: Checks,
 ): MealImprovement => {
-  const { safety, today, alerts, mealRules, basis } = checks;
+  const { safety, today, alerts, mealRules, basis, log } = checks;
   const hasAlert = alerts.length > 0;
   const proposal = reply.improvement;
 
@@ -414,14 +427,17 @@ const checkedImprovement = (
   // No validated item, or an item that the prompt did not hold: REMI would
   // speak in its own name. Nothing is shown.
   if (basis.size === 0) {
+    log.fail("improvement-has-basis", "no_validated_item");
     return hasAlert ? { status: "address_alert" } : { status: "no_protocol" };
   }
   const served = basis.get(proposal.basis.replace(/[[\]\s]/g, ""));
   if (served === undefined) {
+    log.fail("improvement-has-basis", "basis_not_in_prompt");
     return hasAlert
       ? { status: "address_alert" }
       : withheld("basis_not_in_prompt");
   }
+  log.pass("improvement-has-basis");
   // The excluded food comes first (D-30, level 1): one more food does not
   // answer it.
   if (hasAlert && proposal.kind === "add") {
@@ -438,10 +454,12 @@ const checkedImprovement = (
     explanation === null ||
     (proposal.kind === "replace" && replaces === null)
   ) {
+    log.fail("improvement-text-valid", "text_missing_or_too_long");
     return hasAlert
       ? { status: "address_alert" }
       : withheld("text_missing_or_too_long");
   }
+  log.pass("improvement-text-valid");
   // The gate on the proposed food. `uncertain` is hidden as `incompatible` is.
   if (proposal.kind !== "remove") {
     const verdict = checkCompatibility(
@@ -450,8 +468,10 @@ const checkedImprovement = (
       today,
     );
     if (!mayBeShown(verdict)) {
+      log.fail("improvement-passes-gate", `gate_${verdict.status}`);
       return withheld("gate_refused_food");
     }
+    log.pass("improvement-passes-gate");
   }
   // The sentence can name an excluded food of the patient's own meal
   // (« remplace les spaghetti »). It must name no other excluded food.
@@ -459,11 +479,17 @@ const checkedImprovement = (
     (reason) => !mealRules.has(ruleKey(reason)),
   );
   if (introduced) {
+    log.fail("explanation-adds-no-exclusion", "sentence_names_other_exclusion");
     return withheld("sentence_names_other_exclusion");
   }
+  log.pass("explanation-adds-no-exclusion");
   // After the gate: a safety status comes before this one.
-  if (checks.refused !== null && sameFood(food, checks.refused.food)) {
-    return { status: "repeated" };
+  if (checks.refused !== null) {
+    if (sameFood(food, checks.refused.food)) {
+      log.fail("improvement-is-new", "repeats_refused");
+      return { status: "repeated" };
+    }
+    log.pass("improvement-is-new");
   }
   return {
     status: "shown",
@@ -484,11 +510,23 @@ const checkedAnswer = (
   if (!reply.understood) {
     return { status: "unclear" };
   }
-  const toCheck = reply.excludedFound
+  const named = reply.excludedFound
     .map((food) => clean(food, FOOD_MAX_LENGTH))
-    .filter((food): food is string => food !== null)
-    // The gate is the one authority: the model adds no warning of its own.
-    .filter((food) => gateFlags(checks.safety, food, checks.today))
+    .filter((food): food is string => food !== null);
+  // The gate is the one authority: the model adds no warning of its own. A
+  // food that the model names and that the gate does not flag is ignored. That
+  // is the normal case (the model named rice as a source of gluten), so the
+  // check passes and the reason says how many were ignored.
+  const flaggedByGate = named.filter((food) =>
+    gateFlags(checks.safety, food, checks.today),
+  );
+  checks.log.pass(
+    "to-check-flagged-by-gate",
+    flaggedByGate.length < named.length
+      ? `ignored:${named.length - flaggedByGate.length}`
+      : null,
+  );
+  const toCheck = flaggedByGate
     // An alert or a trace line names this part already.
     .filter((food) => !checks.shownParts.some((part) => sameFood(part, food)))
     .slice(0, TO_CHECK_MAX);
@@ -500,6 +538,12 @@ const checkedAnswer = (
       (point) => reasonsIn(checks.safety, point, checks.today).length === 0,
     )
     .slice(0, GOOD_POINTS_MAX);
+  const dropped = reply.goodPoints.length - goodPoints.length;
+  if (dropped > 0) {
+    checks.log.fail("good-points-valid", `dropped:${dropped}`);
+  } else {
+    checks.log.pass("good-points-valid");
+  }
   return {
     status: "answered",
     toCheck,
@@ -507,6 +551,56 @@ const checkedAnswer = (
     improvement: checkedImprovement(reply, toCheck.length > 0, checks),
   };
 };
+
+/** The output of the step `meal/02-control`, from the answer that it checked. */
+const controlOutputOf = (answer: MealAnswer): MealControlOutput => {
+  if (answer.status !== "answered") {
+    return {
+      status: "unclear",
+      toCheck: [],
+      goodPoints: [],
+      improvement: null,
+    };
+  }
+  const { improvement } = answer;
+  return {
+    status: "answered",
+    toCheck: answer.toCheck,
+    goodPoints: answer.goodPoints,
+    improvement: {
+      status: improvement.status,
+      kind: improvement.status === "shown" ? improvement.kind : null,
+      food: improvement.status === "shown" ? improvement.food : null,
+      replaces: improvement.status === "shown" ? improvement.replaces : null,
+      explanation:
+        improvement.status === "shown" ? improvement.explanation : null,
+      basis: improvement.status === "shown" ? improvement.basis : null,
+    },
+  };
+};
+
+/**
+ * What the journal keeps of the reply of the model: a status and counts. The
+ * reply has sentences that can quote the meal, so none is stored (REM-212).
+ */
+const replySummary = (reply: MealSuggestionReply) => ({
+  understood: reply.understood,
+  excludedFound: reply.excludedFound.length,
+  goodPoints: reply.goodPoints.length,
+  improvement:
+    reply.improvement === null ? null : { kind: reply.improvement.kind },
+});
+
+/** What the journal keeps of the checked answer: statuses and counts. */
+const answerSummary = (answer: MealAnswer) =>
+  answer.status === "answered"
+    ? {
+        status: answer.status,
+        toCheck: answer.toCheck.length,
+        goodPoints: answer.goodPoints.length,
+        improvement: answer.improvement.status,
+      }
+    : { status: answer.status };
 
 const within = async <T>(work: Promise<T>, ms: number): Promise<T | null> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -523,37 +617,83 @@ const within = async <T>(work: Promise<T>, ms: number): Promise<T | null> => {
 /**
  * The answer from data that the caller loaded. It never throws for a failed
  * generation: the answer is then `unavailable`, with the alerts of the gate.
+ *
+ * The stages are the steps of the flow `meal` (REM-212). With `input.journal`
+ * the run writes its rows: the stages of the protocol, the call of the model
+ * and the checks in code. A journal that fails changes nothing for the patient.
  */
 export const buildMealSuggestion = async (
   input: MealSuggestionInput,
 ): Promise<MealSuggestion> => {
   const { meal, safety, today } = input;
   const { alerts, traces, rules } = mealAlerts(safety, meal, today);
-  const exclusions = exclusionLines(safety);
+
+  const flow = startFlow("meal", {
+    uses: ["protocole"],
+    ...(input.journal
+      ? {
+          journal: {
+            patientId: input.journal.patientId,
+            protocolVersionId: input.journal.protocolVersionId,
+            trigger: input.trigger ?? "patient",
+            versions: {
+              protocol: input.validated?.versionNumber ?? null,
+              resolvedProtocolSchema: RESOLVED_PROTOCOL_SCHEMA_VERSION,
+            },
+          },
+        }
+      : {}),
+  });
+
+  // Stages 1 and 2: the protocol, resolved once. The prompt reads this value
+  // and no other source of the protocol.
+  const { resolved } = await runProtocolStages(flow, {
+    date: today,
+    validated: input.validated,
+    safety,
+    dietNote: input.dietNote,
+    ...(input.preferences === undefined
+      ? {}
+      : { preferences: input.preferences }),
+    ...(input.safetyExtras === undefined
+      ? {}
+      : { safetyExtras: input.safetyExtras }),
+  });
+
   // The inputs that the contract of the step names, and no other.
   const inputs: MealPromptContext = {
     meal,
-    exclusions: exclusions.lines,
-    safetyUnanswered: exclusions.unanswered,
-    diet: dietLine(safety.diet, input.dietNote),
-    protocol: input.protocol ? promptProtocol(input.protocol) : null,
+    protocol: resolved,
     refused: input.refused ?? null,
   };
   const basis = mealSuggestionBasis(inputs);
 
+  // Stage 3: the call of the model.
   const generated = await within(
-    startFlow("meal").run(
-      mealSuggestion,
-      inputs,
-      input.model === undefined ? {} : { model: input.model },
-    ),
+    flow.run(mealSuggestion, inputs, {
+      ...(input.model === undefined ? {} : { model: input.model }),
+      keep: replySummary,
+    }),
     input.timeoutMs ?? MEAL_SUGGESTION_TIMEOUT_MS,
   );
 
-  const answer: MealAnswer =
-    generated === null || !generated.ok
-      ? { status: "unavailable" }
-      : checkedAnswer(generated.data, {
+  // Stage 4: the checks in code, on a reply that satisfies the schema.
+  const checked: { answer: MealAnswer | null } = { answer: null };
+  if (generated !== null && generated.ok) {
+    const reply = generated.data;
+    await flow.runCode(
+      mealControl,
+      {
+        reply,
+        meal,
+        safety,
+        basis,
+        refused: input.refused ?? null,
+        today,
+      },
+      () => {
+        const log = createCheckLog();
+        const verdict = checkedAnswer(reply, {
           safety,
           today,
           alerts,
@@ -561,7 +701,31 @@ export const buildMealSuggestion = async (
           basis,
           shownParts: [...alerts.map((alert) => alert.food), ...traces],
           refused: input.refused ?? null,
+          log,
         });
+        checked.answer = verdict;
+        return {
+          output: controlOutputOf(verdict),
+          checks: log.results(),
+          kept: answerSummary(verdict),
+        };
+      },
+    );
+  }
+
+  const answer: MealAnswer = checked.answer ?? { status: "unavailable" };
+  // The journal is written after the answer: nothing here waits for it, and no
+  // write counts against the 15 seconds of the model.
+  const journaled = flow.finish(
+    generated === null || !generated.ok
+      ? generated !== null && generated.error === "refused"
+        ? "refused"
+        : "failed"
+      : "done",
+  );
+  if (input.keepAlive) {
+    input.keepAlive(journaled);
+  }
 
   // Statuses and counts only: no meal text, no prompt, no reply.
   console.info(
@@ -572,8 +736,9 @@ export const buildMealSuggestion = async (
       improvement:
         answer.status === "answered" ? answer.improvement.status : null,
       alerts: alerts.length,
-      validatedProtocol: input.protocol !== null,
+      validatedProtocol: input.validated !== null,
       timedOut: generated === null,
+      journaled: input.journal !== undefined,
     }),
   );
 
@@ -590,10 +755,10 @@ export const buildMealSuggestion = async (
  * failed read of the safety data is a failure: the caller shows no answer, and
  * never an answer built with no exclusion.
  *
- * The allergies, the intolerances, the coeliac flag and the diet are the
- * patient's own declaration and apply at once (D-30). The evictions are the
- * ones in force on the file. The recommendations come from the validated
- * version only.
+ * The reads are the ones of the resolved protocol (`loadProtocolSources`): the
+ * allergies, the intolerances, the coeliac flag and the diet are the patient's
+ * own declaration and apply at once (D-30). The evictions in force are the
+ * gate's. The content of the protocol comes from the validated version only.
  */
 const loadMealInput = async (
   actor: Actor,
@@ -601,26 +766,29 @@ const loadMealInput = async (
   meal: string,
   at: Date,
 ): Promise<Result<MealSuggestionInput>> => {
-  const loaded = await loadPatientSafety(actor, patientId);
-  if (!loaded.ok) {
-    return loaded;
-  }
-  const validated = await getValidatedProtocol(actor, patientId);
-  if (!validated.ok) {
-    return validated;
+  const sources: Result<ProtocolSources> = await loadProtocolSources(
+    actor,
+    patientId,
+  );
+  if (!sources.ok) {
+    return sources;
   }
 
   // One read of the setting for this call. The seam reads no database. The
   // role is the one that the contract of the step names.
   const model = await stepModel(mealSuggestion);
 
+  const { validated } = sources.data;
   return ok({
     meal,
-    safety: loaded.data.safety,
-    dietNote: loaded.data.dietNote,
-    protocol: validated.data?.snapshot ?? null,
+    safety: sources.data.safety,
+    dietNote: sources.data.dietNote,
+    validated,
+    preferences: sources.data.preferences,
+    safetyExtras: sources.data.safetyExtras,
     today: todayAtPractice(at),
     model,
+    journal: { patientId, protocolVersionId: validated?.id ?? null },
   });
 };
 
@@ -630,13 +798,16 @@ export const suggestPlannedMeal = async (
   patientId: Id,
   meal: string,
   at: Date = new Date(),
+  options: MealSuggestionOptions = {},
 ): Promise<Result<MealSuggestion>> => {
   // Before any other read: a withdrawal stops the suggestions at once (REM-43).
   if (!(await careConsentInForce(actor, patientId))) {
     return err("not_permitted", "the care consent is not in force");
   }
   const input = await loadMealInput(actor, patientId, meal, at);
-  return input.ok ? ok(await buildMealSuggestion(input.data)) : input;
+  return input.ok
+    ? ok(await buildMealSuggestion({ ...input.data, ...options }))
+    : input;
 };
 
 /**
@@ -692,6 +863,7 @@ export const suggestAnotherMeal = async (
   patientId: Id,
   ticket: unknown,
   at: Date = new Date(),
+  options: MealSuggestionOptions = {},
 ): Promise<Result<MealSuggestion>> => {
   // Before the claim: a refused call must not use the ticket (REM-43).
   if (!(await careConsentInForce(actor, patientId))) {
@@ -718,6 +890,12 @@ export const suggestAnotherMeal = async (
     at,
   );
   return input.ok
-    ? ok(await buildMealSuggestion({ ...input.data, refused: claim.refused }))
+    ? ok(
+        await buildMealSuggestion({
+          ...input.data,
+          ...options,
+          refused: claim.refused,
+        }),
+      )
     : input;
 };

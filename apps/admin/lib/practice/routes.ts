@@ -1,4 +1,5 @@
 import {
+  Activity,
   BookOpen,
   Carrot,
   ChefHat,
@@ -75,6 +76,15 @@ export const navSections: PracticeRoutes["navSections"] = [
       // The model of each AI role. The page and each of its actions check the
       // role again: this row is only hidden from a practitioner.
       { href: "/ai-models", label: "Modèles d'IA", icon: Cpu, adminOnly: true },
+      // What REMI received and checked for each run (REM-212): the resolved
+      // protocol, each stage, each check. The page and the service check the
+      // role again: this row is only hidden from a practitioner.
+      {
+        href: "/diagnostic",
+        label: "Diagnostic REMI",
+        icon: Activity,
+        adminOnly: true,
+      },
       { href: "/audit", label: "Journal", icon: ScrollText },
     ],
   },
