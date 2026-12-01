@@ -41,6 +41,19 @@ export {
 } from "../flows/generation/01-aliments-permis/step";
 export type { AllowedFoods } from "../flows/generation/01-aliments-permis/step";
 
+export {
+  recipeCheckIds,
+  recipeCheckSchema,
+  recipeCheckStep,
+  recipeRefusalCodes,
+} from "../flows/generation/02-controle/step";
+export type {
+  RecipeCheck,
+  RecipeCheckId,
+  RecipeRefusal,
+  RecipeRefusalCode,
+} from "../flows/generation/02-controle/step";
+
 export { mealControl } from "../flows/meal/02-control/step";
 export type { MealControlOutput } from "../flows/meal/02-control/step";
 
