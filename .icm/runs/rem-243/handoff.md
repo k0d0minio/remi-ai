@@ -2,7 +2,7 @@
 
 ## Next action
 
-Jamie répond aux questions Q1 à Q6 sur le HUD, coche **Spec approved** sur la pull request #277, puis dit `build REM-243`. La build attend le merge de REM-198 (pull request #276) : REM-243 change son service de génération.
+Jamie répond aux questions Q1 à Q6 sur le HUD, coche **Spec approved** sur la pull request #277, puis dit `build REM-243`. REM-198 est sur la branche (merge de main, 2026-12-01).
 
 ## How to test
 
@@ -11,7 +11,6 @@ Sur l'UAT, confirmer la fiche « cuisinable » de chaque épice sur « Aliments 
 ## Blockers
 
 - Les réponses aux questions Q1 à Q6.
-- Le merge de REM-198 (pull request #276) avant la build.
 
 ## Do not touch
 
