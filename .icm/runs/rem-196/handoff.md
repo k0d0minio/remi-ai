@@ -13,14 +13,15 @@ replié avec la raison de chacun. Choisir un autre jour change la saison et les 
 
 ## Critères d'acceptation
 
-- CI (verte au commit 8d23e42) : liste sans aliment refusé par le contrôle (allergie,
+- CI (verte au commit 82b3cb1, run 46557823600) : liste sans aliment refusé par le contrôle (allergie,
   intolérance, régime, éviction) ; éviction terminée, future, finie non terminée (Q1) ;
   marques favoriser, limiter avec niveau, repère belge seulement là où le protocole ne dit
   rien, saison ; « pas de liste » pour une intolérance sans table et pour une réponse
   manquante ; aliment non confirmé jamais listé ; contrat `generation/01-aliments-permis`
   relié à son code (`code-steps.test.ts`) ; lecture dans le périmètre (D-26, D-27) par
   `loadProtocolSources`.
-- agent : la section dans la console — voir les images de `review-shots` sur la carte.
+- agent : non vérifié. `review-shots` n'a pris aucune image : la prévisualisation et la console
+  demandent une connexion. Jamie vérifie la section au test.
 
 ## Écarts avec la spec
 
