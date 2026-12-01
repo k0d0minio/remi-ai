@@ -62,6 +62,7 @@ One row in `patient_profiles`, plus what hangs off it:
 | Each validated version of the protocol: number, date, who validated, a copy of the content                                                                                                                                           | `protocol_versions`           | no — no page reads them yet                        |
 | Each food directive: kind, the term as typed, limit level, eviction period or durable status, when disabled                                                                                                                          | `patient_food_directives`     | no — no patient page shows them yet                |
 | Each run of a flow of REMI (one for each suggestion of a meal) and each step of it: the flow, the version of the protocol that it read, the versions of the step and of its prompt, the model, the hash of the inputs, the result of each check with a reason code, the attempt, the tokens and the cost. No prompt, no raw reply and no text of the patient | `remi_runs`, `remi_stage_records` | no — only the REMI team reads them, in the console (« Diagnostic REMI ») |
+| The reading of a typed meal (REM-234): each food as REMI understood it, with the words and the quantity that the patient wrote, the alternatives offered, and the meal that the patient confirmed, with when | `patient_meal_readings` | no — the patient sees it once, before the suggestion |
 | The meal configuration: for each meal, whether the patient eats it and its orientation, and the intermittent fasting option                                                                                                          | `patient_meal_configurations` | no — no patient page shows it yet                  |
 | Each recipe that REMI generated for the patient: the title, the ingredients with quantity and unit, the steps, the times, the portions, the day and the meal it is planned for, the library recipe it started from, when it was made | `patient_recipes`             | no — no patient page shows them yet                |
 | The share token, when the link was last opened, last written                                                                                                                                                                         | `patient_profiles`            | no — the link is closed (REM-86)                   |
@@ -242,6 +243,22 @@ see it (Jamie, 2026-11-30, Q4), and the patient never does.
 go in the cascade of `patient_profiles`: `remi_runs.patient_id` and
 `remi_stage_records.run_id` are `on delete cascade`. A migration test holds this. A version of the
 protocol that is deleted leaves its runs: `remi_runs.protocol_version_id` is set to null.
+
+## The reading of a meal and the unknown words
+
+Since REM-234, REMI reads a meal that the patient typed before the suggestion (« J'ai compris :
+… »). `patient_meal_readings` keeps, for each meal, the foods as REMI understood them and the meal
+that the patient confirmed. It holds the words of the patient, as `patient_meal_entries` does. It
+is deleted with the meal and with the file of the patient: `meal_id` and `patient_id` are `on
+delete cascade`. The steps of the reading write rows in `remi_runs` and `remi_stage_records` (the
+flow `saisie`), with counts only and no word of the patient.
+
+`unknown_food_terms` is the list of the words that REMI could not link to a food (Jamie,
+2026-12-01, Q1). A row is a word, one example as a patient wrote it, a count and two dates. It
+names no patient and no meal, so it is not patient data and it is not in the cascade. The REMI
+team reads it in the console (« Mots inconnus ») and deletes nothing from it for now. A word that
+a patient typed can still identify a person in a rare case (a name typed by error): the export
+and the deletion of a patient do not reach this list, because the list does not know the patient.
 
 ## The recipe library and a patient's recipes
 

@@ -204,6 +204,17 @@ const sentences: Readonly<Record<string, string>> = {
   "no such lead": "Cette demande est introuvable.",
   "no such link": "Ce lien est introuvable.",
   "no such meal entry": "Ce repas est introuvable.",
+  "no reading of this meal": "REMI n'a pas encore lu ce repas.",
+  "the answer is not one that the page offers":
+    "Cette réponse n'est pas une proposition de la page.",
+  "an item has two answers": "Un aliment a reçu deux réponses.",
+  "the answer names an item that REMI did not show":
+    "Cette réponse nomme un aliment que REMI n'a pas montré.",
+  "the food is not one that the page offered":
+    "Cet aliment n'est pas une proposition de la page.",
+  "the confirmed meal has no item": "Il ne reste aucun aliment dans ce repas.",
+  "only the REMI team reads the unknown words":
+    "Seule l'équipe REMI lit la liste des mots inconnus.",
   "no such message": "Ce message est introuvable.",
   "no such note": "Cette note est introuvable.",
   "no such observation": "Cette observation est introuvable.",

@@ -47,7 +47,10 @@ export type RecipeNutrientEstimate = {
 
 /**
  * The energy and the macronutrients of a structured recipe, with the lines
- * that the calculation read. A component that cannot be computed is null.
+ * that the calculation read. Each component carries its coverage. A component
+ * that cannot be computed, or whose coverage is below the threshold, is a
+ * refusal (REM-235). A code that CIQUAL does not know counts as a food with
+ * no value: its weight is not covered.
  */
 export const estimateRecipeNutrients = async (
   recipe: Pick<StructuredRecipe, "ingredients" | "portions">,

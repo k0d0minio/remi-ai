@@ -52,6 +52,11 @@ export type {
   MealImprovementKind,
   MealSuggestion,
 } from "./meal-suggestion";
+export type {
+  MealItemAnswer,
+  MealReadingResult,
+  MealUnderstoodItem,
+} from "./meal-understanding";
 export { isWatchedPatientField, watchedPatientFields } from "./patient-changes";
 export {
   comparePatientChangesForReview,
@@ -87,6 +92,24 @@ export {
   joinFoodDirectiveTerms,
   splitFoodDirectiveTerms,
 } from "./food-directives";
+export {
+  cookedRiceRule,
+  coreTemperatureRules,
+  foodSafetySources,
+  minCoreTemperatureFor,
+  PREGNANCY_FLAG,
+  pregnancyExclusions,
+  pregnancyFoodsUnknownToTheGate,
+  pregnancyMeatRule,
+  RAW_WORDS,
+} from "./food-safety";
+export type {
+  CoreTemperatureRule,
+  CoreTemperatureRuleId,
+  FoodSafetySource,
+  PregnancyExclusion,
+  PregnancyExclusionWhen,
+} from "./food-safety";
 export {
   LIFESTYLE_ADVICE_DETAILS_MAX,
   LIFESTYLE_ADVICE_TEXT_MAX,
@@ -195,14 +218,15 @@ export {
   energyTarget,
   energyTargetBounds,
   energyTargetDefaults,
-  energyTargetEntries,
+  energyTargetGap,
+  LARGE_DEFICIT_PCT,
   energyTargetParameters,
   restingMetabolismSexConstants,
 } from "./energy";
 export type {
   EnergyGoal,
+  EnergyTargetAlert,
   EnergyTargetDefaults,
-  EnergyTargetEntry,
 } from "./energy";
 export {
   defaultProteinCoefficient,
@@ -456,11 +480,17 @@ export type {
   PatientRecipeSummary,
 } from "./recipe-card";
 export {
+  formatCoverage,
   formatRecipeNutrient,
+  NUTRIENT_COVERAGE_THRESHOLD,
   recipeNutrientKeys,
   recipeNutrientSources,
 } from "./recipe-nutrients";
-export type { RecipeNutrientKey, RecipeNutrients } from "./recipe-nutrients";
+export type {
+  NutrientResult,
+  RecipeNutrientKey,
+  RecipeNutrients,
+} from "./recipe-nutrients";
 export {
   defaultIngredientEntry,
   ingredientLinkOf,

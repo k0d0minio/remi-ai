@@ -25,12 +25,14 @@ const codeSteps = (Object.values(agent) as unknown[])
   .filter((step) => step.contract.kind === "code");
 
 describe("the code of the steps of kind code", () => {
-  it("has at least the steps of the protocol and the checks of the meal", () => {
+  it("has the steps of the protocol, the checks of the meal and the saisie", () => {
     expect(codeSteps.map((step) => step.id).sort()).toEqual([
       "generation/01-aliments-permis",
       "meal/02-control",
       "protocole/01-resoudre",
       "protocole/02-contradictions",
+      "saisie/02-relier",
+      "saisie/04-verifier",
     ]);
   });
 

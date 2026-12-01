@@ -88,6 +88,12 @@ export type MealSuggestion = {
    */
   traces: string[];
   /**
+   * The items of a confirmed meal that REMI could not check (REM-234): a word
+   * that is not in its base, or a food that no person confirmed. Shown for a
+   * patient with an exclusion, in the patient's own words. Never safe (D-30).
+   */
+  unchecked: string[];
+  /**
    * True when the patient has an exclusion, or gave no answer on allergies or
    * intolerances. The page then tells the patient to check the ingredients:
    * REMI does not know the composition of a typed meal (D-30).

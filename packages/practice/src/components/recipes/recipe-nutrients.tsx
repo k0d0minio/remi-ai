@@ -1,10 +1,13 @@
 import type { RecipeNutrientEstimate } from "@remi/services/server";
 import {
+  formatCoverage,
   formatNumber,
   formatRecipeNutrient,
   kitchenQuantityText,
+  NUTRIENT_COVERAGE_THRESHOLD,
   recipeNutrientKeys,
   recipeNutrientSources,
+  type RecipeNutrients as Nutrients,
 } from "@remi/services/shared";
 import { Typography } from "@remi/ui/server";
 
@@ -13,15 +16,72 @@ const NO_VALUE = "—";
 
 type Line = RecipeNutrientEstimate["lines"][number];
 
-/** Why a line stops the calculation, or null when the line is counted. */
+/**
+ * Why a line is not counted, or null when the line is counted. A line with no
+ * weight stops the calculation. A line with no food lowers the coverage.
+ */
 const blockOf = (line: Line): string | null => {
+  if (line.grams === null) {
+    return "pas de quantité en grammes";
+  }
   if (line.foodCode === null) {
-    return "pas de code CIQUAL";
+    return "pas de code CIQUAL, non compté";
   }
-  if (line.foodName === null) {
-    return "code CIQUAL inconnu";
+  return line.foodName === null ? "code CIQUAL inconnu, non compté" : null;
+};
+
+/**
+ * The sentences under the table about the coverage (REM-235): one for all the
+ * components when they have the same coverage, else one for each component.
+ */
+const coverageNotes = (nutrients: Nutrients): string[] => {
+  const partial = recipeNutrientKeys.flatMap((key) => {
+    const { coverage } = nutrients[key];
+    return coverage !== null && coverage < 1
+      ? [{ key, text: formatCoverage(coverage) }]
+      : [];
+  });
+  if (partial.length === 0) {
+    return [];
   }
-  return line.grams === null ? "pas de quantité en grammes" : null;
+  const [first] = partial;
+  const notes =
+    first !== undefined &&
+    partial.length === recipeNutrientKeys.length &&
+    partial.every(({ text }) => text === first.text)
+      ? [`Données CIQUAL pour ${first.text} du poids des ingrédients.`]
+      : partial.map(
+          ({ key, text }) =>
+            `${recipeNutrientSources[key].label} : données CIQUAL pour ${text} du poids des ingrédients.`,
+        );
+  if (
+    recipeNutrientKeys.some(
+      (key) =>
+        !nutrients[key].ok &&
+        nutrients[key].reason === "coverage_below_threshold",
+    )
+  ) {
+    notes.push(
+      `Sous ${formatCoverage(NUTRIENT_COVERAGE_THRESHOLD)}, REMI ne donne pas de total.`,
+    );
+  }
+  return notes;
+};
+
+/** The sentence about « traces » and « < x », when a total counts one. */
+const markerNote = (nutrients: Nutrients): string | null => {
+  const counted = recipeNutrientKeys.map((key) => nutrients[key]);
+  const traces = counted.some((result) => result.ok && result.traces);
+  const lessThan = counted.some((result) => result.ok && result.lessThan);
+  if (!traces && !lessThan) {
+    return null;
+  }
+  return [
+    traces ? "Une valeur CIQUAL « traces » compte 0." : null,
+    lessThan ? "Une valeur CIQUAL « < x » compte la moitié de x." : null,
+  ]
+    .filter((part) => part !== null)
+    .join(" ");
 };
 
 type Props = {
@@ -33,9 +93,11 @@ type Props = {
  * The energy and the macronutrients of a recipe, for the practitioner
  * (REM-191). Each value is an estimate that code computed from CIQUAL. A value
  * that the code cannot compute reads « Non calculé »: the table never shows a
- * partial total. The lines below the table say what was counted, with the
- * CIQUAL name of each food, which states its raw or cooked form, and with the
- * quantity as the patient reads it in the kitchen units of the food.
+ * total whose coverage is below the threshold (REM-235). A coverage below
+ * 100 % is said under the table. The lines below the table say what was
+ * counted, with the CIQUAL name of each food, which states its raw or
+ * cooked form, and with the quantity as the patient reads it in the kitchen
+ * units of the food.
  */
 export const RecipeNutrients = ({ estimate }: Props) => {
   if (estimate === null) {
@@ -47,7 +109,9 @@ export const RecipeNutrients = ({ estimate }: Props) => {
     );
   }
   const { nutrients, lines } = estimate;
-  const blocked = lines.some((line) => blockOf(line) !== null);
+  const noWeight = lines.some((line) => line.grams === null);
+  const notes = coverageNotes(nutrients);
+  const markers = markerNote(nutrients);
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,32 +134,45 @@ export const RecipeNutrients = ({ estimate }: Props) => {
           ))}
         </div>
         {recipeNutrientKeys.map((key) => {
-          const amount = nutrients[key];
+          const result = nutrients[key];
           return (
             <div key={key} role="row" className="contents">
               <Typography role="rowheader" size="sm">
                 {recipeNutrientSources[key].label}
               </Typography>
               <Typography role="cell" size="sm" weight="medium">
-                {amount === null
-                  ? NOT_COMPUTED
-                  : formatRecipeNutrient(key, amount.portion)}
+                {result.ok
+                  ? formatRecipeNutrient(key, result.portion)
+                  : NOT_COMPUTED}
               </Typography>
               <Typography role="cell" size="sm" tone="muted">
-                {amount === null
-                  ? NOT_COMPUTED
-                  : formatRecipeNutrient(key, amount.recipe)}
+                {result.ok
+                  ? formatRecipeNutrient(key, result.recipe)
+                  : NOT_COMPUTED}
               </Typography>
             </div>
           );
         })}
       </div>
 
-      {blocked ? (
+      {notes.map((note) => (
+        <Typography key={note} size="sm" tone="muted">
+          {note}
+        </Typography>
+      ))}
+
+      {markers === null ? null : (
         <Typography size="sm" tone="muted">
-          REMI ne donne jamais un total partiel. Chaque ingrédient doit avoir un
-          aliment CIQUAL et une quantité en grammes : choisissez-les sous les
-          ingrédients de la recette, puis enregistrez.
+          {markers}
+        </Typography>
+      )}
+
+      {noWeight ? (
+        <Typography size="sm" tone="muted">
+          Sans la quantité en grammes de chaque ingrédient, REMI ne connaît pas
+          le poids de la recette et ne donne pas de total. Choisissez un aliment
+          CIQUAL et une quantité en grammes sous les ingrédients de la recette,
+          puis enregistrez.
         </Typography>
       ) : null}
 

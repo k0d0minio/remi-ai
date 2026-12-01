@@ -49,6 +49,14 @@
  * second suggestion for a meal: `retry-ticket.ts` and `claimMealRetry` say how
  * the server holds that limit with no new table.
  *
+ * The confirmed meal (REM-234). The patient confirms « J'ai compris : … »
+ * first (`server/saisie`). The suggestion then reads the confirmed items, not
+ * the text: the gate reads each item by its food of the base, and an unknown
+ * item as an unknown ingredient, never as safe (D-30). For a patient with an
+ * exclusion, an unknown item is named in `unchecked`. The model reads the
+ * names of the confirmed items. The run takes the step `saisie/05-relire`
+ * before the protocol, so the journal keeps the patient's confirmation.
+ *
  * Not here: a record of the patient's answer, and the clarifying question.
  */
 
@@ -57,7 +65,10 @@ import {
   mealControl,
   mealSuggestion,
   mealSuggestionBasis,
+  review,
   type MealControlOutput,
+  type NormalizedItem,
+  type UnderstoodItem,
   type MealPromptContext,
   type MealSuggestionReply,
 } from "@remi/agent";
@@ -67,12 +78,18 @@ import {
   mayBeShown,
   type CompatibilityReason,
   type CompatibilitySource,
+  type GateFood,
   type PatientSafetyData,
 } from "../../ai/compatibility";
 import type { Actor } from "../../db/models/actor";
 import type { MealEntry } from "../../db/models/meal-entry";
 import type { RemiRunTrigger, RemiStageCheck } from "../../db/models/remi-run";
-import { claimMealRetry } from "../../db/services/meal-entries";
+import { gateFoodsByCode } from "../../db/services/food-records";
+import {
+  confirmMealReading,
+  getMealReading,
+} from "../../db/services/meal-readings";
+import { claimMealRetry, getMealEntry } from "../../db/services/meal-entries";
 import { careConsentInForce } from "../../db/services/patient-consents";
 import { todayAtPractice } from "../../shared/format";
 import type {
@@ -95,6 +112,8 @@ import type {
   ValidatedVersion,
 } from "../remi/protocol/resolve";
 import { runProtocolStages } from "../remi/protocol/stages";
+import { recordFoodId } from "../saisie/link";
+import { reviewAnswer, reviewSummary } from "../saisie/review";
 import {
   MEAL_RETRY_TTL_SECONDS,
   readMealRetry,
@@ -130,6 +149,22 @@ type MealControlCheck = (typeof MEAL_CONTROL_CHECKS)[number];
 export type MealSuggestionInput = {
   /** The planned meal, as stored. */
   meal: string;
+  /**
+   * The meal that the patient confirmed (REM-234). Set: the gate and the
+   * prompt read these items, and not the text. Unset: the text, as before.
+   */
+  confirmed?: readonly NormalizedItem[];
+  /** What the gate reads for each CIQUAL food of `confirmed`, by its code. */
+  gateFoods?: ReadonlyMap<string, GateFood>;
+  /**
+   * The confirmation of the patient, to write as the step `saisie/05-relire`
+   * of this run. Set for the first suggestion after « C'est bien ça » only.
+   */
+  review?: {
+    understood: readonly UnderstoodItem[];
+    answer: unknown;
+    checks: readonly RemiStageCheck[];
+  };
   /** The patient's declaration and the evictions in force: the gate reads them. */
   safety: PatientSafetyData;
   /** The patient's note on the diet « Autre ». */
@@ -311,6 +346,85 @@ const mealAlerts = (safety: PatientSafetyData, meal: string, today: string) => {
   alerts.sort((a, b) => byPriority(a.source, b.source));
   return { alerts, traces, rules };
 };
+
+const UNCHECKED_KINDS: readonly string[] = [
+  "unknown_ingredient",
+  "unconfirmed_food",
+];
+
+/** The CIQUAL code of a food id of the base, or null for a food of the lexicon. */
+const recordCode = (id: string) => {
+  const prefix = recordFoodId("");
+  return id.startsWith(prefix) ? id.slice(prefix.length) : null;
+};
+
+/**
+ * The gate on each confirmed item (REM-234). A food of the lexicon is read by
+ * its name in the lexicon, a CIQUAL food by its record, and an unknown item by
+ * the words of the patient: the gate knows none of them, so the item is
+ * `uncertain`, never safe (D-30). The alert names the item in the patient's
+ * own words.
+ */
+const itemAlerts = (
+  safety: PatientSafetyData,
+  items: readonly NormalizedItem[],
+  gateFoods: ReadonlyMap<string, GateFood>,
+  today: string,
+) => {
+  const alerts: MealAlert[] = [];
+  const traces: string[] = [];
+  const unchecked: string[] = [];
+  const rules = new Set<string>();
+  for (const item of items) {
+    const code = item.food ? recordCode(item.food.id) : null;
+    const gateFood = code === null ? undefined : gateFoods.get(code);
+    const ingredient =
+      item.food === null
+        ? { name: item.written }
+        : gateFood
+          ? { name: item.food.name, food: gateFood }
+          : { name: code === null ? item.food.name : item.written };
+    const result = checkCompatibility(
+      safety,
+      { kind: "recipe", ingredients: [ingredient] },
+      today,
+    );
+    const reasons = result.status === "incompatible" ? result.reasons : [];
+    const [first] = reasons.map((reason) => reason.source).sort(byPriority);
+    const unknowns = result.status === "compatible" ? [] : result.unknowns;
+    if (first !== undefined) {
+      alerts.push({ food: item.written, source: first });
+    } else if (unknowns.some((unknown) => TRACE_KINDS.includes(unknown.kind))) {
+      traces.push(item.written);
+    } else if (unknowns.some((unknown) => UNCHECKED_KINDS.includes(unknown.kind))) {
+      unchecked.push(item.written);
+    }
+    for (const reason of reasons) {
+      rules.add(ruleKey(reason));
+    }
+  }
+  alerts.sort((a, b) => byPriority(a.source, b.source));
+  return { alerts, traces, unchecked, rules };
+};
+
+/**
+ * The meal as the model reads it after a confirmation: the name of each food
+ * of the base, with the quantity that the patient wrote. An unknown item keeps
+ * the words of the patient and says that REMI did not read it.
+ */
+export const confirmedMealText = (items: readonly NormalizedItem[]) =>
+  items
+    .map((item) =>
+      [
+        item.quantity ?? "",
+        item.food === null
+          ? `${item.written} (terme non reconnu par REMI)`
+          : item.food.name,
+      ]
+        .join(" ")
+        .trim(),
+    )
+    .join(", ");
 
 const UNRESTRICTED_DIETS: readonly (string | null)[] = [
   null,
@@ -625,11 +739,16 @@ const within = async <T>(work: Promise<T>, ms: number): Promise<T | null> => {
 export const buildMealSuggestion = async (
   input: MealSuggestionInput,
 ): Promise<MealSuggestion> => {
-  const { meal, safety, today } = input;
-  const { alerts, traces, rules } = mealAlerts(safety, meal, today);
+  const { safety, today } = input;
+  const confirmed = input.confirmed ?? null;
+  const meal = confirmed === null ? input.meal : confirmedMealText(confirmed);
+  const { alerts, traces, rules, unchecked } =
+    confirmed === null
+      ? { ...mealAlerts(safety, input.meal, today), unchecked: [] as string[] }
+      : itemAlerts(safety, confirmed, input.gateFoods ?? new Map(), today);
 
   const flow = startFlow("meal", {
-    uses: ["protocole"],
+    uses: ["protocole", "saisie"],
     ...(input.journal
       ? {
           journal: {
@@ -644,6 +763,16 @@ export const buildMealSuggestion = async (
         }
       : {}),
   });
+
+  // The patient's confirmation of the meal (REM-234), before the protocol.
+  if (input.review && confirmed !== null) {
+    const { understood, answer, checks } = input.review;
+    await flow.runCode(review, { understood, answer }, () => ({
+      output: { items: [...confirmed] },
+      checks,
+      kept: reviewSummary(confirmed),
+    }));
+  }
 
   // Stages 1 and 2: the protocol, resolved once. The prompt reads this value
   // and no other source of the protocol.
@@ -745,6 +874,9 @@ export const buildMealSuggestion = async (
   return {
     alerts,
     traces,
+    // An unknown item is never safe: the page names it for a patient with an
+    // exclusion (REM-234). With no exclusion there is nothing to check it for.
+    unchecked: hasSafetyConcern(safety) ? unchecked : [],
     checkIngredients: hasSafetyConcern(safety),
     answer,
   };
@@ -765,6 +897,7 @@ const loadMealInput = async (
   patientId: Id,
   meal: string,
   at: Date,
+  confirmed: readonly NormalizedItem[] | null = null,
 ): Promise<Result<MealSuggestionInput>> => {
   const sources: Result<ProtocolSources> = await loadProtocolSources(
     actor,
@@ -778,9 +911,20 @@ const loadMealInput = async (
   // role is the one that the contract of the step names.
   const model = await stepModel(mealSuggestion);
 
+  const codes = (confirmed ?? [])
+    .map((item) => (item.food ? recordCode(item.food.id) : null))
+    .filter((code): code is string => code !== null);
+  const gateFoods =
+    codes.length === 0
+      ? new Map<string, GateFood>()
+      : new Map(
+          (await gateFoodsByCode(codes)).map((food) => [food.code, food]),
+        );
+
   const { validated } = sources.data;
   return ok({
     meal,
+    ...(confirmed === null ? {} : { confirmed, gateFoods }),
     safety: sources.data.safety,
     dietNote: sources.data.dietNote,
     validated,
@@ -883,11 +1027,14 @@ export const suggestAnotherMeal = async (
   if (!claimed.ok) {
     return claimed;
   }
+  // The meal that the patient confirmed, when there is one (REM-234).
+  const reading = await getMealReading(actor, patientId, claim.mealId);
   const input = await loadMealInput(
     actor,
     patientId,
     claimed.data.description,
     at,
+    reading.ok ? reading.data.confirmed : null,
   );
   return input.ok
     ? ok(
@@ -898,4 +1045,67 @@ export const suggestAnotherMeal = async (
         }),
       )
     : input;
+};
+
+/**
+ * « C'est bien ça » (REM-234, `saisie/05-relire`): the patient confirms the
+ * meal as REMI understood it, with the corrections, and gets the suggestion.
+ * The meal and its reading come from the rows, never from the page. An answer
+ * that the page did not offer is refused (`invalid_input`), and nothing is
+ * stored. The meal's row is given back for the ticket of the second suggestion.
+ */
+export const confirmPatientMeal = async (
+  actor: Actor,
+  patientId: Id,
+  mealId: Id,
+  answer: unknown,
+  at: Date = new Date(),
+  options: MealSuggestionOptions = {},
+): Promise<Result<{ entry: MealEntry; suggestion: MealSuggestion }>> => {
+  // Before any other read: a withdrawal stops the suggestions at once (REM-43).
+  if (!(await careConsentInForce(actor, patientId))) {
+    return err("not_permitted", "the care consent is not in force");
+  }
+  const reading = await getMealReading(actor, patientId, mealId);
+  if (!reading.ok) {
+    return reading;
+  }
+  const reviewed = reviewAnswer(reading.data.items, answer);
+  if (!reviewed.ok) {
+    return reviewed;
+  }
+  const stored = await confirmMealReading(
+    actor,
+    patientId,
+    mealId,
+    reviewed.data.items,
+    at,
+  );
+  if (!stored.ok) {
+    return stored;
+  }
+  const entry = await getMealEntry(actor, mealId);
+  if (!entry.ok) {
+    return entry;
+  }
+  const input = await loadMealInput(
+    actor,
+    patientId,
+    entry.data.description,
+    at,
+    reviewed.data.items,
+  );
+  if (!input.ok) {
+    return input;
+  }
+  const suggestion = await buildMealSuggestion({
+    ...input.data,
+    ...options,
+    review: {
+      understood: reading.data.items,
+      answer,
+      checks: reviewed.data.checks,
+    },
+  });
+  return ok({ entry: entry.data, suggestion });
 };
