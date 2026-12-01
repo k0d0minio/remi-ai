@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-198/le-modele-choisit-parmi-les-aliments-permis-et-redige-le-titre-et-les
 - branch: contact/rem-198-le-modele-choisit-parmi-les-aliments-permis
 - lane: spine
-- pr: pending
+- pr: #276
 - started: 2026-12-01
