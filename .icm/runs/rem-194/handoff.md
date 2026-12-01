@@ -2,16 +2,26 @@
 
 ## Next action
 
-Jamie coche **Spec approved** sur la pull request #275, puis dit `build REM-194`.
+Jamie lit la pull request #275 et coche **Ready to merge**, puis dit `release REM-194`.
 
 ## How to test
 
-Rien à tester dans un navigateur : l'assemblage est une fonction sans écran. Lire le run `ci` : les tests des trois canevas, à chaque niveau, passent.
+Rien à tester dans un navigateur : l'assemblage est une fonction sans écran. Le run `ci` est vert : les tests des trois canevas, à chaque niveau, passent.
+
+## Criteria
+
+- Mêmes entrées, même recette : met (CI, `assemble.test.ts`).
+- Quantités dans les fourchettes, rapports tenus : met (CI).
+- Protéines atteintes, énergie à moins de 10 %, bornes hors d'atteinte : met (CI).
+- Chaque ingrédient dans une étape, aucun ingrédient absent : met (CI).
+- Recette valide pour `structuredRecipeSchema`, nutriments calculés : met (CI).
+- Une raison nommée pour chaque entrée impossible : met (CI).
+- Trois canevas, chaque niveau : met (CI).
 
 ## Blockers
 
-- Spec approved n'est pas coché.
+- Ready to merge n'est pas coché.
 
 ## Do not touch
 
-- Les types partagés (`structuredRecipeSchema`, le schéma des canevas, les nutriments) : REM-198 et REM-195 les lisent aussi.
+- Les types partagés : aucun n'a changé.
