@@ -20,8 +20,8 @@ import {
   listDiagnosticRuns,
   type DiagnosticOperator,
 } from "./diagnostic";
-import { resolveProtocol } from "./resolve";
-import { TODAY, fullSnapshot, glutenAllergy, versionOf } from "./test-fixtures";
+import { resolveProtocol } from "./protocol/resolve";
+import { TODAY, fullSnapshot, glutenAllergy, versionOf } from "./protocol/test-fixtures";
 
 const admin: DiagnosticOperator = {
   id: "11111111-1111-4111-8111-111111111111",
