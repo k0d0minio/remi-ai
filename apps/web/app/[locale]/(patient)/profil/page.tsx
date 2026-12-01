@@ -30,6 +30,7 @@ import { getContent } from "@/lib/content";
 import { fill } from "@/lib/content/fill";
 import { resolveLocale, type LocaleParams } from "@/lib/locale-params";
 import {
+  COOKING_SETTINGS_PATH,
   PROFILE_DATA_PATH,
   RECOMMENDATIONS_PATH,
 } from "@/lib/patient-auth/paths";
@@ -115,7 +116,8 @@ const Row = ({ label, value, empty, hint }: RowProps) => (
  * 3. The data that the patient keeps up to date (story 21): the weight is
  *    changed in place, the others on `/profil/mes-donnees`.
  *
- * Then the account: « Mes consentements » (REM-43), where the patient reads
+ * Then the quiet entry to « Mes réglages en cuisine » (REM-199), and the
+ * account: « Mes consentements » (REM-43), where the patient reads
  * each consent again and withdraws it, and the sign-out, visible and never in
  * a menu.
  *
@@ -335,6 +337,19 @@ const PatientProfilePage = async ({
           <Typography tone="muted">{text.unavailable}</Typography>
         )}
       </section>
+
+      <Link
+        as={NextLink}
+        href={localePath(locale, COOKING_SETTINGS_PATH)}
+        className={entryClass}
+      >
+        <Typography as="span" weight="semibold">
+          {content.patientCooking.profileEntry}
+        </Typography>
+        <Typography as="span" size="sm" tone="muted">
+          {content.patientCooking.profileEntryHint}
+        </Typography>
+      </Link>
 
       <section
         aria-labelledby="profile-account"

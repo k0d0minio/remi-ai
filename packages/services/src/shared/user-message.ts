@@ -125,6 +125,8 @@ const sentences: Readonly<Record<string, string>> = {
   // invalid_input
   "this is not a change of the meal configuration":
     "Ce changement des repas n'est pas valide. Rechargez la page.",
+  "this is not a cooking profile":
+    "Ces réglages en cuisine ne sont pas valides. Recharge la page.",
   "this is not a box of the risk profile":
     "Ce changement du profil à risque n'est pas valide. Rechargez la page.",
   "a check-in needs a direction, a measure or a note":

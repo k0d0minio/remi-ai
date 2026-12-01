@@ -208,6 +208,10 @@ export {
   updatePatientMealConfiguration,
 } from "../db/services/patient-meal-configuration";
 export {
+  getPatientCookingProfile,
+  setPatientCookingProfile,
+} from "../db/services/patient-cooking-profile";
+export {
   getPatientRiskProfile,
   setPatientRiskFlag,
 } from "../db/services/patient-risk-profile";

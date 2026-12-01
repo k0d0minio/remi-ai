@@ -24,6 +24,8 @@ export const recipePath = (id: string) => `${RECIPES_PATH}/${id}`;
 export const PROFILE_PATH = "/profil";
 /** « Mes recommandations », below the Profil tab (story 23). */
 export const RECOMMENDATIONS_PATH = "/profil/recommandations";
+/** « Mes réglages en cuisine », below the Profil tab (REM-199). */
+export const COOKING_SETTINGS_PATH = "/profil/cuisine";
 /** The patient's own follow-up data, below the Profil tab (REM-85). */
 export const PROFILE_DATA_PATH = "/profil/mes-donnees";
 

@@ -12,6 +12,7 @@ import {
   getPatientInstruction,
   getPatientMealConfiguration,
   getPatientQuestionnaire,
+  getPatientCookingProfile,
   getPatientRiskProfile,
   getPatientSummary,
   listArchivedMealEntries,
@@ -57,6 +58,7 @@ import {
   isIsoDay,
   patientFileLayout,
   riskAgeKnown,
+  resolveCookingProfile,
   riskFlagsOf,
   todayAtPractice,
   type CalculationInput,
@@ -116,6 +118,7 @@ import {
 import { QuestionnaireFile } from "../../components/patients/questionnaire-file";
 import { QuickActions } from "../../components/patients/quick-actions";
 import { SafetyBlock } from "../../components/patients/safety-block";
+import { CookingProfileBlock } from "../../components/patients/file/cooking-profile";
 import { RiskProfileBlock } from "../../components/patients/file/risk-profile";
 import { SummaryBlock } from "../../components/patients/summary-block";
 import {
@@ -408,6 +411,13 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
     notFound();
   }
   const riskFlags = riskFlagsOf(riskProfile.data, today);
+  // The cooking profile (REM-199): what the patient wrote, and what REMI
+  // uses with the defaults. The practitioner reads it only.
+  const cookingProfile = await getPatientCookingProfile(actor, patient.id);
+  if (!cookingProfile.ok) {
+    notFound();
+  }
+  const cooking = resolveCookingProfile(cookingProfile.data);
   // The target of each meal (REM-197): from the validated values only. A
   // value that needs a new validation is not a target (D-30).
   const validatedValueOf = (kind: "energy" | "protein") =>
@@ -458,11 +468,17 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
         </div>
       ),
       body: (
-        <QuestionnaireFile
-          patient={patient}
-          questionnaire={questionnaire.data}
-          genotypeOpen={genotypeOpen}
-        />
+        <div className="flex flex-col gap-4">
+          <QuestionnaireFile
+            patient={patient}
+            questionnaire={questionnaire.data}
+            genotypeOpen={genotypeOpen}
+          />
+          <CookingProfileBlock
+            entry={cookingProfile.data}
+            resolved={cooking}
+          />
+        </div>
       ),
     },
     calculations: {
@@ -784,6 +800,7 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
             supplements,
             essentials,
             summary,
+            cooking,
           })}
         />
       ),

@@ -218,6 +218,26 @@ export {
   riskFlagLabels,
   riskFlagsOf,
 } from "./risk-profile";
+export {
+  basicKitchenEquipment,
+  cookingLevelLabels,
+  cookingLevelOf,
+  cookingSkillQuestionLabels,
+  cookingSkillQuestions,
+  cuisineStyleLabels,
+  cuisineStyles,
+  kitchenEquipment,
+  kitchenEquipmentLabels,
+  resolveCookingProfile,
+} from "./cooking-profile";
+export type {
+  CookingProfileEntry,
+  CookingSkillAnswers,
+  CookingSkillQuestion,
+  CuisineStyle,
+  KitchenEquipment,
+  ResolvedCookingProfile,
+} from "./cooking-profile";
 export type {
   EnteredRiskFlag,
   RiskFlag,

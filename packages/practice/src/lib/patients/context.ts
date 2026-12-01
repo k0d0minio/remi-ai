@@ -1,6 +1,10 @@
 import {
   ageInYears,
+  cookingLevelLabels,
+  cuisineStyleLabels,
+  kitchenEquipmentLabels,
   recommendationCategories,
+  type ResolvedCookingProfile,
   type PantryEssential,
   type PatientContextInput,
   type PatientGoal,
@@ -26,7 +30,20 @@ type Source = {
   supplements: readonly PatientSupplement[];
   essentials: readonly PantryEssential[];
   summary: PatientSummary | null;
+  /** The cooking profile with its defaults (REM-199). */
+  cooking: ResolvedCookingProfile;
 };
+
+/** The cooking profile as three French lines. A default says so. */
+const cookingLines = (cooking: ResolvedCookingProfile) => ({
+  cookingLevel: `${cookingLevelLabels[cooking.level]}${cooking.levelIsDefault ? " (par défaut)" : ""}`,
+  kitchenEquipment: `${cooking.equipment
+    .map((item) => kitchenEquipmentLabels[item])
+    .join(", ")}${cooking.equipmentIsDefault ? " (par défaut)" : ""}`,
+  cuisinePreferences: cooking.cuisines
+    .map((style) => cuisineStyleLabels[style])
+    .join(", "),
+});
 
 /**
  * The console's half of the context export: the loaded record narrowed to what
@@ -50,6 +67,7 @@ export const patientContextInput = ({
   supplements,
   essentials,
   summary,
+  cooking,
 }: Source): PatientContextInput => ({
   profile: {
     pseudonym: patient.pseudonym,
@@ -68,6 +86,7 @@ export const patientContextInput = ({
       ? cookingTimeLabels[patient.cookingTime]
       : "",
     foodBudget: patient.foodBudget ? foodBudgetLabels[patient.foodBudget] : "",
+    ...cookingLines(cooking),
     medications: patient.medications,
     supplements: patient.supplements,
   },

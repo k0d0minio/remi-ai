@@ -70,6 +70,14 @@ export type ContextProfile = {
   cookingTime: string;
   /** Already French ("économique" / "standard" / "confort"), `""` when not recorded. */
   foodBudget: string;
+  /**
+   * The cooking profile (REM-199), already French and with the defaults
+   * applied: « Je débute (par défaut) », « Four, plaques ». Absent or `""`:
+   * no line.
+   */
+  cookingLevel?: string;
+  kitchenEquipment?: string;
+  cuisinePreferences?: string;
   medications: string;
   /** What the patient takes outside the protocol — prose, not the rows below. */
   supplements: string;
@@ -157,6 +165,9 @@ const profileBlock = (profile: ContextProfile): string => {
     line("- Aime cuisiner", profile.likesCooking),
     line("- Temps disponible pour cuisiner", profile.cookingTime),
     line("- Budget", profile.foodBudget),
+    line("- Niveau en cuisine", profile.cookingLevel ?? ""),
+    line("- Équipement", profile.kitchenEquipment ?? ""),
+    line("- Cuisines préférées", profile.cuisinePreferences ?? ""),
     line("- Médicaments", profile.medications),
     line("- Compléments hors protocole", profile.supplements),
   ]);

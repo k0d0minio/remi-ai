@@ -310,6 +310,21 @@ export const patientProfiles = pgTable("patient_profiles", {
    */
   riskEatingDisorder: boolean("risk_eating_disorder").notNull().default(false),
   riskRenal: boolean("risk_renal").notNull().default(false),
+  /**
+   * The cooking profile that the patient writes in « Mes réglages en cuisine »
+   * (REM-199). Each question is nullable: null is « no answer », and a « Non »
+   * and no answer give the same level. The two lists hold the keys of
+   * `shared/cooking-profile.ts`. An empty equipment list means « the basic
+   * equipment ». Only `db/services/patient-cooking-profile` reads them.
+   */
+  cookSaute: boolean("cook_saute"),
+  cookRawProtein: boolean("cook_raw_protein"),
+  cookSauce: boolean("cook_sauce"),
+  kitchenEquipment: text("kitchen_equipment").array().notNull().default([]),
+  cuisinePreferences: text("cuisine_preferences")
+    .array()
+    .notNull()
+    .default([]),
   ...timestamps,
 });
 
