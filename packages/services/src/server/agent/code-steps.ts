@@ -13,6 +13,7 @@ import { MEAL_CONTROL_CHECKS } from "../meals/suggest";
 import { ALLOWED_FOODS_CHECKS } from "../remi/foods/allowed";
 import { PROTOCOL_STAGE_CHECKS } from "../remi/protocol/stages";
 import { RECIPE_CHECKS } from "../remi/recipes/check";
+import { CHOICE_CHECKS } from "../remi/recipes/choice";
 import { LINK_CHECKS } from "../saisie/link";
 import { VERIFY_CHECKS } from "../saisie/verify";
 
@@ -20,7 +21,8 @@ export const codeStepChecks: Readonly<Record<string, readonly string[]>> = {
   ...PROTOCOL_STAGE_CHECKS,
   "meal/02-control": MEAL_CONTROL_CHECKS,
   "generation/01-aliments-permis": ALLOWED_FOODS_CHECKS,
-  "generation/02-controle": RECIPE_CHECKS,
+  "generation/03-controle-choix": CHOICE_CHECKS,
+  "generation/05-controle": RECIPE_CHECKS,
   "saisie/02-relier": LINK_CHECKS,
   "saisie/04-verifier": VERIFY_CHECKS,
 };

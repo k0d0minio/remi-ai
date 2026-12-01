@@ -993,9 +993,14 @@ export const patientRecipes = pgTable(
     patientId: uuid("patient_id")
       .notNull()
       .references(() => patientProfiles.id, { onDelete: "cascade" }),
-    templateId: uuid("template_id")
-      .notNull()
-      .references(() => recipes.id, { onDelete: "restrict" }),
+    /**
+     * The verified template that the recipe started from (D-34). Null for a
+     * recipe that starts from a dish skeleton (REM-198): its `content` names
+     * the skeleton, and the service refuses a row with neither.
+     */
+    templateId: uuid("template_id").references(() => recipes.id, {
+      onDelete: "restrict",
+    }),
     title: text("title").notNull(),
     content: jsonb("content").$type<StructuredRecipe>().notNull(),
     /** The day in Europe/Brussels, as a calendar date. */

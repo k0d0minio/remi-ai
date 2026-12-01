@@ -339,6 +339,28 @@ describe("the dish skeleton of a generated recipe (REM-193)", () => {
     }
   });
 
+  it("stores a recipe from a skeleton with no template (REM-198)", async () => {
+    const result = await writeGeneratedRecipes(systemActor, patientId, [
+      input({
+        templateId: null,
+        plannedOn: "2026-12-24",
+        content: withSkeleton("soupe_repas"),
+      }),
+    ]);
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.data[0]?.templateId).toBeNull();
+  });
+
+  it("refuses a recipe with neither a template nor a skeleton", async () => {
+    const result = await writeGeneratedRecipes(systemActor, patientId, [
+      input({ templateId: null, plannedOn: "2026-12-25" }),
+    ]);
+    expect(result).toMatchObject({
+      ok: false,
+      message: "a generated recipe starts from a verified template",
+    });
+  });
+
   it("keeps a recipe with no skeleton as it was", async () => {
     const result = await writeGeneratedRecipes(systemActor, patientId, [
       input({ plannedOn: "2026-12-23" }),

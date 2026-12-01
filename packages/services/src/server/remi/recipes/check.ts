@@ -1,7 +1,7 @@
 /**
  * One function checks the generated recipes of a day and gives the list of
  * the reasons — REM-195, design `moteur-nutritionnel.md` §7. The contract is
- * `generation/02-controle` of `@remi/agent`.
+ * `generation/05-controle` of `@remi/agent`.
  *
  * The function runs each check of the contract on each recipe, then the
  * energy and the protein on the day (Q1), then the compatibility gate, last
