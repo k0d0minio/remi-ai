@@ -250,6 +250,20 @@ export {
 } from "../db/services/recipes";
 export type { RecipeInput, VerifiedTemplate } from "../db/services/recipes";
 export {
+  generationEnvironment,
+  getSkeletonEntry,
+  isSkeletonVerified,
+  listSkeletonEntries,
+  setSkeletonVerified,
+  skeletonFingerprint,
+  skeletonUseFor,
+} from "../db/services/recipe-skeletons";
+export type {
+  SkeletonEntry,
+  SkeletonOperator,
+  SkeletonVerification,
+} from "../db/services/recipe-skeletons";
+export {
   GENERATED_RECIPES_MAX_DAYS,
   getGeneratedRecipe,
   listGeneratedRecipes,

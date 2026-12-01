@@ -40,11 +40,13 @@ import {
   listPatientFoodDirectives,
   listPatientLifestyleAdvices,
   listPatientSupplements,
+  listGeneratedRecipes,
   listRecipes,
   mealShareTable,
   missingQuestionnaireFields,
 } from "@remi/services/server";
 import {
+  addDays,
   bmiIndicator,
   calculationKinds,
   canManageOperators,
@@ -354,6 +356,12 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
   // from the browser's clock disagrees with the server the moment someone is
   // working across midnight or from another timezone.
   const today = todayAtPractice();
+  // The recipes that REMI generated around today, with the dish skeleton that
+  // each one comes from (REM-193). 15 days each side: the longest read.
+  const generatedRecipes = await listGeneratedRecipes(actor, patient.id, {
+    from: addDays(today, -15),
+    to: addDays(today, 15),
+  });
 
   // The layout follows the file status: what the action card shows, which
   // sections are open in the work column and which are folded rows.
@@ -793,6 +801,7 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
           patientId={patient.id}
           assigned={assignedRecipes}
           past={pastRecipes}
+          generated={generatedRecipes}
           library={library}
           today={today}
         />

@@ -13,6 +13,7 @@ import type { GeneratedRecipe } from "../../models/generated-recipe";
 import type { PatientProfile } from "../../models/patient-profile";
 import { byPatient, noSuchPatient } from "../access";
 import { listVerifiedTemplates } from "../recipes";
+import { isSkeletonVerified, skeletonUseFor } from "../recipe-skeletons";
 
 /**
  * The recipes that REMI generated for a patient — REM-90, story 24. The table
@@ -83,7 +84,12 @@ const readable = (row: GeneratedRecipe): GeneratedRecipe[] => {
  * 3. A template that is not a verified, active recipe of the library refuses
  *    the write.
  * 4. Two recipes for the same day and meal in one call refuse the write.
- * 5. A recipe replaces the recipe that the patient has for that day and meal.
+ * 5. A recipe that names a dish skeleton (REM-193): the skeleton must be one
+ *    that `skeletonUse` gives for the meal. In production that is a verified
+ *    skeleton only. The level of the patient is the planner's check. The
+ *    service then writes `skeletonVerified` from the
+ *    stored mark, and never keeps the value that the caller gave.
+ * 6. A recipe replaces the recipe that the patient has for that day and meal.
  *    The row keeps its id.
  */
 const unscopedWriteGeneratedRecipes = async (
@@ -129,10 +135,37 @@ const unscopedWriteGeneratedRecipes = async (
     );
   }
 
+  const stamped: typeof rows = [];
+  for (const row of rows) {
+    // The mark comes from the store, never from the caller.
+    const content = { ...row.content };
+    delete content.skeletonVerified;
+    if (content.skeleton === undefined) {
+      stamped.push({ ...row, content });
+      continue;
+    }
+    // The level of the patient is the planner's check: this write has no
+    // level, and a skeleton above level 1 is not refused here.
+    const use = await skeletonUseFor(content.skeleton, { meal: row.meal });
+    if (!use.usable && use.reason !== "level_too_high") {
+      return err(
+        "invalid_input",
+        "a generated recipe starts from a skeleton that the rule permits",
+      );
+    }
+    stamped.push({
+      ...row,
+      content: {
+        ...content,
+        skeletonVerified: await isSkeletonVerified(content.skeleton),
+      },
+    });
+  }
+
   const generatedAt = new Date();
   const written = await getDatabase().transaction(async (tx) => {
     const result: GeneratedRecipe[] = [];
-    for (const row of rows) {
+    for (const row of stamped) {
       const existing = (
         await generated(tx).findMany(
           { patientId, plannedOn: row.plannedOn, meal: row.meal },

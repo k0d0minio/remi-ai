@@ -19,7 +19,9 @@ each stage and each check with its reason (Jamie, 2026-11-30, Q4). Both answer n
 practitioner, and the service checks the role again. Opening a run writes the audit event
 `remi_run.opened`. One table belongs to no patient: « Parts des repas » (`/meal-shares`, REM-197), the
 part of the day's energy and protein that each meal carries. Each console account reads it and
-corrects it. Nothing else lives here.
+corrects it. « Canevas » (`/skeletons`, REM-193) lists the dish skeletons that REMI generates
+from. They are data of the code: a console account reads one in full and marks it « vérifié »,
+and the service writes the audit event. Nothing else lives here.
 
 It is a **separate deployment** from `apps/web` on purpose — its own URL, its own environment
 variables, its own access control. A `/admin` route group inside the product app would put every

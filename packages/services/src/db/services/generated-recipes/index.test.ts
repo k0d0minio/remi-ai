@@ -14,6 +14,7 @@ import {
   setRecipeVerified,
   updateRecipe,
 } from "../recipes";
+import { setSkeletonVerified } from "../recipe-skeletons";
 import {
   getGeneratedRecipe,
   listGeneratedRecipes,
@@ -288,5 +289,60 @@ describe("listGeneratedRecipes and getGeneratedRecipe", () => {
     expect(
       await listGeneratedRecipes(holder, patientId, { from: "hier", to: "demain" }),
     ).toEqual([]);
+  });
+});
+
+describe("the dish skeleton of a generated recipe (REM-193)", () => {
+  const morganeOperator = { ...morgane, role: "practitioner" as const };
+  const withSkeleton = (skeleton: string, skeletonVerified?: boolean) => ({
+    ...content,
+    skeleton,
+    ...(skeletonVerified === undefined ? {} : { skeletonVerified }),
+  });
+
+  it("stores the skeleton and its mark from the store, not from the caller", async () => {
+    const result = await writeGeneratedRecipes(systemActor, patientId, [
+      input({
+        plannedOn: "2026-12-20",
+        content: withSkeleton("soupe_repas", true),
+      }),
+    ]);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data[0]?.content.skeleton).toBe("soupe_repas");
+      expect(result.data[0]?.content.skeletonVerified).toBe(false);
+    }
+  });
+
+  it("stores « vérifié » when the practitioner verified the skeleton", async () => {
+    await setSkeletonVerified(morganeOperator, "soupe_repas", true);
+    const result = await writeGeneratedRecipes(systemActor, patientId, [
+      input({ plannedOn: "2026-12-21", content: withSkeleton("soupe_repas") }),
+    ]);
+    expect(result.ok && result.data[0]?.content.skeletonVerified).toBe(true);
+    await setSkeletonVerified(morganeOperator, "soupe_repas", false);
+  });
+
+  it("refuses an unknown skeleton and a skeleton for another meal", async () => {
+    for (const [skeleton, meal] of [
+      ["risotto", "lunch"],
+      ["soupe_repas", "breakfast"],
+    ] as const) {
+      const result = await writeGeneratedRecipes(systemActor, patientId, [
+        input({ plannedOn: "2026-12-22", meal, content: withSkeleton(skeleton) }),
+      ]);
+      expect(result).toMatchObject({
+        ok: false,
+        message:
+          "a generated recipe starts from a skeleton that the rule permits",
+      });
+    }
+  });
+
+  it("keeps a recipe with no skeleton as it was", async () => {
+    const result = await writeGeneratedRecipes(systemActor, patientId, [
+      input({ plannedOn: "2026-12-23" }),
+    ]);
+    expect(result.ok && result.data[0]?.content).toEqual(content);
   });
 });

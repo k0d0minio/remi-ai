@@ -264,6 +264,13 @@ export const structuredRecipeSchema = z
       .min(1, "that recipe is not valid")
       .max(80, "that recipe text is too long")
       .optional(),
+    /**
+     * Whether the skeleton was « vérifié » when the recipe was generated
+     * (REM-193). The service that stores a generated recipe sets it from the
+     * stored mark, never from the caller. Absent for a recipe with no
+     * skeleton and for a recipe stored before REM-193.
+     */
+    skeletonVerified: z.boolean().optional(),
     /** The difficulty, 1 to 3. Absent: « Non renseigné ». */
     level: z
       .number("that recipe is not valid")

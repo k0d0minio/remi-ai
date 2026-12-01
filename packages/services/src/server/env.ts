@@ -26,6 +26,12 @@ const schema = z.object({
   CRON_SECRET: z.string().optional(),
   /** The Vercel AI Gateway key. Unset: no AI adapter registers. */
   AI_GATEWAY_API_KEY: z.string().optional(),
+  /**
+   * `production`, `uat` or `preview`, set by Vercel. The rule of the dish
+   * skeletons reads it: only production refuses a skeleton that is not
+   * verified (REM-193).
+   */
+  VERCEL_TARGET_ENV: z.string().optional(),
 });
 
 export type ServerEnv = z.infer<typeof schema>;

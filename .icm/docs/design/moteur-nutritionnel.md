@@ -357,6 +357,25 @@ patient sur les vraies données (REM-92), revérification au changement de profi
 - **Les mots inconnus** vont dans `unknown_food_terms` et la page « Mots inconnus » de la console,
   pour l'équipe REMI (rôle `admin`) seulement (Jamie, 2026-12-01, Q1).
 
+## 9 quinquies. Ce que REM-193 a construit (2026-12-01)
+
+- **Données du code.** Les canevas, les profils de saveur et la table des techniques sont dans
+  `packages/services/src/shared/recipe-skeletons/`, avec leurs schémas zod et les contrôles
+  d'intégrité (`integrity.ts`, un identifiant par contrôle). Trois canevas (Q2) : poêlée de
+  légumes, légumineuse et céréale ; soupe-repas ; omelette ou frittata. Six profils.
+- **Marque « vérifié ».** Une ligne de `app_settings` par canevas vérifié, avec l'empreinte du
+  canevas, des techniques de ses étapes et des profils qu'il nomme (Q3). Une modification dans le
+  code rend la marque périmée : le canevas compte comme non vérifié. Aucune migration.
+- **Règle unique.** `skeletonUse` (`choice.ts`) : en production, un canevas vérifié seulement ;
+  sur l'UAT et les aperçus, tout canevas sans problème de cohérence (Q5) ; jamais un canevas dont
+  le niveau minimal dépasse le niveau du patient (niveau 1 par défaut). `skeletonUseFor` l'applique
+  avec la marque et `VERCEL_TARGET_ENV`. REM-194 et REM-91 l'appellent.
+- **Recette générée.** `content.skeleton` et `content.skeletonVerified`. Le service d'écriture
+  écrit `skeletonVerified` depuis la marque, jamais depuis l'appelant, et refuse un canevas que la
+  règle ne permet pas pour le repas. Le niveau du patient reste le contrôle du planificateur.
+- **Console.** « Canevas » (`/skeletons`) et la section « Recettes » du dossier (recettes générées,
+  pour le praticien seulement, Q4).
+
 ## 10. Ce que ce design ne fait pas
 
 - Aucun moteur de workflow externe (Temporal, Inngest, Vercel Workflow). Le journal en Postgres
