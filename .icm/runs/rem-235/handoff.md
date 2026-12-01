@@ -2,15 +2,18 @@
 
 ## Next action
 
-<What the next session, or the operator, does first.>
+L'opérateur répond à Q1, Q2 et Q3 sur la carte du HUD, puis dit `new REM-235`. La session lance
+`questions.sh REM-235`, met les réponses dans `spec.md` et rafraîchit le corps de la pull request.
+Ensuite l'opérateur coche **Spec approved** et dit `build REM-235`.
 
 ## How to test
 
-<1 to 3 short sentences that can be said aloud: where to go on the preview, what to do, what the operator must see.>
+Ouvrir une recette dont un ingrédient n'a pas de valeur CIQUAL pour un nutriment. Le tableau
+montre la couverture sous le total. Sous le seuil, le nutriment reste « Non calculé ».
 
 ## Blockers
 
-- none
+- Q1, Q2 et Q3 attendent une réponse (corps de la pull request #271).
 
 ## Do not touch
 
