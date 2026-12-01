@@ -2,7 +2,7 @@
 
 ## Next action
 
-The operator answers Q1 to Q4 on the HUD and ticks Spec approved. Then the operator says `build REM-198`.
+The operator ticks Spec approved (Q1 to Q4 are answered). Then the operator says `build REM-198`.
 Build starts only when REM-194 (the assembler) and REM-195 (the check function) are on `main`.
 
 ## How to test
@@ -12,7 +12,6 @@ You see a recipe with a French title and steps that say « tu », or the message
 
 ## Blockers
 
-- Answers to Q1 to Q4.
 - REM-194 and REM-195 are not on `main`. Build calls their functions.
 
 ## Do not touch

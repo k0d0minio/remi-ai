@@ -1,5 +1,5 @@
 # Status rem-198
 
 - phase: define
-- blocked: yes — waits for answers
+- blocked: no
 - updated: 2026-12-01

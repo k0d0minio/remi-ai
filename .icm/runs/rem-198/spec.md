@@ -63,5 +63,6 @@ construction commence quand les deux sont sur `main`.
 
 ## Open questions
 
+- Q1 à Q4 ont leur réponse (Jamie, 2026-12-01, dans le chat), chacune le défaut : Q1 un bouton dans l'onglet « Recettes » du patient, pour le prochain repas pris du jour ; Q2 le code choisit le canevas que le patient a eu le moins récemment pour ce repas ; Q3 les valeurs validées du jour divisées par le nombre de repas pris, et sans valeur validée le milieu des fourchettes ; Q4 la régénération refait le choix et la rédaction, avec les codes du refus dans la demande.
 - Les étapes sont des dossiers de `packages/agent/flows/generation/` : `02-choisir`, `03-controler-choix`, `05-rediger`. `04-assembler` (REM-194) et `06-controler` (REM-195) sont proposés aux sessions de ces tickets. Les numéros suivent ce qui arrive sur `main` en premier.
 - Le schéma du choix est construit pour chaque appel à partir de la liste permise : une énumération des identifiants pour chaque emplacement. Une longue énumération sur le rôle `fast` n'est pas encore testée (rapport de recherche, 7.6). Le test se fait sur l'environnement de test.
