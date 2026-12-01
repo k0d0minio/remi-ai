@@ -88,6 +88,7 @@ export {
   foodDirectiveKinds,
   foodDirectiveTermKey,
   foodLimitLevels,
+  isIsoDay,
   joinFoodDirectiveTerms,
   splitFoodDirectiveTerms,
 } from "./food-directives";
@@ -185,6 +186,9 @@ export type {
 } from "./activation-email";
 export type { ActivationBlocker, ActivationRecap } from "./care-activation";
 export type { Contradiction, ContradictionId } from "@remi/agent";
+
+/** The foods that REMI can use for a patient on a day (REM-196). */
+export type { AllowedFoods } from "@remi/agent";
 export type {
   PatientChangeValue,
   WatchedPatientField,
@@ -481,6 +485,33 @@ export type {
   RecipeUnit,
   StructuredRecipe,
 } from "./structured-recipe";
+export {
+  flavourProfiles,
+  generationEnvironmentOf,
+  isSkeletonSound,
+  skeletonDataProblems,
+  skeletonLevels,
+  skeletonOf,
+  skeletonProblems,
+  skeletonUse,
+  skeletons,
+  stepSlotKeys,
+  techniques,
+  variantEquipment,
+  variantTechniqueLevel,
+} from "./recipe-skeletons";
+export type {
+  FlavourProfile,
+  GenerationEnvironment,
+  Skeleton,
+  SkeletonProblem,
+  SkeletonRatio,
+  SkeletonSlot,
+  SkeletonStep,
+  SkeletonUse,
+  SkeletonVariant,
+  Technique,
+} from "./recipe-skeletons";
 export { recipeStepDetails, recipeSummaryOf } from "./recipe-card";
 export type {
   PatientRecipeCard,

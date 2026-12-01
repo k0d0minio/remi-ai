@@ -6,6 +6,7 @@ import {
   consentsOf,
   countGoalCheckInsAwaitingAttention,
   countMealEntriesAwaitingFeedback,
+  getAllowedFoods,
   getCurrentChallenge,
   patientOf,
   getPatientInstruction,
@@ -40,17 +41,20 @@ import {
   listPatientFoodDirectives,
   listPatientLifestyleAdvices,
   listPatientSupplements,
+  listGeneratedRecipes,
   listRecipes,
   mealShareTable,
   missingQuestionnaireFields,
 } from "@remi/services/server";
 import {
+  addDays,
   bmiIndicator,
   calculationKinds,
   canManageOperators,
   formatDate,
   missingCalculationInputs,
   missingOptionalFields,
+  isIsoDay,
   patientFileLayout,
   riskAgeKnown,
   riskFlagsOf,
@@ -72,6 +76,10 @@ import {
   DocumentSection,
   type AttachmentOption,
 } from "../../components/patients/document-section";
+import {
+  ALLOWED_FOODS_DAY_PARAM,
+  AllowedFoodsSection,
+} from "../../components/patients/file/allowed-foods";
 import { ChallengesSection } from "../../components/patients/file/challenges";
 import { countLabel } from "../../components/patients/file/count-label";
 import { FoodDirectivesSection } from "../../components/patients/file/food-directives";
@@ -135,6 +143,8 @@ type PageProps = {
     from?: string;
     /** Set when « Nouveau patient » met an e-mail already on this file. */
     exists?: string;
+    /** The day of the list « Aliments permis », `YYYY-MM-DD` (REM-196). */
+    [ALLOWED_FOODS_DAY_PARAM]?: string | string[];
   }>;
 };
 
@@ -350,6 +360,12 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
   // from the browser's clock disagrees with the server the moment someone is
   // working across midnight or from another timezone.
   const today = todayAtPractice();
+  // The recipes that REMI generated around today, with the dish skeleton that
+  // each one comes from (REM-193). 15 days each side: the longest read.
+  const generatedRecipes = await listGeneratedRecipes(actor, patient.id, {
+    from: addDays(today, -15),
+    to: addDays(today, 15),
+  });
 
   // The layout follows the file status: what the action card shows, which
   // sections are open in the work column and which are folded rows.
@@ -398,6 +414,14 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
     calculations.find((row) => row.kind === kind && !row.needsRevalidation)
       ?.validatedValue ?? null;
   const mealShares = await mealShareTable();
+  // « Aliments permis » (REM-196): today, or the day that she chose.
+  const foodsDayParam = query[ALLOWED_FOODS_DAY_PARAM];
+  const foodsDayValue = Array.isArray(foodsDayParam)
+    ? foodsDayParam[0]
+    : foodsDayParam;
+  const foodsDay =
+    foodsDayValue && isIsoDay(foodsDayValue) ? foodsDayValue : today;
+  const allowedFoods = await getAllowedFoods(actor, patient.id, foodsDay);
 
   // Each section of the page: its words, its one line for a folded row, and
   // its body. `patientFileLayout` places them. To add a section, add its id in
@@ -764,6 +788,28 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
         />
       ),
     },
+    "allowed-foods": {
+      title: "Aliments permis",
+      description:
+        "Les aliments que REMI peut utiliser pour cette personne ce jour-là, avec « à favoriser », « à limiter » et la saison. Les aliments retirés montrent leur raison.",
+      summary: !allowedFoods.ok
+        ? "Liste indisponible"
+        : allowedFoods.data.status === "no-list"
+          ? "Pas de liste"
+          : countLabel(allowedFoods.data.allowed.length, {
+              none: "Aucun aliment permis",
+              one: "aliment permis",
+              many: "aliments permis",
+            }),
+      empty: false,
+      body: (
+        <AllowedFoodsSection
+          action={practiceHref(`/patients/${patient.id}`)}
+          day={foodsDay}
+          list={allowedFoods.ok ? allowedFoods.data : null}
+        />
+      ),
+    },
     recipes: {
       title: "Recettes",
       description:
@@ -780,6 +826,7 @@ const PatientDetail = async ({ params, searchParams }: PageProps) => {
           patientId={patient.id}
           assigned={assignedRecipes}
           past={pastRecipes}
+          generated={generatedRecipes}
           library={library}
           today={today}
         />

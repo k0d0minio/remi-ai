@@ -254,6 +254,20 @@ export {
 } from "../db/services/recipes";
 export type { RecipeInput, VerifiedTemplate } from "../db/services/recipes";
 export {
+  generationEnvironment,
+  getSkeletonEntry,
+  isSkeletonVerified,
+  listSkeletonEntries,
+  setSkeletonVerified,
+  skeletonFingerprint,
+  skeletonUseFor,
+} from "../db/services/recipe-skeletons";
+export type {
+  SkeletonEntry,
+  SkeletonOperator,
+  SkeletonVerification,
+} from "../db/services/recipe-skeletons";
+export {
   GENERATED_RECIPES_MAX_DAYS,
   getGeneratedRecipe,
   listGeneratedRecipes,
@@ -708,6 +722,13 @@ export {
   setRoleModel,
   testRoleModel,
 } from "./ai-models";
+
+/*
+ * The foods that REMI can use for a patient on a day (REM-196): the confirmed
+ * foods « cuisinables » that the compatibility gate lets through, with their
+ * marks. The read checks the actor (D-26, D-27).
+ */
+export { getAllowedFoods } from "./remi/foods";
 
 /*
  * The diagnostic view of the engine (REM-212): the runs of REMI, the resolved

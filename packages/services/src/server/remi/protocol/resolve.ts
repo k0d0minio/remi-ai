@@ -355,15 +355,10 @@ const preferencesOf = (
   };
 };
 
-/** The resolved protocol of a patient for a day. */
-export const resolveProtocol = (
-  input: ResolveProtocolInput,
-): ResolvedProtocol => {
-  const { date, validated, safety } = input;
-  const snapshot = validated?.snapshot ?? null;
-  const extras = input.safetyExtras ?? noSafetyExtras;
+/** The total evictions of level 1: the validated ones, and the live ones. */
+const evictionSets = (input: ResolveProtocolInput) => {
   const validatedEvictions: EvictionEntry[] =
-    snapshot?.foodDirectives
+    input.validated?.snapshot.foodDirectives
       .filter((directive) => directive.kind === "exclude")
       .map((directive) => ({
         term: directive.term,
@@ -374,7 +369,40 @@ export const resolveProtocol = (
       })) ?? [];
   // The stricter set wins (Q8): the live evictions that the version has not
   // got apply too, with no new validation.
-  const liveEvictions = liveOnlyEvictions(safety.evictions, validatedEvictions);
+  const liveEvictions = liveOnlyEvictions(
+    input.safety.evictions,
+    validatedEvictions,
+  );
+  return { validatedEvictions, liveEvictions };
+};
+
+/**
+ * Level 1 and the diet of the resolved protocol, in the form that the
+ * compatibility gate reads (REM-196): the declaration of the patient, and the
+ * total evictions of the validated version and of the working copy. A step
+ * after the protocol gives this to the gate, so the gate reads the same
+ * evictions as the resolved protocol.
+ */
+export const gateSafetyOf = (input: ResolveProtocolInput): PatientSafetyData => {
+  const { validatedEvictions, liveEvictions } = evictionSets(input);
+  return {
+    ...input.safety,
+    evictions: [...validatedEvictions, ...liveEvictions].map((eviction) => ({
+      term: eviction.term,
+      startsOn: eviction.startsOn,
+      endsOn: eviction.endsOn,
+    })),
+  };
+};
+
+/** The resolved protocol of a patient for a day. */
+export const resolveProtocol = (
+  input: ResolveProtocolInput,
+): ResolvedProtocol => {
+  const { date, validated, safety } = input;
+  const snapshot = validated?.snapshot ?? null;
+  const extras = input.safetyExtras ?? noSafetyExtras;
+  const { validatedEvictions, liveEvictions } = evictionSets(input);
   const terms = snapshot
     ? foodTerms(
         snapshot,
