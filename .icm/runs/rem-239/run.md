@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-239/le-profil-a-risque-grossesse-trouble-alimentaire-renal-75-ans-est
 - branch: contact/rem-239-le-profil-a-risque-grossesse-trouble
 - lane: spine
-- pr: pending
+- pr: #269
 - started: 2026-12-01
