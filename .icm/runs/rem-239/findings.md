@@ -22,3 +22,10 @@
 - The practitioner gives the « situation particulière » with the calorie target. It is stored in `patient_calculations.validation_parameters` of the `energy` row (REM-211). No code writes the column `patient_profiles.special_situation`.
 - REM-239 first read that column, so « Grossesse » could not become active. The fix: the risk profile reads the situation of the validated calorie target.
 - The protein estimate (`patient-calculations`, `proteinEstimateOf`) still reads the column. A pregnancy or a lactation thus adds no protein to the estimate. That is outside REM-239.
+- filed: REM-241
+
+## F5. `main` is red after REM-234 and REM-237 (2026-12-01)
+
+- REM-234 added « tartare » to the lexicon of the gate. The REM-237 test `food-safety.test.ts` lists « tartare » as a pregnancy food that the gate does not know, and fails. Every pull request on `main` fails the job `code`.
+- The fix moves « tartare » to `pregnancyExclusions`. It is not part of REM-239. Jamie gave no preference, so the default applies: a separate hotfix.
+- filed: REM-242 (duplicate, already in Triage), related to REM-239.
