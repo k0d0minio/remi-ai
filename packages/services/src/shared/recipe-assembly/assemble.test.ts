@@ -295,7 +295,9 @@ describe("assembleRecipe: the quantities", () => {
 
   it("writes each slot in grams with its CIQUAL code", () => {
     const { recipe } = assembled(inputOf("poelee_legumineuse_cereale", 2));
-    const weighed = recipe.ingredients.filter(({ foodCode }) => foodCode);
+    const weighed = recipe.ingredients.filter(
+      ({ note }) => note !== SPICE_NOTE,
+    );
     expect(weighed).toHaveLength(7);
     for (const line of weighed) {
       expect(line.unit).toBe("g");
@@ -324,11 +326,26 @@ describe("assembleRecipe: the steps", () => {
     for (const spice of spices) {
       expect(spice.quantity).toBeNull();
       expect(spice.unit).toBeNull();
-      expect(spice.foodCode).toBeNull();
+      expect(spice.grams).toBeUndefined();
     }
+    // The CIQUAL code of each spice (REM-243).
+    expect(spices.map(({ foodCode }) => foodCode)).toEqual(["11048", "11015"]);
     expect(recipe.steps.map(({ text }) => text)).toContain(
       "Ajouter persil et les épices (noix de muscade et poivre), goûter et servir.",
     );
+  });
+
+  it("writes a code on each line, for each profile of each skeleton (REM-243)", () => {
+    for (const key of Object.keys(FOODS)) {
+      for (const profile of skeletonOf(key).profiles) {
+        for (const level of skeletonLevels(skeletonOf(key))) {
+          const { recipe } = assembled(inputOf(key, level, { profile }));
+          expect(
+            recipe.ingredients.filter(({ foodCode }) => foodCode === null),
+          ).toEqual([]);
+        }
+      }
+    }
   });
 
   it("adds no spice line when the steps never name the profile spices", () => {
@@ -349,7 +366,7 @@ describe("assembleRecipe: the steps", () => {
     expect(recipe.steps.map(({ text }) => text)).toEqual([
       "Rincer et égoutter pois chiches en conserve.",
       "Chauffer huile d'olive dans une grande poêle. Ajouter courgette surgelés, puis cuire en remuant.",
-      "Ajouter pois chiches, riz complet précuite et les épices (paprika doux et poivre). Chauffer en remuant.",
+      "Ajouter pois chiches, riz complet précuite et les épices (paprika et poivre). Chauffer en remuant.",
     ]);
   });
 

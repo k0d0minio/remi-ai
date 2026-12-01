@@ -12,7 +12,8 @@
  *   level below the lowest variant is refused.
  * - Q2: each spice of the profile is an ingredient with no quantity
  *   (« selon le goût »), named in the step that names the profile spices. A
- *   variant that never names them gets no spice line.
+ *   variant that never names them gets no spice line. The line carries the
+ *   CIQUAL code of the spice (REM-243), so the check and the gate read it.
  * - Q3: an empty optional slot leaves the sentence (`text.ts`).
  * - Q4: the grams are for `portions` portions (default 1). The ranges of the
  *   skeleton are for one portion.
@@ -181,7 +182,11 @@ export const assembleRecipe = (
   /* The steps, with the names in place. */
   const names = new Map(filled.map(({ slot, food }) => [slot.key, food.name]));
   const steps = variant.steps.flatMap((step) => {
-    const result = stepText({ text: step.text, names, spices: profile.spices });
+    const result = stepText({
+      text: step.text,
+      names,
+      spices: profile.spices.map(({ name }) => name),
+    });
     return result.text === null
       ? []
       : [{ step, text: result.text, mentions: result.mentions }];
@@ -210,9 +215,9 @@ export const assembleRecipe = (
       ingredients.push({
         quantity: null,
         unit: null,
-        name: spice,
+        name: spice.name,
         note: SPICE_NOTE,
-        foodCode: null,
+        foodCode: spice.foodCode,
       });
     }
   }

@@ -179,7 +179,12 @@ const SkeletonPage = async ({ params }: Props) => {
                   [
                     ["Aromates", profile.aromatics],
                     ["Herbes", profile.herbs],
-                    ["Épices", profile.spices],
+                    [
+                      "Épices",
+                      profile.spices.map(
+                        ({ name, foodCode }) => `${name} (CIQUAL ${foodCode})`,
+                      ),
+                    ],
                     ["Acide", profile.acids],
                     ["Matière grasse", profile.fats],
                   ] as const

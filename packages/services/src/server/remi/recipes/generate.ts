@@ -67,7 +67,7 @@ import {
   type FoodNutrientValues,
 } from "../../../shared/recipe-nutrients";
 import {
-  flavourProfiles,
+  allowedProfilesOf,
   skeletons,
   techniques,
   variantEquipment,
@@ -224,7 +224,11 @@ export const generatePatientRecipe = async (
     confirmed.map((entry) => [entry.gateFood.code, entry.gateFood]),
   );
 
-  /* The skeleton (Q2): permitted, within the equipment, and fillable. */
+  /*
+   * The skeleton (Q2): permitted, within the equipment, fillable, and with a
+   * profile whose spices are all allowed (REM-243, Q6).
+   */
+  const allowedCodes = new Set(allowed.allowed.map((food) => food.code));
   const candidates: Skeleton[] = [];
   for (const skeleton of skeletons) {
     const use = await skeletonUseFor(skeleton.key, { level, meal });
@@ -239,7 +243,11 @@ export const generatePatientRecipe = async (
       variantEquipment(variant, techniques).every((item) =>
         equipment.has(item),
       );
-    if (fits && slotsCanBeFilled(choiceSlots(skeleton, allowed.allowed, roles))) {
+    if (
+      fits &&
+      slotsCanBeFilled(choiceSlots(skeleton, allowed.allowed, roles)) &&
+      allowedProfilesOf(skeleton, allowedCodes).length > 0
+    ) {
       candidates.push(skeleton);
     }
   }
@@ -260,9 +268,9 @@ export const generatePatientRecipe = async (
   }
 
   const slots = choiceSlots(skeleton, allowed.allowed, roles);
-  const profiles = flavourProfiles.filter((profile) =>
-    skeleton.profiles.includes(profile.key),
-  );
+  // A profile with a spice that the patient may not eat is not offered (REM-243).
+  const profiles = allowedProfilesOf(skeleton, allowedCodes);
+  const profileKeys = profiles.map((profile) => profile.key);
   const table = mealTargets(
     sources.data.validated?.snapshot.mealConfiguration ?? null,
     {
@@ -339,12 +347,12 @@ export const generatePatientRecipe = async (
     // 3. The choice, checked in code.
     const checkedChoice = await flow.runCode(
       choiceCheckStep,
-      { reply: choice.data, slots, profiles: skeleton.profiles },
+      { reply: choice.data, slots, profiles: profileKeys },
       () => {
         const output = checkChoice({
           reply: choice.data,
           slots,
-          profiles: skeleton.profiles,
+          profiles: profileKeys,
         });
         return { output, checks: choiceCheckChecks(output), kept: output };
       },
