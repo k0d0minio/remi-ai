@@ -52,7 +52,7 @@ const protocol = (): ResolvedProtocol => ({
     mealOrientations: [{ slot: "breakfast", orientation: "protein_fat" }],
   },
   optimisation: {
-    mainGoal: { title: "Plus d'énergie", baseline: "" },
+    mainGoal: { title: "Plus d'énergie", detail: "" },
     secondaryGoals: [],
     favours: [{ term: "légumineuses", status: "unknown" }],
   },
