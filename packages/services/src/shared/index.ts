@@ -452,11 +452,17 @@ export type {
   PatientRecipeSummary,
 } from "./recipe-card";
 export {
+  formatCoverage,
   formatRecipeNutrient,
+  NUTRIENT_COVERAGE_THRESHOLD,
   recipeNutrientKeys,
   recipeNutrientSources,
 } from "./recipe-nutrients";
-export type { RecipeNutrientKey, RecipeNutrients } from "./recipe-nutrients";
+export type {
+  NutrientResult,
+  RecipeNutrientKey,
+  RecipeNutrients,
+} from "./recipe-nutrients";
 export {
   defaultIngredientEntry,
   ingredientLinkOf,
