@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-92/le-patient-ouvre-recettes-et-voit-la-recette-du-jour-pour-chaque-repas
 - branch: contact/rem-92-le-patient-ouvre-recettes-et-voit-la-recette
 - lane: spine
-- pr: pending
+- pr: #279
 - started: 2026-12-02
