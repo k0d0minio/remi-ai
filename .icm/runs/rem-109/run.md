@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-109/le-praticien-voit-la-repartition-proposee-la-modifie-et-decide-quand
 - branch: contact/rem-109-le-praticien-voit-la-repartition-proposee-la
 - lane: spine
-- pr: pending
+- pr: #281
 - started: 2026-12-02
