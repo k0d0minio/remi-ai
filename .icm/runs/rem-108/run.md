@@ -5,5 +5,5 @@
 - link: https://linear.app/remi-ai/issue/REM-108/remi-detient-la-table-de-reference-des-genotypes-et-propose-la
 - branch: contact/rem-108-remi-detient-la-table-de-reference-des
 - lane: spine
-- pr: pending
+- pr: #280
 - started: 2026-12-02
