@@ -59,7 +59,8 @@ J, 2026-11-27: "i don't want to have to do this manually". A session ticks a box
 ## Checktest
 
 - [x] (S) The seed script `seed:test-roles` of the contract in `checktest-accounts.md`. (`checktest-accounts.md`) `ct.seed`
-- [ ] (B) The test passwords are in the data of BAXTER, never in this repo. Storyboards exist for this repo. (`checktest-accounts.md`) `ct.baxter`
+- [x] (B) The test passwords are in the data of BAXTER, never in this repo. Storyboards exist for this repo. (`checktest-accounts.md`) `ct.baxter`
+  Session, 2026-12-02 (J's word: "make sure this works"): the storyboard `.icm/local/checktest/connexion.json` passes the parser of BAXTER. It signs in with no account. No password is in this repo.
 - [x] (J) After the checktest signs up the admin account on UAT, run the seed one time. The UAT database address comes from the keyring of BAXTER for that one command. Never write it in a file. (`checktest-accounts.md`) `ct.seed-run`
   J, 2026-11-27: the seed gave `admin` to `test+remi-ai-admin@jamienisbet.com` on UAT (exit 0).
 
